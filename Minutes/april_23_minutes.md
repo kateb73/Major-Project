@@ -9,11 +9,14 @@ Kate Brenner, George Mason, James Blissett, Connor Sinn, Charlie Bishop
 
 Theme: Night out at the Royal
 
-- Seccy ID Check
+#### Seccy ID Check
   - Using colour sensors to recognise a pattern for simulated 'id check'
   - Seccy then lets you in
-  - https://www.youtube.com/watch?v=O7yoa-hwnkI 
+  - Cross-beam to stop illegal entries
+ 
+ People: Charlie
 
+#### Dart board
 - Dart board (Looks like a dart board, mechanically is like mini golf)
   - Move a marble to the bulls eye (golf hole) 
   - Accelerometer to move the board with different amounts of noise 
@@ -21,15 +24,41 @@ Theme: Night out at the Royal
   - Ball can fall off into a funnel and will have to retry till the bulls eye is hit
   - Once the sensor (any sensor will work) thats deteted the ball, the pokies then start working
 
-- Pokies
-  - Pokies will always output a loss until dartboard challenge is solved
+
+ 
+People: James, Kate 
+
+#### Pokies
+  - Pokies will always output a loss until the dartboard challenge is solved
   - Press a button to start the pokies, press a button to stop the pokies
   - 4 different output options --> 3 losses, 1 win
-  - Once dartboard challenge is solved, next time you press the button and then stop it will output a win
-  - Then that opens the treasure chest/jackpot
+  - Once the dartboard challenge is solved, next time you press the button and then stop it will output a win
+  - Then that opens the treasure chest/jackpot --> speed servo
+ 
+  People: Connor, George
+
+
+ 
+#### Sensors
+- Colour sensors
+- Force sensor
+- Cross-beam
+
+#### Actuators
+- Servo Motors
+- Accelerometer/gyroscope
+
+### Goals for Next Meeting
+- Researched each section
+- Have a flowchart of how it will work
+- List of components needed
+- General idea of the code needed
+- Idea of what needs to be 'done' for it to work
+
 
 ### Previous Actions:
-
+N/A
 
 ### Next Meeting Date:
+29/04/25
 
