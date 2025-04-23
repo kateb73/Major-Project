@@ -14,11 +14,12 @@ Theme: Night out at the Royal
   - Seccy then lets you in
   - https://www.youtube.com/watch?v=O7yoa-hwnkI 
 
-- Dart board
-  - Keep a marble in the middle of the board 
+- Dart board (Looks like a dart board, mechanically is like mini golf)
+  - Move a marble to the bulls eye (golf hole) 
   - Accelerometer to move the board with different amounts of noise 
-  - Use a force sensor to determine if the marble falls off --> start again
-  - Once you have succeeded in holding the marble there for say 30 seconds, the pokies then start working
+  - Game continues untill ball hits the bulls eye
+  - Ball can fall off into a funnel and will have to retry till the bulls eye is hit
+  - Once the sensor (any sensor will work) thats deteted the ball, the pokies then start working
 
 - Pokies
   - Pokies will always output a loss until dartboard challenge is solved
