@@ -18,6 +18,7 @@ Theme: Night out at the Royal
 
 #### Dart board
 - Dart board (Looks like a dart board, mechanically is like mini golf)
+  - Once seccy id check is successful, dart board will work
   - Move a marble to the bulls eye (golf hole) 
   - Accelerometer to move the board with different amounts of noise 
   - Game continues untill ball hits the bulls eye
