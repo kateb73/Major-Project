@@ -1,4 +1,4 @@
-## MTRX Lab Major Project
+![image](https://github.com/user-attachments/assets/f0699d03-0d40-4807-bcc0-1cf1df473e84)![image](https://github.com/user-attachments/assets/e7ddc67f-5771-4b36-9da6-6d64edea39b8)## MTRX Lab Major Project
 
 ## Date - 29/04/2025
 
@@ -16,8 +16,20 @@ Kate Brenner, George Mason, James Blissett, Connor Sinn, Charlie Bishop
 
 
 #### ID Check :
-- Hold colours up in a certain order
-- Can we get another motor for boom gate?
+Cross beam sensor across a physical model of the doorway
+-	If token passes cross beam and ID not checked, red LEDs flash, piezo buzzer sounds alarm
+-	If checked, green LEDs flash, positive sound sent (?), UART message “Welcome Champion! Come on in and try your luck on the pokies!” is sent
+
+
+Age check:
+-	Use soft flexible potentiometer as finger-slider for age 0-100
+-	If age>=18, age_check = pass
+-	If age<18, age_check=fail
+
+Intoxication check:
+-	Cognitive game – scan three colours in correct order
+-	Uses LDR colour sensor, scan 3 colours in order, setting drunk_check = pass upon completion
+
 ##### Modules :
 - Timer to select period
 - UART
