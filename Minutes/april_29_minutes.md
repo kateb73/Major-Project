@@ -11,6 +11,10 @@ Kate Brenner, George Mason, James Blissett, Connor Sinn, Charlie Bishop
 - 
 
 ### Actions:
+
+- The Rose hotel (Michael's favourite)
+
+
 #### ID Check :
 - Hold colours up in a certain order
 - Can we get another motor for boom gate? 
