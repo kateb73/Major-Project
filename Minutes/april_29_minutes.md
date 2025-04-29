@@ -17,7 +17,12 @@ Kate Brenner, George Mason, James Blissett, Connor Sinn, Charlie Bishop
 
 #### ID Check :
 - Hold colours up in a certain order
-- Can we get another motor for boom gate? 
+- Can we get another motor for boom gate?
+##### Modules :
+- Timer to select period
+- UART
+- ADC
+- Digital I/O
 
 #### Changed from dart board to carrying drink tray :
 - On button to start it up --> only works after the id check
@@ -27,6 +32,9 @@ Kate Brenner, George Mason, James Blissett, Connor Sinn, Charlie Bishop
 - First time is no noise, second time more noise, third time even more noise
 - You control the board/tray by tilting your microcontroller (inbuilt gyro and accelerometer)
 
+##### Modules :
+- Gyros
+- Servo/Motor --> PWM
 
 #### Pokies:
 - global variable called 'dartboard_check_completed'
@@ -37,10 +45,14 @@ Kate Brenner, George Mason, James Blissett, Connor Sinn, Charlie Bishop
 - once pokies machine is successful, chest will open
 - before pokies start working, after a couple tries, uart gives helpful hints --> says 'get drunk first' --> 'internal monologue'
 - Do we have a motor that goes around 360 degrees?
- 
-### Goals for Next Meeting
 
-### Previous Actions:
+##### Modules :
+- ADC
+- Servo/Motor --> PWM
+
+
+### Goals for Next Meeting
+- Work on each section
 
 
 ### Next Meeting Date:
