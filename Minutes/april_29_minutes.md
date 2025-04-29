@@ -8,7 +8,7 @@ Kate Brenner, George Mason, James Blissett, Connor Sinn, Charlie Bishop
 ### Previous Meeting:
 - Decided on theme, modules, components, sensors and actuators
 - Split up modules to different group members
-- 
+
 
 ### Actions:
 
