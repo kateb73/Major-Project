@@ -9,9 +9,12 @@
    - balancing with 20% gain for 10 seconds to simulate drunkeness
 3. Third go
    - balancing with 50% gain
-  
+
+
+  - gain changes continuously 
 
 - Sends a UART message once done/for hints
+- Can use HAL to set up timer for PWM 
 
 
 ## Gameplan
