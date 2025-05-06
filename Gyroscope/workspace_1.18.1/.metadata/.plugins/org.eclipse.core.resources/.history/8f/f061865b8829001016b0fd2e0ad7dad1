@@ -1,0 +1,51 @@
+#include "gyro.h"
+#include "stm32f3xx_hal.h"
+
+// SPI Write function to send data to L3GD20
+HAL_StatusTypeDef SPI_Write(uint8_t regAddr, uint8_t data)
+{
+    uint8_t buffer[2] = {regAddr, data};  // Register Address + Data
+    return HAL_SPI_Transmit(&hspi1, buffer, 2, HAL_MAX_DELAY); // Send 2 bytes
+}
+
+// SPI Read function to read data from L3GD20
+HAL_StatusTypeDef SPI_Read(uint8_t regAddr, uint8_t *data, uint16_t length)
+{
+    uint8_t reg = regAddr | 0x80; // Add read mask to register address
+    HAL_SPI_Transmit(&hspi1, &reg, 1, HAL_MAX_DELAY); // Send register address
+    return HAL_SPI_Receive(&hspi1, data, length, HAL_MAX_DELAY); // Receive data
+}
+
+// L3GD20 Initialization
+void L3GD20_Init(void)
+{
+    uint8_t whoami = 0;
+    HAL_StatusTypeDef status;
+
+    // Step 1: Read the WHO_AM_I register to check if the sensor is connected
+    status = SPI_Read(L3GD20_WHO_AM_I_ADDR, &whoami, 1);
+    if (status != HAL_OK || whoami != 0xD3)  // 0xD3 is the WHO_AM_I value for L3GD20
+    {
+        Error_Handler();  // Error if WHO_AM_I doesn't return the expected value
+    }
+
+    // Step 2: Configure CTRL_REG1 to enable the gyroscope (set normal mode, all axes enabled)
+    uint8_t ctrl_reg1_data = 0x0F;  // 0x0F = 00001111 to enable X, Y, Z axes in normal mode
+    SPI_Write(L3GD20_CTRL_REG1_ADDR, ctrl_reg1_data);
+
+    // Additional configuration can be added here if needed, like setting the scale
+}
+
+// Read data from the L3GD20 (X, Y, Z axis)
+void L3GD20_ReadData(int16_t* x, int16_t* y, int16_t* z)
+{
+    uint8_t data[6];  // Array to store data from the sensor (X, Y, Z)
+
+    // Step 3: Read the X, Y, and Z axis data
+    SPI_Read(L3GD20_OUT_X_L_ADDR, data, 6);  // Read 6 bytes of data
+
+    // Combine the lower and upper byte for each axis (16-bit values)
+    *x = (data[1] << 8) | data[0];
+    *y = (data[3] << 8) | data[2];
+    *z = (data[5] << 8) | data[4];
+}

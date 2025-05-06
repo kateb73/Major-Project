@@ -1,0 +1,19 @@
+#ifndef __GYRO_H
+#define __GYRO_H
+
+#include "main.h"
+
+// Define the WHO_AM_I register address (for L3GD20)
+#define WHO_AM_I_REG  0x0F   // Register address for WHO_AM_I
+
+// Define the expected response for WHO_AM_I register (for L3GD20)
+#define WHO_AM_I_RESPONSE 0xD4
+
+// Function prototypes
+HAL_StatusTypeDef SPI_Write(uint8_t regAddr, uint8_t *data, uint16_t length);
+HAL_StatusTypeDef SPI_Read(uint8_t regAddr, uint8_t *data, uint16_t length);
+
+// Variable to store WHO_AM_I response (for debugging)
+extern uint8_t who_am_i;
+
+#endif /* __GYRO_H */

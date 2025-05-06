@@ -1,0 +1,844 @@
+2025-05-05 08:28:39,111 [INFO] WebApp:194 - Connection lost
+2025-05-05 08:28:46,299 [INFO] WebApp:191 - Connection restablished
+2025-05-05 12:24:03,055 [INFO] WebApp:194 - Connection lost
+2025-05-05 12:24:13,914 [INFO] WebApp:191 - Connection restablished
+2025-05-05 12:24:36,312 [INFO] WebApp:194 - Connection lost
+2025-05-05 12:24:52,790 [INFO] WebApp:191 - Connection restablished
+2025-05-05 12:25:10,049 [INFO] WebApp:194 - Connection lost
+2025-05-05 12:25:21,451 [INFO] WebApp:191 - Connection restablished
+2025-05-05 12:25:49,161 [INFO] WebApp:194 - Connection lost
+2025-05-05 12:26:30,004 [INFO] WebApp:191 - Connection restablished
+2025-05-05 12:27:22,498 [INFO] WebApp:194 - Connection lost
+2025-05-05 12:31:45,398 [INFO] WebApp:191 - Connection restablished
+2025-05-05 12:32:23,855 [INFO] WebApp:194 - Connection lost
+2025-05-05 12:40:11,277 [INFO] WebApp:191 - Connection restablished
+2025-05-05 12:40:11,648 [INFO] WebApp:194 - Connection lost
+2025-05-05 12:45:20,857 [INFO] WebApp:191 - Connection restablished
+2025-05-05 12:48:52,767 [INFO] I2cTimingTraitement:330 - 0x00201D2B
+2025-05-05 12:55:57,543 [INFO] MainUpdater:2872 - connection check result : 10
+2025-05-05 12:55:58,232 [INFO] McuFinderGlobals:76 - Set McuFinderConnectedMode to true
+2025-05-05 12:55:58,261 [INFO] MultiScanPanel:200 - Auto-refresh data requested => check proxy status ongoing
+2025-05-05 12:55:58,301 [INFO] FinderPluginLoader:95 - Searching for filters in installed packs
+2025-05-05 12:56:01,008 [INFO] LoadUrlFilesThread:185 - End of LoadServerUrlFiles without Thread
+2025-05-05 12:56:01,013 [INFO] DetailPanel:341 - Set advertising image to /Users/katebrenner/STM32Cube/Repository//en.prom-stm32u3-mcu-finder.jpg
+2025-05-05 12:56:21,946 [INFO] MultiScanPanel:200 - Auto-refresh data requested => check proxy status ongoing
+2025-05-05 12:56:22,295 [INFO] LoadUrlFilesThread:185 - End of LoadServerUrlFiles without Thread
+2025-05-05 12:56:22,295 [INFO] DetailPanel:341 - Set advertising image to /Users/katebrenner/STM32Cube/Repository//en.prom-stm32u3-mcu-finder.jpg
+2025-05-05 12:56:53,083 [INFO] MainUpdater:2872 - connection check result : 10
+2025-05-05 12:56:53,089 [INFO] MainUpdater:2872 - connection check result : 10
+2025-05-05 12:56:53,504 [INFO] I2cTimingTraitement:330 - 0x00201D2B
+2025-05-05 12:56:53,537 [INFO] MicroXplorer:468 - Change Database Path : 
+2025-05-05 12:56:53,539 [INFO] MicroXplorer:498 - Change Database Version : DB.6.0.141
+2025-05-05 12:56:53,699 [ERROR] ProjectManagerView:395 - 
+java.lang.NullPointerException: Cannot invoke "javax.swing.JTextField.getText()" because the return value of "java.util.List.get(int)" is null
+	at com.st.microxplorer.plugins.projectmanager.gui.ProjectChoiceTab$9.caretUpdate(ProjectChoiceTab.java:2678) ~[filemanager.jar:?]
+	at javax.swing.text.JTextComponent.fireCaretUpdate(JTextComponent.java:408) ~[?:?]
+	at javax.swing.text.JTextComponent$MutableCaretEvent.fire(JTextComponent.java:4484) ~[?:?]
+	at javax.swing.text.JTextComponent$MutableCaretEvent.stateChanged(JTextComponent.java:4506) ~[?:?]
+	at javax.swing.text.DefaultCaret.fireStateChanged(DefaultCaret.java:857) ~[?:?]
+	at javax.swing.text.DefaultCaret.changeCaretPosition(DefaultCaret.java:1343) ~[?:?]
+	at javax.swing.text.DefaultCaret.handleSetDot(DefaultCaret.java:1242) ~[?:?]
+	at javax.swing.text.DefaultCaret.setDot(DefaultCaret.java:1223) ~[?:?]
+	at javax.swing.text.DefaultCaret$Handler.insertUpdate(DefaultCaret.java:1819) ~[?:?]
+	at javax.swing.text.AbstractDocument.fireInsertUpdate(AbstractDocument.java:227) ~[?:?]
+	at javax.swing.text.AbstractDocument.handleInsertString(AbstractDocument.java:781) ~[?:?]
+	at javax.swing.text.AbstractDocument.insertString(AbstractDocument.java:740) ~[?:?]
+	at javax.swing.text.PlainDocument.insertString(PlainDocument.java:131) ~[?:?]
+	at javax.swing.text.AbstractDocument.replace(AbstractDocument.java:699) ~[?:?]
+	at javax.swing.text.JTextComponent.setText(JTextComponent.java:1725) ~[?:?]
+	at com.st.microxplorer.plugins.projectmanager.gui.ProjectChoiceTab.createHeapStackFields(ProjectChoiceTab.java:979) ~[filemanager.jar:?]
+	at com.st.microxplorer.plugins.projectmanager.gui.ProjectChoiceTab.buildLinkSettingsPanel(ProjectChoiceTab.java:3766) ~[filemanager.jar:?]
+	at com.st.microxplorer.plugins.projectmanager.gui.ProjectChoiceTab.defineWindowsFields(ProjectChoiceTab.java:1962) ~[filemanager.jar:?]
+	at com.st.microxplorer.plugins.projectmanager.gui.ProjectChoiceTab.updateSettings(ProjectChoiceTab.java:555) ~[filemanager.jar:?]
+	at com.st.microxplorer.plugins.projectmanager.gui.ProjectSettingsPanel.UpdateDialog(ProjectSettingsPanel.java:245) ~[filemanager.jar:?]
+	at com.st.microxplorer.plugins.projectmanager.ProjectManagerView.propertyChange(ProjectManagerView.java:392) ~[filemanager.jar:?]
+	at java.beans.PropertyChangeSupport.fire(PropertyChangeSupport.java:343) ~[?:?]
+	at java.beans.PropertyChangeSupport.firePropertyChange(PropertyChangeSupport.java:335) ~[?:?]
+	at java.beans.PropertyChangeSupport.firePropertyChange(PropertyChangeSupport.java:268) ~[?:?]
+	at com.st.microxplorer.util.MXPropertyChangeSupport.firePropertyChange(MXPropertyChangeSupport.java:54) ~[STM32CubeMX.jar:?]
+	at com.st.microxplorer.mxsystem.MxSystem.closeConfig(MxSystem.java:899) ~[STM32CubeMX.jar:?]
+	at com.st.microxplorer.maingui.MainPanel.closeConfig(MainPanel.java:789) ~[STM32CubeMX.jar:?]
+	at com.st.microxplorer.plugins.filemanager.engine.OpenFileManager.loadConfigurationFile(OpenFileManager.java:287) ~[filemanager.jar:?]
+	at com.st.microxplorer.plugins.filemanager.engine.MainFileManager.userLoadConfig(MainFileManager.java:341) ~[filemanager.jar:?]
+	at com.st.microxplorer.plugins.filemanager.FileManagerView.getSpecificTask(FileManagerView.java:250) ~[filemanager.jar:?]
+	at com.st.stm32cube.common.mx.editor.CubeMxEditor.getMxTabbedPaneInstance(CubeMxEditor.java:1191) ~[com.st.stm32cube.common.mx_6.14.1.202504091515/:?]
+	at com.st.stm32cube.common.mx.editor.CubeMxEditor$12$1.createSwingComponent(CubeMxEditor.java:1068) ~[com.st.stm32cube.common.mx_6.14.1.202504091515/:?]
+	at com.st.stm32cube.common.mx.oss.core.awtswtbridge.EmbeddedSwingComposite.doComponentCreation(EmbeddedSwingComposite.java:492) ~[com.st.stm32cube.common.mx.oss_6.14.1.202504091515/:?]
+	at com.st.stm32cube.common.mx.oss.core.awtswtbridge.EmbeddedSwingComposite$4.run(EmbeddedSwingComposite.java:291) ~[com.st.stm32cube.common.mx.oss_6.14.1.202504091515/:?]
+	at com.st.stm32cube.common.mx.oss.core.awtswtbridge.AwtEnvironment$2.run(AwtEnvironment.java:166) ~[com.st.stm32cube.common.mx.oss_6.14.1.202504091515/:?]
+	at java.awt.event.InvocationEvent.dispatch(InvocationEvent.java:318) ~[?:?]
+	at java.awt.EventQueue.dispatchEventImpl(EventQueue.java:773) ~[?:?]
+	at java.awt.EventQueue$4.run(EventQueue.java:720) ~[?:?]
+	at java.awt.EventQueue$4.run(EventQueue.java:714) ~[?:?]
+	at java.security.AccessController.doPrivileged(AccessController.java:400) ~[?:?]
+	at java.security.ProtectionDomain$JavaSecurityAccessImpl.doIntersectionPrivilege(ProtectionDomain.java:87) ~[?:?]
+	at java.awt.EventQueue.dispatchEvent(EventQueue.java:742) ~[?:?]
+	at java.awt.EventDispatchThread.pumpOneEventForFilters(EventDispatchThread.java:203) ~[?:?]
+	at java.awt.EventDispatchThread.pumpEventsForFilter(EventDispatchThread.java:124) ~[?:?]
+	at java.awt.EventDispatchThread.pumpEventsForHierarchy(EventDispatchThread.java:113) ~[?:?]
+	at java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:109) ~[?:?]
+	at java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:101) ~[?:?]
+	at java.awt.EventDispatchThread.run(EventDispatchThread.java:90) ~[?:?]
+2025-05-05 12:56:53,711 [WARN] ThirdParty:871 - waiting for thirdparty lock release [close project]
+2025-05-05 12:56:53,711 [INFO] ThirdParty:873 - entering critical section [close project]
+2025-05-05 12:56:53,712 [INFO] ThirdParty:883 - exiting critical section [close project]
+2025-05-05 12:56:53,723 [INFO] PinOutPanel:1589 - setPackage(No Configuration,No Configuration)
+2025-05-05 12:56:53,743 [INFO] UtilMem:75 - Begin LoadConfig() Used Memory: 907965576 Bytes (1025507328)
+2025-05-05 12:56:53,748 [INFO] OpenFileManager:354 - Change cursor
+2025-05-05 12:56:53,931 [INFO] RulesReader:64 - Compatibility file has been processed (302 Rules)
+2025-05-05 12:56:53,970 [INFO] ProjectFactory:442 - No CPN specified for board STM32F3DISCOVERY => set CPN to STM32F303VCT6
+2025-05-05 12:56:53,970 [INFO] Mcu:2011 - Initializing MCU STM32F303V(B-C)Tx STM32F303VCTx STM32F303VCT6
+2025-05-05 12:56:58,254 [INFO] Context:756 - Trying to add GPIOservice into a context  which must be forbidden
+2025-05-05 12:56:59,684 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Secured memory - MPCBB1 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Secured memory - MPCBB1 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Secured memory - MPCBB2 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Secured memory - MPCBB2 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Secured memory - MPCBB3 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Secured memory - MPCBB3 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Secured memory - MPCBB4 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Secured memory - MPCBB4 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Secured memory - MPCBB1 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Secured memory - MPCBB2 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Secured memory - MPCBB3 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Secured memory - MPCBB4 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB1 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB2 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB3 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB4 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Privileged memory - MPCBB1 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Privileged memory - MPCBB2 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Privileged memory - MPCBB3 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Privileged memory - MPCBB4 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB1 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB2 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB3 is applicable
+2025-05-05 12:56:59,689 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB4 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB1 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB2 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB3 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB4 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Privileged memory - MPCBB1 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Privileged memory - MPCBB2 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Privileged memory - MPCBB3 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Not Privileged memory - MPCBB4 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB1 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB2 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB3 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule 117617 - U5Cobra4M][GTZC] default value MPCBB3 and MPCBB5 - Privileged memory - MPCBB4 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule Rename SubGHz_Phy SUBGHZ_APPLICATION SUBGHZ_PINGPONG to SUBGHZ_ADV_APPLICATION is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule Rename Enabled to IBEACON is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for project manager is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for context M33S is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance value for IP GTZC is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for mcu.IP is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for VP is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for signal is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for mcu.Pin is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for VP is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for signal is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for mcu is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for mcu.Pin is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance value for IP GTZC is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for project manager is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for context M33S is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for VP is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule GTZC_S instance for signal is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule SPDIFRX instance for mcu is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule Rename Tracer Mode is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule SPDIFRX instance value for IP SPDIFRX is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule SPDIFRX instance for signal is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule SPDIFRX instance for project manager is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule SPDIFRX instance for project manager is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule ADC Scan  fix with FW F7 is applicable
+2025-05-05 12:56:59,690 [INFO] Rule:225 - rule ADC Scan  fix with FW F7 is applicable
+2025-05-05 12:56:59,691 [INFO] Rule:225 - rule WakeUp0 Mode is applicable
+2025-05-05 12:56:59,691 [INFO] Rule:225 - rule WakeUp0 SIGNAL is applicable
+2025-05-05 12:56:59,691 [INFO] Rule:225 - rule WakeUp1 Mode is applicable
+2025-05-05 12:56:59,691 [INFO] Rule:225 - rule WakeUp1 SIGNAL is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule WakeUp2 Mode is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule WakeUp2 SIGNAL is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule WakeUp4 Mode is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule WakeUp4 SIGNAL is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule WakeUp5 Mode is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule WakeUp5 SIGNAL is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Add RTC Activate Clock Source is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Add RTC Activate Calendar 1 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Add RTC Activate Calendar 2 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Add RTC Activate Calendar 3 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART TX Mode is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART RX Mode is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART RX TX Mode is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART PARITY NONE is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART PARITY EVEN is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART PARITY ODD is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule USART StopBits 1 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule USART StopBits 2 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule USART StopBits 1.5 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule USART StopBits 0.5 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART WORD LENGTH 7 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART WORD LENGTH 8 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule UART/USART WORD LENGTH 9 is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Rename FMC NAND NCE signal is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Rename FMC NAND INT signal is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Change Default Value for LSE Drive Capability for WB family is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Change Default Value for ADC Clock Prescaler G0 family is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConv L4 family is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigInjecConv L4 family is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConv F3 family is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigInjecConv F3 family is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConv Goldfish serie is applicable
+2025-05-05 12:56:59,692 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigInjecConv Goldfish serie is applicable
+2025-05-05 12:56:59,693 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConv L0 family is applicable
+2025-05-05 12:56:59,693 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConv F0 family is applicable
+2025-05-05 12:56:59,693 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConvn L1 family is applicable
+2025-05-05 12:56:59,693 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigInjecConv L1 family is applicable
+2025-05-05 12:56:59,696 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConv F1 family is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigInjecConv F1 family is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConv F7 family is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigInjecConv F7 family is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigConv F4 and F2 family is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Change Default Value for ADC ExternalTrigInjecConv F4 and F2 family is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule ADC SamplingTime fix with FW L0  is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule ADC SamplingTime fix with FW L0  is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule ADC SamplingTime fix with FW L0 is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule ADC SamplingTime fix with FW L0 is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule ADC SamplingTime fix with FW L0  is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule ADC SamplingTime fix with FW L0 is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename USB_OE Signal is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename Activate_OE Mode is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462/DIE415 pin PC14/OSC32_IN -> PC14-OSC32_IN (PC14) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462/DIE415 pin PC15/OSC32_OUT -> PC15-OSC32_OUT (PC15) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462/DIE415 pin PH0/OSC_IN -> PH0-OSC_IN (PH0) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462/DIE415 pin PH1/OSC_OUT -> PH1-OSC_OUT (PH1) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462 pin PA13 -> PA13 (JTMS/SWDIO) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE415 pin PA13 -> PA13 (JTMS/SWDIO) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462 pin PA14 -> PA14 (JTCK/SWCLK) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE415 pin PA14 -> PA14 (JTCK/SWCLK) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462/DIE415 pin PA15 -> PA15 (JTDI) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462 pin PB3 -> PB3 (JTD0/TRACESWO) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE415 pin PB3 -> PB3 (JTD0-TRACESWO) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462/DIE415 pin PB4 -> PB4 (NJTRST) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DIE462 pin PH3/BOOT0 -> PH3-BOOT0 (BOOT0) is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename CRYP DataEncryptionTypesList to Algorithm is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename AES DataEncryptionTypesList to Algorithm is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename TDESECB to CRYP_TDES_ECB is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename TDESCBC to CRYP_TDES_CBC is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DESECB to CRYP_DES_ECB is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename DESCBC to CRYP_DES_CBC is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename AESECB to CRYP_AES_ECB is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename AESCBC to CRYP_AES_CBC is applicable
+2025-05-05 12:56:59,697 [INFO] Rule:225 - rule Rename AESCTR to CRYP_AES_CTR is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename AESGCM to CRYP_AES_GCM is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename AESCCM to CRYP_AES_CCM is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename CAN TimeSeg1 to BS1 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename CAN TimeSeg2 to BS2 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename CAN SyncJumpWidth to SJW is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule TimeTriggeredMode to TTCM is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename CAN AutoBusOff to ABOM is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename CAN AutoWakeUp to AWUM is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename CAN AutoRetransmission to NART is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename CAN ReceiveFifoLocked to RFLM is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename CAN TransmitFifoPriority to TXFP is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename HRTIMER HRTIM_OUTPUTFAULTLEVEL_HIGH in HRTIMER HRTIM_OUTPUTFAULTLEVEL_HIGHZ is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule Rename TIMER TIM_CLEARINPUTSOURCE_OCREFCLR in  TIMER TIM_CLEARINPUTSOURCE_NONE for F7 family is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN_R1 - Rename FDCAN mode Master into Classic is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN_R2 - Rename FDCAN mode Slave into Classic is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R3 - if PA10.Mode=FullDuplex, add Pin PA12 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R3 - if PA9.Mode=FullDuplex, add Pin PA11 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R3 - Alternatepin_1 - if PE1.Mode=FullDuplex, add Pin PB9 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R3 - Alternatepin_1 - if PE0.Mode=FullDuplex, add Pin PB8 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R3 - Alternatepin_2 - if PD5.Mode=FullDuplex, add Pin PD1 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R3 - Alternatepin_2 - if PD4.Mode=FullDuplex, add Pin PD0 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R4 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PA10 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R4 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PA9 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R4 - Alternatepin_1 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PE1 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R4 - Alternatepin_1 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PE0 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R4 - Alternatepin_2 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PD5 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN1_R4 - Alternatepin_2 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PD4 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN2_R3 - if PD10.Mode=FullDuplex, add Pin PB13 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN2_R3 - if PD9.Mode=FullDuplex, add Pin PB12 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN2_R3 - Alternatepin_1 - if PB7.Mode=FullDuplex, add Pin PB6 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN2_R3 - Alternatepin_1 - if PD9.Mode=FullDuplex, add Pin PB12 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN2_R4 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PD10 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN2_R4 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PD9 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN2_R4 - Alternatepin_1 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PB7 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule FDCAN2_R4 - Alternatepin_1 - Rename Mode FullDuplex into Enable FDCAN_TXFD for pin PD6 is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule USART TxPinLevelInvertParam Mode is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule USART RxPinLevelInvertParam Mode is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule USART DataInvertParam Mode is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule USART SwapParam Mode is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule USART OverrunDisableParam Mode is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule USART DMADisableonRxErrorParam Mode is applicable
+2025-05-05 12:56:59,698 [INFO] Rule:225 - rule USART MSBFirstParam Mode is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Update MwName for USB_DEVICE is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change PWR_Regulator_Voltage_Scale Default Value for RCC  H7 family is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule UART/USART IPParameter rename Prescaler parameter to ClockPrescaler is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule UART/USART Prescaler rename Prescaler parameter to ClockPrescaler is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule TIM1CLockSelection is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule TIM15CLockSelection is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC SDMMC3CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC SDMMC12CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC QSPICLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC QSPICLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC SPI6CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC LPTIM23CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC LPTIM1CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC USART1CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC USART24CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC USART6CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC UART78CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC USART35CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC SPI45CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC I2C46CLockSelection BCLK value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC SPI45CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC I2C12CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC I2C35CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule align RCC LPTIM45CLockSelection default value on MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Rename DCMI PIXCK signal is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change Default Value for I2C46CLockSelection MP1 family is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change Default Value for UART for G4, G0 and WB families is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change Default Value for USART for G4, G0 and WB families is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change Default Value for USART for G4 family is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change USART1CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change USART2CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change USART3CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change UART4CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change UART5CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change LPUART1CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change LPTIM1CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change LPTIM2CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change RCC_MCO1Source refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change LSCOSource1 refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change SMPSCLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change LPTIM3CLockSelection refparam name for MP1 is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change MPCBB* Default Template Mode to Parameters is applicable
+2025-05-05 12:56:59,699 [INFO] Rule:225 - rule Change MPCWM* or MPCBB* Secure Mode to Parameters is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change MPCWM* or MPCBB* No Secure Mode to Parameters is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change TZSC IP Secure Mode to Parameters is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change TZSC IP No Secure Mode to Parameters is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change TZSC IP Privilege Mode to Parameters is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change TZSC IP No Privilege Mode to Parameters is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change TZIC IT Secure Mode to Parameters is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change TZIC IT No Secure Mode to Parameters is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Add MPCBB1_NonSecureArea_Start_Address value with referenced to MPCBB1_NonSecureArea_Start value is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Add MPCBB2_NonSecureArea_Start_Address value with referenced to MPCBB2_NonSecureArea_Start value is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Add MPCWM1_NonSecureArea*_Start_Address value with referenced to MPCWM1_NonSecureArea*_Start value is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Add MPCWM2_NonSecureArea*_Start_Address value with referenced to MPCWM2_NonSecureArea*_Start value is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Add MPCWM3_NonSecureArea_Start_Address value with referenced to MPCWM3_NonSecureArea_Start value is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change Default Value for PLL1UserDefinedConfig is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change GPIO_PuPd Default Value for USART in async mode is applicable
+2025-05-05 12:56:59,700 [INFO] Rule:225 - rule Change SMPSDivider Default Value is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule OPAMP is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32H7 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32H7 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32WB is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32WB is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32G4 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32G4 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32L5 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32L5 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32G4 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule LPUART IPParameter rename Prescaler parameter to ClockPrescaler for STM32G4 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule USB device lib V2.5.3 for L0 rename USBD_SUPPORT_USER_STRING parameter to USBD_SUPPORT_USER_STRING_DESC4 is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule I2SCLockSelection clock entry align is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule Assign TIMx context if used as SYS timebase is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule Change GPIO_Pu Default Value for I2C is applicable
+2025-05-05 12:56:59,701 [INFO] Rule:225 - rule Change GPIO_Pu Default Value for SMBus is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule change FDCAN default value is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Change mode sai is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule **Change sai mode is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Rename STM32WPAN CFG_BLE_IRK to CFG_BLE_IR is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Rename STM32WPAN CFG_BLE_ERK to CFG_BLE_ER is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Rename STM32WPAN CFG_BLE_IRK_HEX to CFG_BLE_IR_HEX is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Rename STM32WPAN CFG_BLE_ERK_HEX to CFG_BLE_ER_HEX is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Adapt Old IOC before rework replace old CORTEX_M33/CORTEX_M55 attributes by the new one. is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Rename parametre of RCC RCC_APBDBG_DIV2 to RCC_TIMPRES_DIV2 is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Rename DIE493 pin PA10 [PA12] -> PA10 is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Rename DIE493 pin PA9 [PA11] -> PA9 is applicable
+2025-05-05 12:56:59,702 [INFO] Rule:225 - rule Adapt Old IOC CSI. is applicable
+2025-05-05 12:56:59,762 [INFO] DbConfProperties:307 - Apply Compatibility (41/267 Rules)
+2025-05-05 12:56:59,799 [INFO] ImportTextPane:218 - (OptionalMessage_ERROR) Unable to find key (Mcu.ThirdPartyNb) in loaded IOC file
+2025-05-05 12:56:59,817 [INFO] ImportTextPane:218 - (OptionalMessage_ERROR) Pin30 (VP_RIF_VS_RIF1) cannot be retrieved for this MCU
+2025-05-05 12:57:00,463 [INFO] RtosManager:558 - Registered RTOS mode: class=CMSIS, group=RTOS, mode=CMSIS_V1, owner=FREERTOS
+2025-05-05 12:57:00,463 [INFO] RtosManager:558 - Registered RTOS mode: class=CMSIS, group=RTOS2, mode=CMSIS_V2, owner=FREERTOS
+2025-05-05 12:57:00,463 [INFO] RtosManager:558 - Registered RTOS mode: class=RTOS, group=Core, mode=CMSIS_V1, owner=FREERTOS
+2025-05-05 12:57:00,463 [INFO] RtosManager:558 - Registered RTOS mode: class=RTOS, group=Core, mode=CMSIS_V2, owner=FREERTOS
+2025-05-05 12:57:00,463 [WARN] ModelIntegratedComponent:184 - Missing modes for component STMicroelectronics:FreeRTOS:0.0.1:STMicroelectronics:RTOS:FreeRTOS:Core:::10.2.0:
+2025-05-05 12:57:00,500 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,501 [WARN] ModelIntegratedComponent:63 - No mode defined for component null
+2025-05-05 12:57:00,502 [WARN] ModelPack:524 - Component already loaded: STMicroelectronics:HAL Drivers:0.0.0:STMicroelectronics:Device:STMicro_Driver:XSPI:HAL::0.0.1:HAL_XSPI
+2025-05-05 12:57:01,074 [INFO] ThirdPartyModel:298 - Start build external matchings
+2025-05-05 12:57:02,873 [INFO] ThirdPartyModel:316 - End build external matchings
+2025-05-05 12:57:03,159 [INFO] ImportTextPane:218 - (OptionalMessage_ERROR) IP (RCC) : Invalid parameter (FamilyName)
+2025-05-05 12:57:03,174 [INFO] ImportTextPane:218 - (OptionalMessage_ERROR) IP (RCC) : Invalid parameter (TIM2Freq_Value)
+2025-05-05 12:57:03,622 [INFO] UtilMem:75 - End LoadConfig() Used Memory: 795150120 Bytes (1029701632)
+2025-05-05 12:57:04,129 [WARN] ThirdParty:833 - waiting for thirdparty lock release [change project]
+2025-05-05 12:57:04,147 [INFO] ThirdParty:835 - entering critical section [change project]
+2025-05-05 12:57:04,148 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics USBPD 4.1
+2025-05-05 12:57:04,148 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-H7 3.3.0
+2025-05-05 12:57:04,148 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-NFC9 1.0.0
+2025-05-05 12:57:04,148 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics USB_HOST 2.0.0
+2025-05-05 12:57:04,148 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-SNS-MOTENVWB1 1.4.0
+2025-05-05 12:57:04,148 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-F4 1.1.0
+2025-05-05 12:57:04,148 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics LIBJPEG 8.0.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-ATR-ASTRA1 2.0.2
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-ATR-ASTRA1 2.0.1
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-BLE1 7.1.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :Avnet-IotConnect X-CUBE-IoTC-DA16k-PMOD 1.0.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-SMBUS 2.1.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-WB05N 1.1.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :wolfSSL I-CUBE-wolfMQTT 1.19.2
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 3.0.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-ISPU 2.1.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-WB 2.0.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-GNSS1 7.0.1
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-F7 1.1.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-L5 2.0.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-TOUCHGFX 4.25.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 2.0.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-NFC6 3.1.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-SNS-STBOX1 2.0.0
+2025-05-05 12:57:04,149 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-MEMS1 11.2.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FreeRTOS 0.0.1
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-G0 1.1.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-SAFEA1 1.2.2
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-NFC4 3.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-DPower 1.2.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-SUBG2 5.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-H7RS 1.1.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics STM32_WPAN 1.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :EmbeddedOffice I-CUBE-FS-RTOS 1.0.1
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics lwIP 2.0.3
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-SNS-FLIGHT1 5.0.2
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :Cesanta I-CUBE-Mongoose 7.13.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics USB_HOST 1.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :Infineon AIROC-Wi-Fi-Bluetooth-STM32 1.7.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-G4 2.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-WB05N 2.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.1.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.3.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :wolfSSL I-CUBE-wolfTPM 3.8.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-DISPLAY 3.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :wolfSSL I-CUBE-wolfSSH 1.4.20
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-NFC7 2.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-TCPP 4.2.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :RealThread X-CUBE-RT-Thread_Nano 4.1.1
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-BLE1 7.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-ATR-SIGFOX1 3.2.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-NFC10 1.0.0
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :quantropi X-CUBE-qispace-sdk-base 1.9.3
+2025-05-05 12:57:04,150 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-BLEMGR 4.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-EEPRMA1 5.1.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics HAL Drivers 0.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics MBEDTLS 2.16.2
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-IPS 3.1.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-ALS 1.0.2
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :emotas I-CUBE-CANOPEN 1.3.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-FREERTOS 1.3.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-NFC7 1.0.1
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics MBEDTLS 2.14.1
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :wolfSSL I-CUBE-wolfSSL 5.7.6
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :ITTIA_DB I-CUBE-ITTIADB 8.9.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-TOUCHGFX 4.24.2
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :wolfSSL I-CUBE-wolfTPM 3.4.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :portGmbH I-Cube-SoM-uGOAL 1.1.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AI 10.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics ThreadX 1.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-SNS-SMARTAG2 1.2.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-SNS-FLIGHT1 5.1.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-MEMS1 11.1.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-WL 2.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :SEGGER I-CUBE-embOS 1.3.1
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-ALGOBUILD 1.4.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-DPower 1.3.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics FP-SNS-MOTENV1 5.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics USB_DEVICE 1.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-H7RS 1.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :wolfSSL I-CUBE-wolfMQTT 1.19.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-AZRTOS-L4 2.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics ThreadX 0.0.2
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :WES I-CUBE-Cesium 1.3.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics lwIP 2.1.2
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-SFXS2LP1 4.0.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-BLE2 3.3.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-TOF1 3.4.2
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics X-CUBE-TOF1 3.4.3
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :STMicroelectronics PDM2PCM 3.2.0
+2025-05-05 12:57:04,151 [INFO] ThirdParty:1030 - CMSIS Pack Vendor :wolfSSL I-CUBE-wolfSSH 1.4.17
+2025-05-05 12:57:04,164 [INFO] ThirdParty:841 - exiting critical section [change project]
+2025-05-05 12:57:05,488 [INFO] PinOutPanel:1589 - setPackage(No Configuration,No Configuration)
+2025-05-05 12:57:05,503 [INFO] PinOutPanel:1589 - setPackage(STM32F303VCTx,LQFP100)
+2025-05-05 12:57:07,637 [INFO] UtilMem:75 - Before build in PCC Used Memory: 503645992 Bytes (1029701632)
+2025-05-05 12:57:08,579 [INFO] UtilMem:75 - After build in PCC Used Memory: 551358248 Bytes (1029701632)
+2025-05-05 12:57:08,714 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,714 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,714 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,714 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,715 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,715 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,715 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,715 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,715 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,716 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,716 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,716 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,716 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,716 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,718 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,719 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,719 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,719 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,720 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,720 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,720 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,720 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,721 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,721 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,721 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,722 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,723 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,724 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,724 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,725 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,726 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,727 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,727 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,727 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,728 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,729 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,731 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,732 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,732 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,732 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,732 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,732 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,733 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,733 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,733 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,734 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,734 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,735 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,735 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,735 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,736 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,736 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,737 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,738 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:08,738 [INFO] IPUIPlugin:80 - create IPUIPlugin
+2025-05-05 12:57:09,003 [INFO] CADModel:165 - CPN selected for project levelSTM32F303VCT6
+2025-05-05 12:57:09,003 [INFO] CADModel:114 - Register for checkConnection events
+2025-05-05 12:57:09,069 [INFO] OpenFileManager:385 - Restore cursor
+2025-05-05 12:57:09,608 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-05 12:57:09,608 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-05 12:57:11,356 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 712312616 Bytes (1029701632)
+2025-05-05 12:57:11,511 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 735381288 Bytes (1029701632)
+2025-05-05 12:57:11,867 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SPI
+2025-05-05 12:57:11,867 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SYS
+2025-05-05 12:57:11,867 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: RCC
+2025-05-05 12:57:11,867 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: I2C
+2025-05-05 12:57:11,867 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: NVIC
+2025-05-05 12:57:11,867 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: USB
+2025-05-05 12:57:11,868 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: GPIO
+2025-05-05 12:57:11,870 [INFO] CodeGenerator:882 - code generatio: config db path: /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.common.mx_6.14.1.202504091515//db/
+2025-05-05 12:57:11,924 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-05 12:57:12,104 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp_save
+2025-05-05 12:57:12,860 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp
+2025-05-05 12:57:13,178 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp_save
+2025-05-05 12:57:13,555 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp
+2025-05-05 12:57:14,153 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c_save
+2025-05-05 12:57:14,780 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c
+2025-05-05 12:57:14,783 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h_save
+2025-05-05 12:57:14,968 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h
+2025-05-05 12:57:14,994 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c_save
+2025-05-05 12:57:15,367 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c
+2025-05-05 12:57:15,370 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp_save
+2025-05-05 12:57:15,526 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp
+2025-05-05 12:57:15,544 [INFO] CodeEngine:319 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h_save
+2025-05-05 12:57:15,699 [INFO] CodeEngine:343 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h
+2025-05-05 12:57:15,773 [INFO] ApiDbMcu:508 - Load IP Config File for I2C1
+2025-05-05 12:57:15,776 [INFO] ApiDbMcu:508 - Load IP Config File for SPI1
+2025-05-05 12:57:15,781 [INFO] ApiDbMcu:508 - Load IP Config File for USB
+2025-05-05 12:57:15,785 [INFO] ApiDbMcu:508 - Load IP Config File for RCC
+2025-05-05 12:57:15,797 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h_save
+2025-05-05 12:57:16,055 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h
+2025-05-05 12:57:16,059 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c_save
+2025-05-05 12:57:16,328 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c
+2025-05-05 12:57:16,694 [INFO] ProjectBuilder:3324 - Time for Copy HAL[1] : 77mS.
+2025-05-05 12:57:16,700 [INFO] ProjectBuilder:4912 - Project Generator version: 4.6.0.1-B1
+2025-05-05 12:57:16,921 [INFO] ConfigFileManager:1590 - The Die is : DIE422
+2025-05-05 12:57:16,938 [INFO] ApiDbMcu:508 - Load IP Config File for FATFS
+2025-05-05 12:57:16,957 [INFO] ApiDbMcu:508 - Load IP Config File for FREERTOS
+2025-05-05 12:57:16,972 [INFO] ApiDbMcu:508 - Load IP Config File for TOUCHSENSING
+2025-05-05 12:57:16,990 [INFO] ApiDbMcu:508 - Load IP Config File for USB_DEVICE
+2025-05-05 12:57:24,031 [INFO] ProjectBuilder:5191 - Time for Generating toolchain IDE Files: 7330mS.
+2025-05-05 12:57:24,034 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 1mS.
+2025-05-05 12:57:24,035 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.
+2025-05-05 12:57:27,968 [INFO] McuFinderGlobals:76 - Set McuFinderConnectedMode to true
+2025-05-05 12:57:28,093 [INFO] ApiDb:448 - Save user favorites file /Users/katebrenner/.stm32cubeide/favorites.mcus.txt: 0 item(s)
+2025-05-05 12:57:28,100 [INFO] ApiDb:452 - User favorites MCUs=[]
+2025-05-05 12:57:28,124 [INFO] ApiDb:448 - Save user favorites file /Users/katebrenner/.stm32cubeide/favorites.boards.txt: 1 item(s)
+2025-05-05 12:57:28,124 [INFO] ApiDb:452 - User favorites Boards=[STM32F3DISCOVERY]
+2025-05-05 12:57:41,409 [INFO] I2cTimingTraitement:330 - 0x00201D2B
+2025-05-05 12:58:14,005 [INFO] I2cTimingTraitement:330 - 0x00201D2B
+2025-05-05 12:58:52,407 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,664x229,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 13:08:14,472 [INFO] MainUpdater:2872 - connection check result : 10
+2025-05-05 13:08:16,686 [INFO] CheckServerUpdateThread:120 - End of CheckServer Thread
+2025-05-05 13:08:31,538 [INFO] MainUpdater:2872 - connection check result : 10
+2025-05-05 13:08:31,969 [INFO] CheckServerUpdateThread:120 - End of CheckServer Thread
+2025-05-05 13:08:46,366 [INFO] MainUpdater:2872 - connection check result : 10
+2025-05-05 13:08:46,747 [INFO] CheckServerUpdateThread:120 - End of CheckServer Thread
+2025-05-05 13:46:27,325 [INFO] WebApp:194 - Connection lost
+2025-05-05 13:49:02,986 [INFO] WebApp:191 - Connection restablished
+2025-05-05 13:49:08,980 [INFO] WebApp:194 - Connection lost
+2025-05-05 13:49:17,498 [INFO] WebApp:191 - Connection restablished
+2025-05-05 13:50:01,391 [INFO] WebApp:194 - Connection lost
+2025-05-05 13:50:04,587 [INFO] WebApp:191 - Connection restablished
+2025-05-05 16:59:27,117 [INFO] WebApp:194 - Connection lost
+2025-05-05 17:00:40,249 [INFO] WebApp:191 - Connection restablished
+2025-05-05 17:02:37,676 [INFO] WebApp:194 - Connection lost
+2025-05-05 17:13:12,730 [INFO] WebApp:191 - Connection restablished
+2025-05-05 17:17:45,528 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:17:46,595 [INFO] I2cTimingTraitement:330 - 0x0010020A
+2025-05-05 17:17:47,350 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:17:50,477 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:17:50,840 [INFO] I2cTimingTraitement:330 - 0x00201D2B
+2025-05-05 17:17:51,241 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:18:07,014 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 934952072 Bytes (1029701632)
+2025-05-05 17:18:09,378 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 965381160 Bytes (1029701632)
+2025-05-05 17:18:16,601 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 490636248 Bytes (1029701632)
+2025-05-05 17:18:18,244 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SPI
+2025-05-05 17:18:18,247 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SYS
+2025-05-05 17:18:18,249 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: RCC
+2025-05-05 17:18:18,249 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: I2C
+2025-05-05 17:18:18,249 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: NVIC
+2025-05-05 17:18:18,249 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: USB
+2025-05-05 17:18:18,256 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: GPIO
+2025-05-05 17:18:18,259 [INFO] CodeGenerator:882 - code generatio: config db path: /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.common.mx_6.14.1.202504091515//db/
+2025-05-05 17:18:18,384 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-05 17:18:18,749 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp_save
+2025-05-05 17:18:20,211 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp
+2025-05-05 17:18:20,705 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp_save
+2025-05-05 17:18:21,290 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp
+2025-05-05 17:18:22,429 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c_save
+2025-05-05 17:18:23,257 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c
+2025-05-05 17:18:23,264 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h_save
+2025-05-05 17:18:23,529 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h
+2025-05-05 17:18:23,593 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c_save
+2025-05-05 17:18:24,365 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c
+2025-05-05 17:18:24,371 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp_save
+2025-05-05 17:18:24,630 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp
+2025-05-05 17:18:24,647 [INFO] CodeEngine:319 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h_save
+2025-05-05 17:18:24,890 [INFO] CodeEngine:343 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h
+2025-05-05 17:18:25,085 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h_save
+2025-05-05 17:18:25,432 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h
+2025-05-05 17:18:25,437 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c_save
+2025-05-05 17:18:25,820 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c
+2025-05-05 17:18:26,642 [INFO] ProjectBuilder:3324 - Time for Copy HAL[1] : 165mS.
+2025-05-05 17:18:26,659 [INFO] ProjectBuilder:4912 - Project Generator version: 4.6.0.1-B1
+2025-05-05 17:18:27,265 [INFO] ConfigFileManager:1590 - The Die is : DIE422
+2025-05-05 17:18:32,024 [INFO] ProjectBuilder:5191 - Time for Generating toolchain IDE Files: 5359mS.
+2025-05-05 17:18:32,029 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 1mS.
+2025-05-05 17:18:32,032 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.
+2025-05-05 17:36:15,912 [INFO] I2cTimingTraitement:330 - 0x00201D2B
+2025-05-05 17:36:34,138 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,450x162,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:39:54,265 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:39:54,528 [INFO] I2cTimingTraitement:330 - 0x0010020A
+2025-05-05 17:39:54,905 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:39:58,221 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:39:58,397 [INFO] I2cTimingTraitement:330 - 0x00201D2B
+2025-05-05 17:39:58,633 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:40:07,031 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 651701344 Bytes (1029701632)
+2025-05-05 17:40:09,611 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 682110048 Bytes (1029701632)
+2025-05-05 17:40:10,138 [ERROR] LocalSettings:60 - For input string: ".55E1.55E1"
+2025-05-05 17:40:22,981 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 852505696 Bytes (1029701632)
+2025-05-05 17:40:25,221 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SPI
+2025-05-05 17:40:25,230 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SYS
+2025-05-05 17:40:25,231 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: RCC
+2025-05-05 17:40:25,231 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: I2C
+2025-05-05 17:40:25,231 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: NVIC
+2025-05-05 17:40:25,231 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: USB
+2025-05-05 17:40:25,232 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: GPIO
+2025-05-05 17:40:25,236 [INFO] CodeGenerator:882 - code generatio: config db path: /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.common.mx_6.14.1.202504091515//db/
+2025-05-05 17:40:25,340 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-05 17:40:25,583 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp_save
+2025-05-05 17:40:26,216 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp
+2025-05-05 17:40:26,612 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp_save
+2025-05-05 17:40:27,006 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp
+2025-05-05 17:40:27,694 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c_save
+2025-05-05 17:40:28,193 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c
+2025-05-05 17:40:28,199 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h_save
+2025-05-05 17:40:28,383 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h
+2025-05-05 17:40:28,446 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c_save
+2025-05-05 17:40:28,814 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c
+2025-05-05 17:40:28,817 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp_save
+2025-05-05 17:40:29,111 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp
+2025-05-05 17:40:29,123 [INFO] CodeEngine:319 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h_save
+2025-05-05 17:40:29,287 [INFO] CodeEngine:343 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h
+2025-05-05 17:40:29,454 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h_save
+2025-05-05 17:40:29,704 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h
+2025-05-05 17:40:29,708 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c_save
+2025-05-05 17:40:30,031 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c
+2025-05-05 17:40:30,580 [INFO] ProjectBuilder:3324 - Time for Copy HAL[1] : 102mS.
+2025-05-05 17:40:30,586 [INFO] ProjectBuilder:4912 - Project Generator version: 4.6.0.1-B1
+2025-05-05 17:40:30,922 [INFO] ConfigFileManager:1590 - The Die is : DIE422
+2025-05-05 17:40:34,169 [INFO] ProjectBuilder:5191 - Time for Generating toolchain IDE Files: 3582mS.
+2025-05-05 17:40:34,171 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.
+2025-05-05 17:40:34,173 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.
+2025-05-05 17:57:47,365 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,450x145,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:57:51,451 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:58:02,440 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:58:02,903 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:58:06,523 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:58:06,800 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 17:58:18,710 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 681716448 Bytes (1029701632)
+2025-05-05 17:58:20,197 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 711602912 Bytes (1029701632)
+2025-05-05 17:58:24,092 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 899820256 Bytes (1029701632)
+2025-05-05 17:58:26,774 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SPI
+2025-05-05 17:58:26,785 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SYS
+2025-05-05 17:58:26,786 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: RCC
+2025-05-05 17:58:26,786 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: I2C
+2025-05-05 17:58:26,786 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: NVIC
+2025-05-05 17:58:26,786 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: USB
+2025-05-05 17:58:26,788 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: GPIO
+2025-05-05 17:58:26,793 [INFO] CodeGenerator:882 - code generatio: config db path: /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.common.mx_6.14.1.202504091515//db/
+2025-05-05 17:58:26,903 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-05 17:58:27,206 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp_save
+2025-05-05 17:58:27,920 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp
+2025-05-05 17:58:28,200 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp_save
+2025-05-05 17:58:28,783 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp
+2025-05-05 17:58:30,364 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c_save
+2025-05-05 17:58:31,734 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c
+2025-05-05 17:58:31,760 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h_save
+2025-05-05 17:58:32,230 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h
+2025-05-05 17:58:32,271 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c_save
+2025-05-05 17:58:33,104 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c
+2025-05-05 17:58:33,117 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp_save
+2025-05-05 17:58:33,491 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp
+2025-05-05 17:58:33,542 [INFO] CodeEngine:319 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h_save
+2025-05-05 17:58:33,799 [INFO] CodeEngine:343 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h
+2025-05-05 17:58:34,047 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h_save
+2025-05-05 17:58:34,427 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h
+2025-05-05 17:58:34,432 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c_save
+2025-05-05 17:58:34,882 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c
+2025-05-05 17:58:35,513 [INFO] ProjectBuilder:3324 - Time for Copy HAL[1] : 149mS.
+2025-05-05 17:58:35,530 [INFO] ProjectBuilder:4912 - Project Generator version: 4.6.0.1-B1
+2025-05-05 17:58:36,133 [INFO] ConfigFileManager:1590 - The Die is : DIE422
+2025-05-05 17:58:55,736 [INFO] ProjectBuilder:5191 - Time for Generating toolchain IDE Files: 20157mS.
+2025-05-05 17:58:55,816 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 3mS.
+2025-05-05 17:58:55,840 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.
+2025-05-05 18:03:50,367 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 18:04:00,043 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 602391440 Bytes (1029701632)
+2025-05-05 18:04:01,655 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 631751568 Bytes (1029701632)
+2025-05-05 18:04:03,813 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 736609168 Bytes (1029701632)
+2025-05-05 18:04:04,158 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SPI
+2025-05-05 18:04:04,158 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SYS
+2025-05-05 18:04:04,158 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: RCC
+2025-05-05 18:04:04,158 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: I2C
+2025-05-05 18:04:04,158 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: NVIC
+2025-05-05 18:04:04,158 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: USB
+2025-05-05 18:04:04,159 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: GPIO
+2025-05-05 18:04:04,160 [INFO] CodeGenerator:882 - code generatio: config db path: /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.common.mx_6.14.1.202504091515//db/
+2025-05-05 18:04:04,239 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-05 18:04:04,390 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp_save
+2025-05-05 18:04:04,705 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp
+2025-05-05 18:04:05,120 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp_save
+2025-05-05 18:04:05,360 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp
+2025-05-05 18:04:06,018 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c_save
+2025-05-05 18:04:06,218 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c
+2025-05-05 18:04:06,221 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h_save
+2025-05-05 18:04:06,309 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h
+2025-05-05 18:04:06,320 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c_save
+2025-05-05 18:04:06,493 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c
+2025-05-05 18:04:06,495 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp_save
+2025-05-05 18:04:06,579 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp
+2025-05-05 18:04:06,587 [INFO] CodeEngine:319 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h_save
+2025-05-05 18:04:06,677 [INFO] CodeEngine:343 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h
+2025-05-05 18:04:06,721 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h_save
+2025-05-05 18:04:06,831 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h
+2025-05-05 18:04:06,835 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c_save
+2025-05-05 18:04:07,021 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c
+2025-05-05 18:04:08,467 [INFO] ProjectBuilder:3324 - Time for Copy HAL[1] : 114mS.
+2025-05-05 18:04:08,509 [INFO] ProjectBuilder:4912 - Project Generator version: 4.6.0.1-B1
+2025-05-05 18:04:08,802 [INFO] ConfigFileManager:1590 - The Die is : DIE422
+2025-05-05 18:04:12,493 [INFO] ProjectBuilder:5191 - Time for Generating toolchain IDE Files: 3985mS.
+2025-05-05 18:04:12,498 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.
+2025-05-05 18:04:12,501 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.
+2025-05-05 18:10:26,014 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 18:10:26,384 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 18:10:28,824 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 18:10:29,178 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 18:10:38,996 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 583094296 Bytes (1029701632)
+2025-05-05 18:10:40,540 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 621365272 Bytes (1029701632)
+2025-05-05 18:10:43,285 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 748242968 Bytes (1029701632)
+2025-05-05 18:10:44,667 [INFO] ProjectBuilder:2382 - IP not ready for code generation: SPI1
+2025-05-05 18:11:17,006 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 18:11:17,292 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-05 18:11:24,633 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 908728552 Bytes (1029701632)
+2025-05-05 18:11:26,335 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 935991528 Bytes (1029701632)
+2025-05-05 18:11:26,829 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 424286440 Bytes (1029701632)
+2025-05-05 18:11:27,259 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SPI
+2025-05-05 18:11:27,259 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SYS
+2025-05-05 18:11:27,259 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: RCC
+2025-05-05 18:11:27,259 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: I2C
+2025-05-05 18:11:27,259 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: NVIC
+2025-05-05 18:11:27,259 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: USB
+2025-05-05 18:11:27,260 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: GPIO
+2025-05-05 18:11:27,262 [INFO] CodeGenerator:882 - code generatio: config db path: /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.common.mx_6.14.1.202504091515//db/
+2025-05-05 18:11:27,306 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-05 18:11:27,424 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp_save
+2025-05-05 18:11:27,654 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp
+2025-05-05 18:11:27,814 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp_save
+2025-05-05 18:11:27,958 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp
+2025-05-05 18:11:28,457 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c_save
+2025-05-05 18:11:28,572 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c
+2025-05-05 18:11:28,574 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h_save
+2025-05-05 18:11:28,655 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h
+2025-05-05 18:11:28,665 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c_save
+2025-05-05 18:11:28,805 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c
+2025-05-05 18:11:28,807 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp_save
+2025-05-05 18:11:28,889 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp
+2025-05-05 18:11:28,896 [INFO] CodeEngine:319 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h_save
+2025-05-05 18:11:28,987 [INFO] CodeEngine:343 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h
+2025-05-05 18:11:29,033 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h_save
+2025-05-05 18:11:29,127 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h
+2025-05-05 18:11:29,133 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c_save
+2025-05-05 18:11:29,280 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c
+2025-05-05 18:11:29,647 [INFO] ProjectBuilder:3324 - Time for Copy HAL[1] : 101mS.
+2025-05-05 18:11:29,653 [INFO] ProjectBuilder:4912 - Project Generator version: 4.6.0.1-B1
+2025-05-05 18:11:29,774 [INFO] ConfigFileManager:1590 - The Die is : DIE422
+2025-05-05 18:11:36,198 [INFO] ProjectBuilder:5191 - Time for Generating toolchain IDE Files: 6531mS.
+2025-05-05 18:11:36,220 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 1mS.
+2025-05-05 18:11:36,230 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.

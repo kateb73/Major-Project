@@ -1,0 +1,125 @@
+#include "stm32f3xx.h" // Replace with the appropriate header for your STM32F3 series
+
+// SPI handle declaration
+SPI_HandleTypeDef hspi1;
+
+// Function Declaration for Error_Handler
+void Error_Handler(void);
+
+void GPIO_SPI_Init(void)
+{
+    // Step 1: Enable clock for GPIOA (assuming SPI1 pins are on GPIOA)
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;  // Correct register for STM32F3
+
+    // Step 2: Configure PA5 (SCK), PA6 (MISO), PA7 (MOSI) for Alternate Function (AF5 for SPI1)
+    GPIOA->MODER &= ~(GPIO_MODER_MODER5 | GPIO_MODER_MODER6 | GPIO_MODER_MODER7); // Clear mode bits
+    GPIOA->MODER |= (GPIO_MODER_MODER5_1 | GPIO_MODER_MODER6_1 | GPIO_MODER_MODER7_1); // Set as AF
+
+    GPIOA->OTYPER &= ~(GPIO_OTYPER_OT_5 | GPIO_OTYPER_OT_6 | GPIO_OTYPER_OT_7); // Push-pull output
+    GPIOA->OSPEEDR |= (GPIO_OSPEEDER_OSPEEDR5 | GPIO_OSPEEDER_OSPEEDR6 | GPIO_OSPEEDER_OSPEEDR7); // High speed
+    GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR5 | GPIO_PUPDR_PUPDR6 | GPIO_PUPDR_PUPDR7); // No pull-up or pull-down
+
+    // Step 3: Configure PA4 (NSS) as input (for chip select, you will manage it manually)
+    GPIOA->MODER &= ~GPIO_MODER_MODER4; // Set as input
+    GPIOA->PUPDR &= ~GPIO_PUPDR_PUPDR4; // No pull-up or pull-down
+}
+
+void SPI_Init(void)
+{
+    // Step 4: Enable clock for SPI1 peripheral
+    __HAL_RCC_SPI1_CLK_ENABLE();
+
+    // Step 5: SPI1 Configuration
+    hspi1.Instance = SPI1;
+    hspi1.Init.Mode = SPI_MODE_MASTER;
+    hspi1.Init.Direction = SPI_DIRECTION_2LINES;
+    hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
+    hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+    hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
+    hspi1.Init.NSS = SPI_NSS_SOFT; // You will manage NSS manually
+    hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
+    hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
+    hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
+    hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+    hspi1.Init.CRCPolynomial = 7;
+
+    if (HAL_SPI_Init(&hspi1) != HAL_OK) {
+        // Initialization error handling (you can define an Error_Handler() function)
+        Error_Handler();
+    }
+}
+
+// Example SPI transmit function
+void SPI_Transmit(uint8_t* data, uint16_t size)
+{
+    if (HAL_SPI_Transmit(&hspi1, data, size, HAL_MAX_DELAY) != HAL_OK) {
+        // Transmission error handling
+        Error_Handler();
+    }
+}
+
+// Example SPI receive function
+void SPI_Receive(uint8_t* data, uint16_t size)
+{
+    if (HAL_SPI_Receive(&hspi1, data, size, HAL_MAX_DELAY) != HAL_OK) {
+        // Reception error handling
+        Error_Handler();
+    }
+}
+
+// Error Handler function definition
+void Error_Handler(void)
+{
+    // Implement error handling (e.g., blinking an LED or entering an infinite loop)
+    while (1) {
+        // Blink an LED or take some action to indicate an error
+    }
+}
+
+// Function to read gyroscope data
+void Read_Gyroscope_Data(void)
+{
+    uint8_t register_address = 0x28;  // OUT_X_L address (starting register for X-axis data)
+    uint8_t rxBuffer[2]; // Buffer for receiving data (2 bytes for each axis)
+    int16_t xData, yData, zData; // Variables to store the combined 16-bit data for each axis
+
+    // Step 1: Read X-axis data (2 bytes: low byte and high byte)
+    register_address |= 0x80; // Set MSB for read operation
+    SPI_Transmit(&register_address, 1); // Send register address to gyroscope
+    SPI_Receive(rxBuffer, 2); // Receive 2 bytes for X-axis data
+    xData = ((int16_t)rxBuffer[1] << 8) | rxBuffer[0]; // Combine high and low byte
+
+    // Step 2: Read Y-axis data (2 bytes: low byte and high byte)
+    register_address = 0x2A; // OUT_Y_L address
+    SPI_Transmit(&register_address, 1); // Send register address for Y-axis
+    SPI_Receive(rxBuffer, 2); // Receive 2 bytes for Y-axis data
+    yData = ((int16_t)rxBuffer[1] << 8) | rxBuffer[0]; // Combine high and low byte
+
+    // Step 3: Read Z-axis data (2 bytes: low byte and high byte)
+    register_address = 0x2C; // OUT_Z_L address
+    SPI_Transmit(&register_address, 1); // Send register address for Z-axis
+    SPI_Receive(rxBuffer, 2); // Receive 2 bytes for Z-axis data
+    zData = ((int16_t)rxBuffer[1] << 8) | rxBuffer[0]; // Combine high and low byte
+
+    // Here, we can inspect or log the values of xData, yData, and zData for debugging
+    // These values are updated with each loop iteration
+}
+
+int main(void)
+{
+    // Step 6: System initialization (e.g., clock setup)
+    HAL_Init();  // Initialize the HAL library
+
+    // Step 7: GPIO and SPI initialization
+    GPIO_SPI_Init();
+    SPI_Init();
+
+    // Step 8: Continuous reading of gyroscope data
+    while (1) {
+        // Continuously read the gyroscope data
+        Read_Gyroscope_Data();
+
+        // You can add a small delay here to avoid overwhelming the SPI bus with too many reads
+        HAL_Delay(100);  // 100 ms delay between reads (adjust as needed)
+    }
+}

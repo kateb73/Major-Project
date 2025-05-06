@@ -1,0 +1,57 @@
+#include "gyro.h"
+#include "stm32f3xx_hal_conf.h"
+
+// SPI handle (must be initialized in your main function)
+extern SPI_HandleTypeDef hspi1; // Assuming SPI1 is being used
+
+// Function to initialize the gyroscope
+void Gyro_Init(void) {
+    uint8_t data[2];
+
+    // Check the WHO_AM_I register to ensure the device is connected
+    if (Gyro_WhoAmI() != 0xD3) {
+        // Error handling: Gyroscope not detected
+        while (1);
+    }
+
+    // Configure the control register to set up the gyro (ODR, Full-scale range, etc.)
+    data[0] = GYRO_CTRL_REG1;
+    data[1] = GYRO_ODR; // Set output data rate (ODR)
+    HAL_SPI_Transmit(&hspi1, data, 2, HAL_MAX_DELAY);
+
+    // Configure the control register 4 for the sensitivity
+    data[0] = GYRO_CTRL_REG4;
+    data[1] = GYRO_INIT_VALUE; // For example, set 1000 dps full-scale range
+    HAL_SPI_Transmit(&hspi1, data, 2, HAL_MAX_DELAY);
+}
+
+// Function to read the WHO_AM_I register (should return 0xD3 for a specific gyroscope model)
+uint8_t Gyro_WhoAmI(void) {
+    uint8_t data[2];
+    data[0] = GYRO_WHO_AM_I_REG | 0x80; // Set the MSB for a read operation
+
+    // Send the register address to the gyroscope
+    HAL_SPI_Transmit(&hspi1, data, 1, HAL_MAX_DELAY);
+
+    // Receive the data from the gyroscope
+    HAL_SPI_Receive(&hspi1, data + 1, 1, HAL_MAX_DELAY);
+
+    return data[1]; // Return the value of WHO_AM_I register
+}
+
+// Function to read the gyroscope data
+void Gyro_ReadData(GyroData* gyroData) {
+    uint8_t data[6];
+
+    // Read the X, Y, and Z axis data from the gyroscope
+    data[0] = GYRO_OUT_X_L | 0x80; // Read address for the X-axis low byte
+
+    // Transmit and receive SPI data to get the X, Y, Z axis values
+    HAL_SPI_Transmit(&hspi1, data, 1, HAL_MAX_DELAY);
+    HAL_SPI_Receive(&hspi1, data + 1, 6, HAL_MAX_DELAY);
+
+    // Combine the low and high bytes to get the 16-bit values
+    gyroData->x = (int16_t)((data[1] << 8) | data[2]);
+    gyroData->y = (int16_t)((data[3] << 8) | data[4]);
+    gyroData->z = (int16_t)((data[5] << 8) | data[6]);
+}

@@ -1,0 +1,116 @@
+#include "stm32f3xx.h"  // STM32F3 header file
+
+// Define the SPI handle (using HAL for SPI configuration)
+SPI_HandleTypeDef hspi1;
+
+
+volatile uint8_t initialised = 0;
+
+// Function to enable the clock for SPI1 and GPIOA
+void RCC_Init(void) {
+    // Enable clock for GPIOA (for SPI pins) and SPI1 peripherals
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;  // Enable GPIOA clock
+    RCC->APB2ENR |= RCC_APB2ENR_SPI1EN;   // Enable SPI1 clock
+}
+
+// Function to configure GPIO pins (SCK, MOSI, MISO, NSS) for SPI1 manually
+void GPIO_SPI_Init(void) {
+    // Configure PA5 (SCK), PA6 (MISO), PA7 (MOSI) as Alternate Function (AF5 for SPI1)
+    GPIOA->MODER &= ~(GPIO_MODER_MODER5 | GPIO_MODER_MODER6 | GPIO_MODER_MODER7); // Clear mode bits
+    GPIOA->MODER |= (GPIO_MODER_MODER5_1 | GPIO_MODER_MODER6_1 | GPIO_MODER_MODER7_1); // Set as AF
+
+    GPIOA->OTYPER &= ~(GPIO_OTYPER_OT_5 | GPIO_OTYPER_OT_6 | GPIO_OTYPER_OT_7); // Push-pull output
+    GPIOA->OSPEEDR |= (GPIO_OSPEEDER_OSPEEDR5 | GPIO_OSPEEDER_OSPEEDR6 | GPIO_OSPEEDER_OSPEEDR7); // High speed
+    GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR5 | GPIO_PUPDR_PUPDR6 | GPIO_PUPDR_PUPDR7); // No pull-up or pull-down
+
+    // Configure PA4 (NSS) as input (for chip select) manually
+    GPIOA->MODER &= ~GPIO_MODER_MODER4; // Set as input
+    GPIOA->PUPDR &= ~GPIO_PUPDR_PUPDR4; // No pull-up or pull-down
+}
+
+// SPI initialization
+void SPI_Init(void) {
+    // Initialize SPI1 handle
+    hspi1.Instance = SPI1;  // SPI1 is the peripheral instance
+    hspi1.Init.Mode = SPI_MODE_MASTER;  // Set as master mode
+    hspi1.Init.Direction = SPI_DIRECTION_2LINES;  // Full-duplex
+    hspi1.Init.DataSize = SPI_DATASIZE_8BIT;  // 8-bit data size
+    hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;  // Clock polarity low
+    hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;  // Clock phase
+    hspi1.Init.NSS = SPI_NSS_SOFT;  // Software management for NSS
+    hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;  // Baud rate
+    hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;  // MSB first
+    hspi1.Init.TIMode = SPI_TIMODE_DISABLE;  // No TI mode
+    hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;  // No CRC calculation
+    hspi1.Init.CRCPolynomial = 7;  // CRC polynomial (default)
+
+    // Now, initialize SPI1 with the above settings
+    if (HAL_SPI_Init(&hspi1) != HAL_OK) {
+        initialised = 1;
+    }
+    else initialised = 2;
+}
+
+// Function to transmit data via SPI1 (using manual SPI registers)
+void SPI_Transmit(uint8_t data) {
+    // Wait until the TX buffer is empty
+    while (!(SPI1->SR & SPI_SR_TXE));
+
+    // Write data to SPI data register
+    SPI1->DR = data;
+}
+
+// Function to receive data via SPI1 (using manual SPI registers)
+uint8_t SPI_Receive(void) {
+    // Wait until the RX buffer is not empty
+    while (!(SPI1->SR & SPI_SR_RXNE));
+
+    // Return the received data
+    return SPI1->DR;
+}
+
+// Function to read data from the gyroscope (OUT_X_L, OUT_X_H, etc.)
+void Read_Gyroscope_Data(void) {
+    uint8_t register_address = 0x28;  // OUT_X_L register address for X-axis data
+    uint8_t rxBuffer[2];  // Buffer to store received data (low byte and high byte)
+
+    // Send the register address (set MSB for read mode)
+    SPI_Transmit(register_address | 0x80);  // Set MSB to indicate read
+
+    // Receive the 2 bytes of data (low byte and high byte for X-axis)
+    rxBuffer[0] = SPI_Receive();  // Low byte
+    rxBuffer[1] = SPI_Receive();  // High byte
+
+    // Combine the high and low bytes to form the 16-bit X-axis data
+    int16_t xData = ((int16_t)rxBuffer[1] << 8) | rxBuffer[0];  // Combine bytes
+
+    // Process the data (e.g., print, store, or display it)
+    // You can add further processing here as needed (e.g., scaling)
+}
+
+// Main function
+int main(void) {
+    // Initialize the RCC (clocks) and GPIO pins for SPI manually
+    RCC_Init();
+    GPIO_SPI_Init();
+
+    // Initialize SPI1 peripheral using HAL (since SPI configuration is allowed with HAL)
+    SPI_Init();
+
+    // Infinite loop to continuously read the gyroscope data
+    while (1) {
+        // Read data from the gyroscope (X, Y, Z data)
+        Read_Gyroscope_Data();
+
+        // Optional: Add a delay for better timing control (e.g., 100ms)
+        HAL_Delay(100);  // 100 ms delay (you can change this value as needed)
+    }
+}
+
+// Error handler function (you can customize it to handle errors like an LED blink)
+void Error_Handler(void) {
+    // Stay in infinite loop if error occurs
+    while (1) {
+        // Optionally blink an LED or handle errors here
+    }
+}

@@ -1,0 +1,38 @@
+#ifndef __USART_H__
+#define __USART_H__
+
+#include "stm32f303xc.h"
+#include <stdint.h>
+#include <stdio.h>
+
+// Define buffer sizes
+#define RX_BUFFER_SIZE 64
+#define TX_BUFFER_SIZE 128
+
+// Define the USART port structure
+typedef struct {
+    USART_TypeDef *UART;             // USART peripheral base address
+    GPIO_TypeDef *GPIO;             // GPIO port for TX/RX
+    volatile uint32_t MaskAPB2ENR;  // Mask for APB2 peripheral enable register
+    volatile uint32_t MaskAPB1ENR;  // Mask for APB1 peripheral enable register
+    volatile uint32_t MaskAHBENR;   // Mask for AHB peripheral enable register
+    volatile uint32_t SerialPinModeValue;  // GPIO pin mode setting
+    volatile uint32_t SerialPinSpeedValue; // GPIO pin speed setting
+    volatile uint32_t SerialPinAlternatePinValueLow;  // Alternate function low pins
+    volatile uint32_t SerialPinAlternatePinValueHigh; // Alternate function high pins
+    void (*completion_function)(uint32_t);  // Optional TX completion callback
+    void (*rx_completion_function)(uint8_t *buffer, uint32_t length); // RX message handler
+} SerialPort;
+
+// Function prototypes
+void SerialInitialise(uint32_t baudRate, SerialPort *serial_port, void (*completion_function)(uint32_t));
+void SerialOutputChar(uint8_t data, SerialPort *serial_port);
+void SerialOutputString(uint8_t *pt, SerialPort *serial_port);
+uint8_t SerialInputChar(SerialPort *serial_port);
+void SerialInputString(uint8_t *buffer, uint32_t buffer_size, SerialPort *serial_port);
+void SerialSetRxCompletionCallback(SerialPort *serial_port, void (*rx_callback)(uint8_t *buffer, uint32_t length));
+void SerialFlush(void);
+void SerialHandleReception(SerialPort *serial_port);
+void SerialHandleTransmission(SerialPort *serial_port);
+
+#endif /* __USART_H__ */

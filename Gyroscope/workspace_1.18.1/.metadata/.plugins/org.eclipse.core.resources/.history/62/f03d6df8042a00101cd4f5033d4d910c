@@ -1,0 +1,21 @@
+#ifndef __GYRO_H
+#define __GYRO_H
+
+#include "main.h"
+
+// L3GD20 register addresses
+#define WHO_AM_I_REG 0x0F
+
+// Chip select pin and port
+#define CS_Port GPIOE
+#define CS_Pin CS_I2C_SPI_Pin // Assumes CS_I2C_SPI_Pin is GPIO_PIN_3 in main.h
+
+// External variable declaration
+extern uint8_t who_am_i;
+extern volatile uint8_t error_code;
+
+// Function prototypes
+HAL_StatusTypeDef Gyro_Init(SPI_HandleTypeDef *hspi);
+HAL_StatusTypeDef Gyro_Check_WhoAmI(SPI_HandleTypeDef *hspi, uint8_t *who_am_i);
+
+#endif /* __GYRO_H */

@@ -1,0 +1,96 @@
+#include "stm32f3xx_hal.h"  // Correct header for STM32F3
+
+// Declaration for Error_Handler
+void Error_Handler(void);
+
+// SPI1 initialization
+SPI_HandleTypeDef hspi1;
+uint8_t error = 0;
+
+void SPI1_Init(void)
+{
+    // SPI1 initialization structure
+    hspi1.Instance = SPI1;
+    hspi1.Init.Mode = SPI_MODE_MASTER;                  // SPI Master mode
+    hspi1.Init.Direction = SPI_DIRECTION_2LINES;        // Full-duplex (MISO and MOSI)
+    hspi1.Init.DataSize = SPI_DATASIZE_8BIT;            // 8-bit data frame
+    hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;          // Clock polarity (CPOL)
+    hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;              // Clock phase (CPHA)
+    hspi1.Init.NSS = SPI_NSS_SOFT;                      // NSS pin management (software NSS)
+    hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16; // SPI clock speed (adjust as needed)
+    hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;             // MSB first
+    hspi1.Init.TIMode = SPI_TIMODE_DISABLE;             // Disable TI mode
+    hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE; // Disable CRC calculation
+    hspi1.Init.CRCPolynomial = 10;                      // CRC polynomial (not used)
+
+    // Initialize SPI1 peripheral
+    if (HAL_SPI_Init(&hspi1) != HAL_OK)
+    {
+        // Initialization error handling
+        Error_Handler();
+    }
+}
+
+// SPI GPIO initialization
+void SPI_GPIO_Init(void)
+{
+    // Enable clock for GPIOA
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+
+    // Set the mode of the pins to alternate function (AF)
+    GPIOA->MODER &= ~(GPIO_MODER_MODER4 | GPIO_MODER_MODER5 | GPIO_MODER_MODER6 | GPIO_MODER_MODER7); // Clear the mode bits for PA4, PA5, PA6, PA7
+    GPIOA->MODER |= (GPIO_MODER_MODER4_1 | GPIO_MODER_MODER5_1 | GPIO_MODER_MODER6_1 | GPIO_MODER_MODER7_1); // Set alternate function mode
+
+    // Set alternate function for SPI (AF5 for SPI1 on STM32F3 series)
+    GPIOA->AFR[0] &= ~(0xF << (4 * 4));  // Clear the AF for PA4 (NSS)
+    GPIOA->AFR[0] |= (0x5 << (4 * 4));   // Set AF5 for PA4 (NSS)
+
+    GPIOA->AFR[0] &= ~(0xF << (5 * 4));  // Clear the AF for PA5 (SCK)
+    GPIOA->AFR[0] |= (0x5 << (5 * 4));   // Set AF5 for PA5 (SCK)
+
+    GPIOA->AFR[0] &= ~(0xF << (6 * 4));  // Clear the AF for PA6 (MISO)
+    GPIOA->AFR[0] |= (0x5 << (6 * 4));   // Set AF5 for PA6 (MISO)
+
+    GPIOA->AFR[0] &= ~(0xF << (7 * 4));  // Clear the AF for PA7 (MOSI)
+    GPIOA->AFR[0] |= (0x5 << (7 * 4));   // Set AF5 for PA7 (MOSI)
+
+    // Configure output type for SCK and MOSI to push-pull (default)
+    GPIOA->OTYPER &= ~(GPIO_OTYPER_OT_4 | GPIO_OTYPER_OT_5 | GPIO_OTYPER_OT_6 | GPIO_OTYPER_OT_7); // Push-pull for all pins
+
+    // Set speed for all the SPI pins to high speed
+    GPIOA->OSPEEDR |= (GPIO_OSPEEDER_OSPEEDR4 | GPIO_OSPEEDER_OSPEEDR5 | GPIO_OSPEEDER_OSPEEDR6 | GPIO_OSPEEDER_OSPEEDR7); // High speed for PA4, PA5, PA6, PA7
+
+    // Configure pull-up or pull-down resistors (for MISO and NSS, you might want to enable pull-up)
+    GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR4 | GPIO_PUPDR_PUPDR5 | GPIO_PUPDR_PUPDR6 | GPIO_PUPDR_PUPDR7); // No pull-up/pull-down for now
+
+    // Optional: Set a pull-up on NSS pin if needed (PA4)
+    GPIOA->PUPDR |= GPIO_PUPDR_PUPDR4_0; // Pull-up for PA4 (NSS) if using software-managed NSS
+}
+
+// Error Handler
+void Error_Handler(void)
+{
+    // You can add a mechanism like blinking an LED to indicate an error.
+    while(1)
+    {
+        error = 1;
+    }
+}
+
+// Main function
+int main(void)
+{
+    HAL_Init();  // HAL initialization
+
+    // Initialize SPI1 GPIO Pins
+    SPI_GPIO_Init();
+
+    // Initialize SPI1 peripheral
+    SPI1_Init();
+
+    // Your application code
+    while (1)
+    {
+        // Main loop
+    }
+}

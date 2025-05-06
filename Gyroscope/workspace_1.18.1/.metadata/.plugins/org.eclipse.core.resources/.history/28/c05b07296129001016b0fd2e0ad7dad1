@@ -1,0 +1,45 @@
+#include "gyro.h"
+
+// Global variables to store gyroscope data
+int16_t gx_data = 0;  // Store X-axis data
+int16_t gy_data = 0;  // Store Y-axis data
+int16_t gz_data = 0;  // Store Z-axis data
+
+
+void Verify_Gyroscope_Configuration(void)
+{
+    uint8_t reg_value = 0;  // Variable to hold the register value
+
+    // Read the value of CTRL_REG1 to verify the data rate and axis enable settings
+    HAL_I2C_Mem_Read(&hi2c1, L3GD20_ADDR << 1, L3GD20_CTRL_REG1, I2C_MEMADD_SIZE_8BIT, &reg_value, 1, 1000);
+
+
+    // Read the value of CTRL_REG4 to verify the sensitivity and full-scale range settings
+    HAL_I2C_Mem_Read(&hi2c1, L3GD20_ADDR << 1, 0x23, I2C_MEMADD_SIZE_8BIT, &reg_value, 1, 1000);
+
+
+    // You can add more register checks if necessary, for example:
+    // Read other registers like CTRL_REG2 or CTRL_REG3 to ensure interrupt settings, etc.
+}
+
+// Function to initialize the gyroscope
+void Gyroscope_Init(void)
+{
+    uint8_t data = 0x0F;  // Enable X, Y, Z axis, and 100Hz data rate
+    // Write to CTRL_REG1 to enable the gyroscope with desired settings
+    HAL_I2C_Mem_Write(&hi2c1, L3GD20_ADDR << 1, L3GD20_CTRL_REG1, I2C_MEMADD_SIZE_8BIT, &data, 1, 1000);
+}
+
+// Function to read gyroscope data (X, Y, Z)
+void Read_Gyroscope_Data(void)
+{
+    uint8_t data[6];  // Array to hold 6 bytes of data (2 bytes for each axis)
+
+    // Read 6 bytes of data from the gyroscope (X, Y, Z)
+    HAL_I2C_Mem_Read(&hi2c1, L3GD20_ADDR << 1, L3GD20_OUT_X_L, I2C_MEMADD_SIZE_8BIT, data, 6, 1000);
+
+    // Combine the low and high bytes for each axis to get the 16-bit data and store in global variables
+    gx_data = (int16_t)((data[1] << 8) | data[0]);  // Combine X low and high
+    gy_data = (int16_t)((data[3] << 8) | data[2]);  // Combine Y low and high
+    gz_data = (int16_t)((data[5] << 8) | data[4]);  // Combine Z low and high
+}

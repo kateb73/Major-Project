@@ -1,0 +1,38 @@
+#include "gyro.h"
+
+uint8_t who_am_i; // Define the variable here
+volatile uint8_t error_code = 0; // Define error code here
+
+HAL_StatusTypeDef Gyro_Init(SPI_HandleTypeDef *hspi) {
+    // Deselect chip
+    HAL_GPIO_WritePin(CS_Port, CS_Pin, GPIO_PIN_SET);
+
+    // Check WHO_AM_I
+    HAL_StatusTypeDef status = Gyro_Check_WhoAmI(hspi, &who_am_i);
+    if (status != HAL_OK) {
+        error_code = 1; // SPI communication failed
+        return HAL_ERROR;
+    }
+    if (who_am_i != 0xD4) {
+        error_code = 2; // Device ID mismatch
+        return HAL_ERROR;
+    }
+
+    return HAL_OK;
+}
+
+HAL_StatusTypeDef Gyro_Check_WhoAmI(SPI_HandleTypeDef *hspi, uint8_t *who_am_i) {
+    uint8_t tx_data[2] = {WHO_AM_I_REG | 0x80, 0x00}; // Read bit + dummy byte
+    uint8_t rx_data[2];
+
+    // Read WHO_AM_I register
+    HAL_GPIO_WritePin(CS_Port, CS_Pin, GPIO_PIN_RESET);
+    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(hspi, tx_data, rx_data, 2, HAL_MAX_DELAY);
+    HAL_GPIO_WritePin(CS_Port, CS_Pin, GPIO_PIN_SET);
+    if (status != HAL_OK) {
+        return HAL_ERROR;
+    }
+
+    *who_am_i = rx_data[1];
+    return HAL_OK;
+}

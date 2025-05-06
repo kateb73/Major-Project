@@ -1,0 +1,47 @@
+2025-05-06 08:24:06,551 [INFO] WebApp:194 - Connection lost
+2025-05-06 08:24:13,713 [INFO] WebApp:191 - Connection restablished
+2025-05-06 08:29:29,346 [INFO] NvicIntPanel:101 - NVIC parent = com.st.microxplorer.plugins.ip.nvic.MultiNvicIntPanel[,0,0,0x0,invalid,layout=javax.swing.BoxLayout,alignmentX=0.0,alignmentY=0.0,border=,flags=9,maximumSize=,minimumSize=,preferredSize=]
+2025-05-06 08:31:03,031 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 539133184 Bytes (783286272)
+2025-05-06 08:31:05,968 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 567971072 Bytes (783286272)
+2025-05-06 08:31:06,328 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 596804864 Bytes (783286272)
+2025-05-06 08:31:06,748 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SPI
+2025-05-06 08:31:06,748 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: SYS
+2025-05-06 08:31:06,748 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: RCC
+2025-05-06 08:31:06,748 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: I2C
+2025-05-06 08:31:06,749 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: NVIC
+2025-05-06 08:31:06,749 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: USB
+2025-05-06 08:31:06,749 [INFO] BlockDiagram:2775 - set Specific Code input for plugin: GPIO
+2025-05-06 08:31:06,751 [INFO] CodeGenerator:882 - code generatio: config db path: /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.common.mx_6.14.1.202504091515//db/
+2025-05-06 08:31:06,788 [WARN] IP:2250 - lpm_enable not found: check if there is a RefParameter without a condition.
+2025-05-06 08:31:06,886 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp_save
+2025-05-06 08:31:07,130 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/license.tmp
+2025-05-06 08:31:07,244 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp_save
+2025-05-06 08:31:07,375 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/gpio.tmp
+2025-05-06 08:31:07,722 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c_save
+2025-05-06 08:31:07,958 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_it.c
+2025-05-06 08:31:07,962 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h_save
+2025-05-06 08:31:08,027 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_it.h
+2025-05-06 08:31:08,036 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c_save
+2025-05-06 08:31:08,189 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/stm32f3xx_hal_msp.c
+2025-05-06 08:31:08,191 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp_save
+2025-05-06 08:31:08,266 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/MXTmpFiles/system.tmp
+2025-05-06 08:31:08,281 [INFO] CodeEngine:319 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h_save
+2025-05-06 08:31:08,352 [INFO] CodeEngine:343 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/stm32f3xx_hal_conf.h
+2025-05-06 08:31:08,446 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h_save
+2025-05-06 08:31:08,565 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Inc/main.h
+2025-05-06 08:31:08,567 [INFO] CodeEngine:263 - oldGeneratedFile, /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c_save
+2025-05-06 08:31:08,704 [INFO] CodeEngine:287 - Generated code: /Users/katebrenner/STM32CubeIDE/workspace_1.18.1/Setup/Core/Src/main.c
+2025-05-06 08:31:09,541 [INFO] ProjectBuilder:3324 - Time for Copy HAL[1] : 81mS.
+2025-05-06 08:31:09,561 [INFO] ProjectBuilder:4912 - Project Generator version: 4.6.0.1-B1
+2025-05-06 08:31:09,712 [INFO] ConfigFileManager:1590 - The Die is : DIE422
+2025-05-06 08:31:12,134 [INFO] ProjectBuilder:5191 - Time for Generating toolchain IDE Files: 2572mS.
+2025-05-06 08:31:12,137 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 1mS.
+2025-05-06 08:31:12,138 [INFO] ProjectBuilder:3181 - Time for Copy CMSIS : 0mS.
+2025-05-06 09:40:53,807 [INFO] WebApp:194 - Connection lost
+2025-05-06 09:41:04,115 [INFO] WebApp:191 - Connection restablished
+2025-05-06 09:42:07,664 [INFO] WebApp:194 - Connection lost
+2025-05-06 09:49:33,590 [INFO] WebApp:191 - Connection restablished
+2025-05-06 09:49:33,957 [INFO] WebApp:194 - Connection lost
+2025-05-06 09:49:46,870 [INFO] WebApp:191 - Connection restablished
+2025-05-06 09:51:04,642 [INFO] WebApp:194 - Connection lost
+2025-05-06 10:45:14,031 [ERROR] WebApp:412 - JxBrowser engine crashed! Exit code: 139

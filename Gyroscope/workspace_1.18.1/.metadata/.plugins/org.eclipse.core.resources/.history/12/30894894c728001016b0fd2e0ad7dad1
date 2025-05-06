@@ -1,0 +1,125 @@
+#include "stm32f3xx.h"  // STM32F3 header file
+
+// Define the SPI handle (using HAL for SPI configuration)
+SPI_HandleTypeDef hspi1;
+
+// Debugging flags
+volatile uint8_t SPI_Initialized = 0;
+volatile uint8_t GPIO_Initialized = 0;
+volatile uint8_t GPIO_Clocks = 0;
+volatile uint8_t Gyro_Reading = 0;
+
+// Debugging status variables
+volatile uint32_t spi_init_status = 0;  // Status of SPI initialization
+volatile uint32_t gpio_init_status = 0;  // Status of GPIO initialization
+volatile uint32_t hal_error_code = 0;  // To store HAL error code if initialization fails
+
+// Function to enable the clock for SPI1 and GPIOA
+void RCC_Init(void) {
+    // Enable clock for GPIOA (for SPI pins) and SPI1 peripherals
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;  // Enable GPIOA clock
+    RCC->APB2ENR |= RCC_APB2ENR_SPI1EN;   // Enable SPI1 clock
+
+    // Set GPIO_Clocks flag
+    GPIO_Clocks = 1;  // Indicate that GPIO clock is enabled
+}
+
+// Function to configure GPIO pins (SCK, MOSI, MISO, NSS) for SPI1 manually
+void GPIO_SPI_Init(void) {
+    // Configure PA5 (SCK), PA6 (MISO), PA7 (MOSI) as Alternate Function (AF5 for SPI1)
+    GPIOA->MODER &= ~(GPIO_MODER_MODER5 | GPIO_MODER_MODER6 | GPIO_MODER_MODER7); // Clear mode bits
+    GPIOA->MODER |= (GPIO_MODER_MODER5_1 | GPIO_MODER_MODER6_1 | GPIO_MODER_MODER7_1); // Set as AF
+
+    GPIOA->OTYPER &= ~(GPIO_OTYPER_OT_5 | GPIO_OTYPER_OT_6 | GPIO_OTYPER_OT_7); // Push-pull output
+    GPIOA->OSPEEDR |= (GPIO_OSPEEDER_OSPEEDR5 | GPIO_OSPEEDER_OSPEEDR6 | GPIO_OSPEEDER_OSPEEDR7); // High speed
+    GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR5 | GPIO_PUPDR_PUPDR6 | GPIO_PUPDR_PUPDR7); // No pull-up or pull-down
+
+    // Configure PA4 (NSS) as input (for chip select) manually
+    GPIOA->MODER &= ~GPIO_MODER_MODER4; // Set as input
+    GPIOA->PUPDR &= ~GPIO_PUPDR_PUPDR4; // No pull-up or pull-down
+
+    // Set GPIO_Initialized flag
+    GPIO_Initialized = 1;  // Indicate GPIO initialization is complete
+    gpio_init_status = 1;   // Store GPIO initialization status (1 for success)
+}
+
+// Declare a variable to store the status returned by HAL_SPI_Init()
+HAL_StatusTypeDef status;  // Status of SPI initialization
+
+void SPI_Init(void) {
+    // Initialize SPI1 handle
+    hspi1.Instance = SPI1;  // SPI1 is the peripheral instance
+    hspi1.Init.Mode = SPI_MODE_MASTER;  // Set as master mode
+    hspi1.Init.Direction = SPI_DIRECTION_2LINES;  // Full-duplex
+    hspi1.Init.DataSize = SPI_DATASIZE_8BIT;  // 8-bit data size
+    hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;  // Clock polarity low
+    hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;  // Clock phase
+    hspi1.Init.NSS = SPI_NSS_SOFT;  // Software management for NSS
+    hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;  // Baud rate
+    hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;  // MSB first
+    hspi1.Init.TIMode = SPI_TIMODE_DISABLE;  // No TI mode
+    hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;  // No CRC calculation
+    hspi1.Init.CRCPolynomial = 7;  // CRC polynomial (default)
+
+    // Now, initialize SPI1 with the above settings
+    status = HAL_SPI_Init(&hspi1);  // Save the status returned by HAL_SPI_Init()
+
+    // Store the status of the SPI initialization
+    spi_init_status = status;
+
+    // Check the initialization status
+    if (status != HAL_OK) {
+        hal_error_code = HAL_SPI_GetError(&hspi1);  // Get the error code from SPI
+        //printf("SPI Init failed with error code: %lu\n", hal_error_code);  // Print error for debugging
+        Error_Handler();  // Handle error if SPI initialization fails
+    }
+
+    // Set SPI_Initialized flag
+    SPI_Initialized = 1;  // Indicate SPI initialization is complete
+}
+
+// Function to transmit data via SPI1 (using manual SPI registers)
+void SPI_Transmit(uint8_t data) {
+    while (!(SPI1->SR & SPI_SR_TXE));  // Wait until the TX buffer is empty
+    SPI1->DR = data;  // Write data to the SPI data register
+}
+
+// Function to receive data via SPI1 (using manual SPI registers)
+uint8_t SPI_Receive(void) {
+    while (!(SPI1->SR & SPI_SR_RXNE));  // Wait until the RX buffer is not empty
+    uint8_t receivedData = SPI1->DR;  // Return the received data
+    //printf("Received Data: %d\n", receivedData);  // Debug print the received data
+    return receivedData;
+}
+
+// Function to read data from the gyroscope (OUT_X_L, OUT_X_H, etc.)
+void Read_Gyroscope_Data(void) {
+    uint8_t register_address = 0x28;  // OUT_X_L register address for X-axis data
+    uint8_t rxBuffer[2];  // Buffer to store received data (low byte and high byte)
+
+    SPI_Transmit(register_address | 0x80);  // Set MSB to indicate read
+    rxBuffer[0] = SPI_Receive();  // Low byte
+    rxBuffer[1] = SPI_Receive();  // High byte
+
+    int16_t xData = ((int16_t)rxBuffer[1] << 8) | rxBuffer[0];  // Combine bytes
+
+    Gyro_Reading = 1;  // Indicate gyro data has been read
+    //printf("X-axis data: %d\n", xData);  // Print X-axis data (or process as needed)
+}
+
+void Error_Handler(void) {
+    while (1) {
+        // Optionally blink an LED or take other error-handling actions
+    }
+}
+
+int main(void) {
+    RCC_Init();  // Initialize clocks for GPIOA and SPI1
+    GPIO_SPI_Init();  // Initialize SPI pins
+    SPI_Init();  // Initialize SPI
+
+    while (1) {
+        Read_Gyroscope_Data();  // Continuously read gyro data
+        HAL_Delay(100);  // 100 ms delay
+    }
+}

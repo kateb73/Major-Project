@@ -1,0 +1,21 @@
+18:53:26 **** Incremental Build of configuration Debug for project test ****
+make -j7 all 
+arm-none-eabi-gcc "../Core/Src/l3gd20.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/l3gd20.d" -MT"Core/Src/l3gd20.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/l3gd20.o"
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+In file included from ../Core/Src/l3gd20.c:20:
+../Core/Inc/l3gd20.h:29:10: fatal error: ../Common/gyro.h: No such file or directory
+   29 | #include "../Common/gyro.h"
+      |          ^~~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Core/Src/subdir.mk:37: Core/Src/l3gd20.o] Error 1
+make: *** Waiting for unfinished jobs....
+In file included from ../Core/Src/main.c:2:
+../Core/Inc/l3gd20.h:29:10: fatal error: ../Common/gyro.h: No such file or directory
+   29 | #include "../Common/gyro.h"
+      |          ^~~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j7 all" terminated with exit code 2. Build might be incomplete.
+
+18:53:26 Build Failed. 5 errors, 0 warnings. (took 522ms)
+

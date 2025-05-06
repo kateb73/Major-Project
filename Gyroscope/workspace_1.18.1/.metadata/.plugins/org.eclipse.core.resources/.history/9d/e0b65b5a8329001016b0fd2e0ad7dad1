@@ -1,0 +1,47 @@
+#include "gyro.h"
+
+// I2C Write function to send data to L3GD20
+HAL_StatusTypeDef I2C_Write(uint8_t regAddr, uint8_t data)
+{
+    return HAL_I2C_Mem_Write(&hi2c1, L3GD20_I2C_ADDRESS, regAddr, I2C_MEMADD_SIZE_8BIT, &data, 1, HAL_MAX_DELAY);
+}
+
+// I2C Read function to read data from L3GD20
+HAL_StatusTypeDef I2C_Read(uint8_t regAddr, uint8_t *data, uint16_t length)
+{
+    return HAL_I2C_Mem_Read(&hi2c1, L3GD20_I2C_ADDRESS, regAddr, I2C_MEMADD_SIZE_8BIT, data, length, HAL_MAX_DELAY);
+}
+
+// L3GD20 Initialization over I2C
+void L3GD20_Init(void)
+{
+    uint8_t whoami = 0;
+    HAL_StatusTypeDef status;
+
+    // Step 1: Read the WHO_AM_I register to check if the sensor is connected
+    status = I2C_Read(L3GD20_WHO_AM_I_ADDR, &whoami, 1);
+    if (status != HAL_OK || whoami != 0xD3)  // 0xD3 is the WHO_AM_I value for L3GD20
+    {
+        Error_Handler();  // Error if WHO_AM_I doesn't return the expected value
+    }
+
+    // Step 2: Configure CTRL_REG1 to enable the gyroscope (set normal mode, all axes enabled)
+    uint8_t ctrl_reg1_data = 0x0F;  // 0x0F = 00001111 to enable X, Y, Z axes in normal mode
+    I2C_Write(L3GD20_CTRL_REG1_ADDR, ctrl_reg1_data);
+
+    // Additional configuration can be added here if needed, like setting the scale
+}
+
+// Read data from the L3GD20 (X, Y, Z axis) over I2C
+void L3GD20_ReadData(int16_t* x, int16_t* y, int16_t* z)
+{
+    uint8_t data[6];  // Array to store data from the sensor (X, Y, Z)
+
+    // Step 3: Read the X, Y, and Z axis data
+    I2C_Read(L3GD20_OUT_X_L_ADDR, data, 6);  // Read 6 bytes of data
+
+    // Combine the lower and upper byte for each axis (16-bit values)
+    *x = (data[1] << 8) | data[0];
+    *y = (data[3] << 8) | data[2];
+    *z = (data[5] << 8) | data[4];
+}

@@ -1,0 +1,319 @@
+/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * @file           : main.c
+  * @brief          : Main program body
+  ******************************************************************************
+  * @attention
+  *
+  * Copyright (c) 2025 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+
+/* Includes ------------------------------------------------------------------*/
+#include "main.h"
+#include <stdio.h>  // For printf
+
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */
+
+/* USER CODE END Includes */
+
+/* Private typedef -----------------------------------------------------------*/
+/* USER CODE BEGIN PTD */
+
+/* USER CODE END PTD */
+
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
+
+/* USER CODE END PD */
+
+/* Private macro -------------------------------------------------------------*/
+/* USER CODE BEGIN PM */
+
+/* USER CODE END PM */
+
+/* Private variables ---------------------------------------------------------*/
+SPI_HandleTypeDef hspi1;  // SPI instance
+int16_t gyroX, gyroY, gyroZ;  // Raw data for X, Y, and Z axes
+float gyroX_dps, gyroY_dps, gyroZ_dps;  // Converted data in degrees per second
+
+// Debugging variables to monitor state during execution
+uint8_t debug_ctrlReg1;    // Store value of CTRL_REG1 written during Gyroscope_Init
+uint8_t debug_ctrlReg4;    // Store value of CTRL_REG4 written during Gyroscope_Init
+uint8_t debug_readCmd;     // Store the read command used in Gyroscope_ReadData
+uint8_t debug_gyroData[6]; // Store the raw data read from the gyroscope (X, Y, Z)
+int16_t debug_rawGyroX, debug_rawGyroY, debug_rawGyroZ; // Store raw values of gyro axes
+float debug_gyroX_dps, debug_gyroY_dps, debug_gyroZ_dps; // Store converted gyro values in dps
+
+// Debugging Variables for SPI Communication
+uint8_t debug_spiStatus;  // Store status of SPI communication (whether it's success/failure)
+uint32_t debug_spiTimeout;  // Store the SPI timeout value to check if the operation is taking too long
+uint8_t debug_nssStatus;  // Store the status of the NSS pin, whether it was pulled low or high at different stages
+
+/* Private function prototypes -----------------------------------------------*/
+void SystemClock_Config(void);
+static void MX_GPIO_Init(void);
+static void MX_SPI1_Init(void);
+
+/* Prototypes for the Gyroscope functions */
+void Gyroscope_Init(void);
+void Gyroscope_ReadData(void);
+
+/* USER CODE BEGIN PFP */
+
+/* USER CODE END PFP */
+
+/* Private user code ---------------------------------------------------------*/
+/* USER CODE BEGIN 0 */
+
+/* USER CODE END 0 */
+
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
+int main(void)
+{
+  /* USER CODE BEGIN 1 */
+
+  /* USER CODE END 1 */
+
+  /* MCU Configuration--------------------------------------------------------*/
+
+  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  HAL_Init();
+
+  /* USER CODE BEGIN Init */
+
+  /* USER CODE END Init */
+
+  /* Configure the system clock */
+  SystemClock_Config();
+
+  /* USER CODE BEGIN SysInit */
+
+  /* USER CODE END SysInit */
+
+  /* Initialize all configured peripherals */
+  MX_GPIO_Init();
+  MX_SPI1_Init();  // SPI initialization
+
+  /* USER CODE BEGIN 2 */
+
+  // Initialize the gyroscope
+  Gyroscope_Init();
+
+  /* USER CODE END 2 */
+
+  /* Infinite loop */
+  /* USER CODE BEGIN WHILE */
+  while (1)
+  {
+    // Read the gyroscope data (X, Y, Z)
+    Gyroscope_ReadData();
+
+    // Debugging: Monitor the values of debugging variables
+    // You can inspect these variables in the debugger
+
+    // Breakpoint candidate: Check if data is read correctly
+    // Set a breakpoint here to check if the data is updated after every loop iteration.
+    HAL_Delay(100);  // Delay for 100ms before reading again
+    /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
+  }
+  /* USER CODE END 3 */
+}
+
+/**
+  * @brief System Clock Configuration
+  * @retval None
+  */
+void SystemClock_Config(void)
+{
+  RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+  RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+
+  /** Initializes the RCC Oscillators according to the specified parameters
+  * in the RCC_OscInitTypeDef structure.
+  */
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_HSE;
+  RCC_OscInitStruct.HSEState = RCC_HSE_BYPASS;
+  RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
+  RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+  RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
+  RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL6;
+  if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /** Initializes the CPU, AHB and APB buses clocks
+  */
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+                              |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+  RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_USB|RCC_PERIPHCLK_I2C1;
+  PeriphClkInit.I2c1ClockSelection = RCC_I2C1CLKSOURCE_HSI;
+  PeriphClkInit.USBClockSelection = RCC_USBCLKSOURCE_PLL;
+  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+  {
+    Error_Handler();
+  }
+}
+
+/**
+  * @brief SPI1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_SPI1_Init(void)
+{
+  hspi1.Instance = SPI1;
+  hspi1.Init.Mode = SPI_MODE_MASTER;
+  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
+  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
+  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
+  hspi1.Init.NSS = SPI_NSS_SOFT;
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_32;
+  hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
+  hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
+  hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  hspi1.Init.CRCPolynomial = 7;
+  hspi1.Init.CRCLength = SPI_CRC_LENGTH_DATASIZE;
+  hspi1.Init.NSSPMode = SPI_NSS_PULSE_ENABLE;
+  if (HAL_SPI_Init(&hspi1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+}
+
+/**
+  * @brief GPIO Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_GPIO_Init(void)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+
+  __HAL_RCC_GPIOE_CLK_ENABLE();
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+  __HAL_RCC_GPIOF_CLK_ENABLE();
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin|LD4_Pin|LD3_Pin|LD5_Pin
+                          |LD7_Pin|LD9_Pin|LD10_Pin|LD8_Pin
+                          |LD6_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_RESET);
+
+  GPIO_InitStruct.Pin = CS_I2C_SPI_Pin|LD4_Pin|LD3_Pin|LD5_Pin
+                          |LD7_Pin|LD9_Pin|LD10_Pin|LD8_Pin
+                          |LD6_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+}
+
+/**
+  * @brief  Function to initialize the gyroscope.
+  * @retval None
+  */
+void Gyroscope_Init(void)
+{
+    uint8_t ctrlReg1 = 0x0F;  // Power up and enable X, Y, Z axes
+    uint8_t ctrlReg4 = 0x30;  // Set full-scale range to ±500 dps and enable high-pass filter
+
+    // Store the register values for debugging
+    debug_ctrlReg1 = ctrlReg1;
+    debug_ctrlReg4 = ctrlReg4;
+
+    // Write the values to the gyroscope's control registers using SPI
+    HAL_SPI_Transmit(&hspi1, &ctrlReg1, 1, HAL_MAX_DELAY);  // Write to CTRL_REG1 (0x20)
+    HAL_SPI_Transmit(&hspi1, &ctrlReg4, 1, HAL_MAX_DELAY);  // Write to CTRL_REG4 (0x23)
+
+    // Debugging: Store SPI status for verification
+    debug_spiStatus = 1; // Assume successful communication
+    debug_spiTimeout = HAL_MAX_DELAY; // Placeholder timeout value
+}
+
+/**
+  * @brief  Function to read the gyroscope data (X, Y, Z axes).
+  * @retval None
+  */
+void Gyroscope_ReadData(void)
+{
+    uint8_t gyroData[6];  // Array to store 6 bytes (2 bytes for each axis: X, Y, Z)
+
+    // Store the read command for debugging
+    debug_readCmd = 0x28;  // Address of the data register (e.g., for L3GD20)
+
+    // Send the read command (which is a write operation to select the register)
+    HAL_SPI_Transmit(&hspi1, &debug_readCmd, 1, HAL_MAX_DELAY);
+
+    // Store NSS status for debugging (manual control of NSS pin)
+    debug_nssStatus = 0;  // Set to low (for active communication)
+
+    // Receive the 6 bytes of data from the gyroscope (X, Y, Z)
+    HAL_SPI_Receive(&hspi1, gyroData, 6, HAL_MAX_DELAY);
+
+    // Store the raw data in debug variables for inspection
+    debug_gyroData[0] = gyroData[0];
+    debug_gyroData[1] = gyroData[1];
+    debug_gyroData[2] = gyroData[2];
+    debug_gyroData[3] = gyroData[3];
+    debug_gyroData[4] = gyroData[4];
+    debug_gyroData[5] = gyroData[5];
+
+    // Combine the two bytes for each axis into 16-bit integers (X, Y, Z)
+    debug_rawGyroX = (int16_t)((gyroData[1] << 8) | gyroData[0]);
+    debug_rawGyroY = (int16_t)((gyroData[3] << 8) | gyroData[2]);
+    debug_rawGyroZ = (int16_t)((gyroData[5] << 8) | gyroData[4]);
+
+    // Store the converted data for debugging
+    debug_gyroX_dps = (float)debug_rawGyroX * 0.0175f;
+    debug_gyroY_dps = (float)debug_rawGyroY * 0.0175f;
+    debug_gyroZ_dps = (float)debug_rawGyroZ * 0.0175f;
+}
+
+/**
+  * @brief  This function is executed in case of error occurrence.
+  * @retval None
+  */
+void Error_Handler(void)
+{
+  /* USER CODE BEGIN Error_Handler_Debug */
+  /* User can add his own implementation to report the HAL error return state */
+  __disable_irq();
+  while (1)
+  {
+  }
+  /* USER CODE END Error_Handler_Debug */
+}

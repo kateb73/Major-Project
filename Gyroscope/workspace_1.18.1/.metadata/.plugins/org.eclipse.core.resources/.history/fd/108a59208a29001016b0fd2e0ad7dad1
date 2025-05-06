@@ -1,0 +1,40 @@
+#include "gyro.h"
+
+// SPI communication buffers
+uint8_t who_am_i = 0;  // Variable to store the WHO_AM_I value
+
+// SPI Write Function
+HAL_StatusTypeDef SPI_Write(uint8_t regAddr, uint8_t *data, uint16_t length)
+{
+    uint8_t buffer[1 + length];
+    buffer[0] = regAddr;  // Add register address to the buffer
+    for (int i = 0; i < length; i++) {
+        buffer[i + 1] = data[i];  // Add data to the buffer
+    }
+    return HAL_SPI_Transmit(&hspi1, buffer, 1 + length, HAL_MAX_DELAY);
+}
+
+// SPI Read Function
+HAL_StatusTypeDef SPI_Read(uint8_t regAddr, uint8_t *data, uint16_t length)
+{
+    uint8_t buffer[1] = {regAddr};  // Add register address to the buffer
+    HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi1, buffer, 1, HAL_MAX_DELAY);  // Send register address
+    if (status != HAL_OK) {
+        return status;  // Return if there was an issue with the transmission
+    }
+    return HAL_SPI_Receive(&hspi1, data, length, HAL_MAX_DELAY);  // Receive the data
+}
+
+// Initialize and verify the WHO_AM_I register
+void Gyro_Init(void)
+{
+    // Read WHO_AM_I register
+    HAL_StatusTypeDef status = SPI_Read(WHO_AM_I_REG, &who_am_i, 1);
+    if (status == HAL_OK) {
+        // Successfully communicated with the gyroscope, and the value is stored in who_am_i
+        // Now you can check the value of who_am_i in the debugger or print it over UART
+    } else {
+        // Handle SPI communication error
+        // Optionally, set an error flag or take action if communication failed
+    }
+}

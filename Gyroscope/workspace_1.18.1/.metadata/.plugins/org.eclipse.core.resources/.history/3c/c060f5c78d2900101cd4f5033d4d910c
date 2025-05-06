@@ -1,0 +1,56 @@
+#include "gyro.h"
+
+extern uint8_t who_am_i = 0;  // Define the who_am_i variable here
+
+// SPI Write Function
+// used to send data over the SPI (serial peipheral interface)
+//regAddr = register address you want to write to (gyroscope address)
+// data = pointer to the data written to the register
+// length = length of data
+// buffer array is created to hold the register address and the data that you want to send
+// first element holds address
+// loop copies the data into the buffer
+// HAL_SPI_Transmit is called to send the buffer over SPI using hspi1
+
+HAL_StatusTypeDef SPI_Write(uint8_t regAddr, uint8_t *data, uint16_t length)
+{
+    uint8_t buffer[1 + length];
+    buffer[0] = regAddr;
+
+    // Fill the buffer with the data
+    for (int i = 0; i < length; i++) {
+        buffer[i + 1] = data[i];
+    }
+
+    // Declare a variable to store the status of the transmission
+    HAL_StatusTypeDef status;
+
+    // Perform the SPI transmission and store the result in 'status'
+    status = HAL_SPI_Transmit(&hspi1, buffer, 1 + length, HAL_MAX_DELAY);
+
+    // Return the status of the SPI transmission
+    return status;
+}
+
+// SPI Read Function
+HAL_StatusTypeDef SPI_Read(uint8_t regAddr, uint8_t *data, uint16_t length)
+{
+    uint8_t buffer[1] = {regAddr};
+    HAL_StatusTypeDef status;
+    status = HAL_SPI_Transmit(&hspi1, buffer, 1 + length, HAL_MAX_DELAY);
+    if (status != HAL_OK) {
+        return status;
+    }
+    return HAL_SPI_Receive(&hspi1, data, length, HAL_MAX_DELAY);
+}
+
+// Gyro Initialization
+void Gyro_Init(void)
+{
+    volatile HAL_StatusTypeDef status1 = SPI_Read(WHO_AM_I_REG, &who_am_i, 1);
+    if (status1 == HAL_OK) {
+        // Successfully read WHO_AM_I, now you can debug or print the value of who_am_i
+    } else {
+        // Handle error
+    }
+}

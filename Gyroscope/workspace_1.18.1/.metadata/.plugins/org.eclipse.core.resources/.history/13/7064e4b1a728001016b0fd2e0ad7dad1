@@ -1,0 +1,35 @@
+#ifndef USART_H
+#define USART_H
+
+#include "stm32f303xc.h"
+#include <string.h> // For strlen
+
+/* Buffer size macros */
+#define RX_BUFFER_SIZE 64
+#define RX_QUEUE_SIZE 2
+#define TX_BUFFER_SIZE 128
+
+/* SerialPort structure definition */
+struct _SerialPort {
+    USART_TypeDef *UART;               // USART instance
+    GPIO_TypeDef *GPIO;                // GPIO port for TX/RX pins
+    volatile uint32_t MaskAPB2ENR;     // Mask for APB2 ENR
+    volatile uint32_t MaskAPB1ENR;     // Mask for APB1 ENR
+    volatile uint32_t MaskAHBENR;      // Mask for AHB ENR
+    volatile uint32_t SerialPinModeValue;
+    volatile uint32_t SerialPinSpeedValue;
+    volatile uint32_t SerialPinAlternatePinValueLow;
+    volatile uint32_t SerialPinAlternatePinValueHigh;
+    void (*completion_function)(uint32_t);
+    void (*rx_completion_function)(uint8_t *buffer, uint32_t length);
+};
+
+/* External reference to USART1_PORT defined in usart.c */
+extern struct _SerialPort USART1_PORT;
+
+void SerialInitialise(uint32_t baudRate, struct _SerialPort *serial_port, void (*completion_function)(uint32_t));
+void SerialOutputChar(uint8_t data, struct _SerialPort *serial_port);
+void SerialOutputString(uint8_t *pt, struct _SerialPort *serial_port);
+void SerialInputString(uint8_t *buffer, uint32_t buffer_size, struct _SerialPort *serial_port);
+
+#endif // USART_H

@@ -1,0 +1,108 @@
+#include "stm32f303xc.h"
+#include "usart.h"
+#include <string.h>
+
+/* Buffer size macros */
+#define TX_BUFFER_SIZE 128
+
+/*------------------------------------------------
+    SerialPort structure definition.
+    This structure holds the USART instance, its associated GPIO port,
+    and other configuration parameters.
+------------------------------------------------*/
+struct _SerialPort {
+    USART_TypeDef *UART;
+    GPIO_TypeDef *GPIO;
+    volatile uint32_t MaskAPB2ENR;
+    volatile uint32_t MaskAPB1ENR;
+    volatile uint32_t MaskAHBENR;
+    volatile uint32_t SerialPinModeValue;
+    volatile uint32_t SerialPinSpeedValue;
+    volatile uint32_t SerialPinAlternatePinValueLow;
+    volatile uint32_t SerialPinAlternatePinValueHigh;
+};
+
+/*------------------------------------------------
+    USART1_PORT configuration (adjust these values for your hardware)
+------------------------------------------------*/
+SerialPort USART1_PORT = {
+    USART1,
+    GPIOC,
+    RCC_APB2ENR_USART1EN,
+    0x00,
+    RCC_AHBENR_GPIOCEN,
+    0xA00,
+    0xF00,
+    0x770000,
+    0x00
+};
+
+/*------------------------------------------------
+    SerialInitialise
+    - Initializes a SerialPort for use.
+    - Enables the peripheral clocks, configures GPIO, sets baud rate, and enables USART.
+------------------------------------------------*/
+void SerialInitialise(uint32_t baudRate, SerialPort *serial_port)
+{
+    RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+    RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
+    RCC->AHBENR |= serial_port->MaskAHBENR;
+
+    serial_port->GPIO->MODER = serial_port->SerialPinModeValue;
+    serial_port->GPIO->OSPEEDR = serial_port->SerialPinSpeedValue;
+    serial_port->GPIO->AFR[0] |= serial_port->SerialPinAlternatePinValueLow;
+    serial_port->GPIO->AFR[1] |= serial_port->SerialPinAlternatePinValueHigh;
+
+    RCC->APB1ENR |= serial_port->MaskAPB1ENR;
+    RCC->APB2ENR |= serial_port->MaskAPB2ENR;
+
+    /* Set the baud rate (e.g., 115200 baud rate) */
+    uint16_t *baud_rate_config = (uint16_t *)&serial_port->UART->BRR;
+    *baud_rate_config = 0x46;  // 115200 baud rate
+
+    serial_port->UART->CR1 |= USART_CR1_TE | USART_CR1_UE; // Enable TX and USART
+}
+
+/*------------------------------------------------
+    SerialOutputChar
+    - Sends a single character using polling (blocking) mode.
+    - Waits until the transmit register is empty (TXE = 1).
+    - Then writes the character to the transmit data register (TDR).
+------------------------------------------------*/
+void SerialOutputChar(uint8_t data, SerialPort *serial_port)
+{
+    while ((serial_port->UART->ISR & USART_ISR_TXE) == 0) {}
+    serial_port->UART->TDR = data;
+}
+
+/*------------------------------------------------
+    SerialOutputString
+    - Sends a null-terminated string using polling (blocking) mode.
+    - Sends characters one-by-one via `SerialOutputChar`.
+------------------------------------------------*/
+void SerialOutputString(uint8_t *pt, SerialPort *serial_port)
+{
+    while (*pt)
+    {
+        SerialOutputChar(*pt, serial_port);
+        pt++;
+    }
+}
+
+
+int main(void)
+{
+    // Initialize the USART1 for transmission
+    SerialInitialise(115200, &USART1_PORT);  // Baud rate 115200
+
+    // Transmit a test string via USART
+    SerialOutputString((uint8_t *)"Hello STM32!\n", &USART1_PORT);
+
+    // Main loop
+    while (1)
+    {
+        // The loop can perform other tasks if needed.
+    }
+
+    return 0;
+}

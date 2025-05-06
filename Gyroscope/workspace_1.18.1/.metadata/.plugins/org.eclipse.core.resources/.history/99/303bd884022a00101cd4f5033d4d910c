@@ -1,0 +1,44 @@
+#include "gyro.h"
+#include <stdio.h>  // For printf
+
+uint8_t who_am_i;
+
+// Function to initialize the gyroscope
+void Gyro_Init(void)
+{
+    uint8_t data[2];
+
+    // 1. WHO_AM_I - Check if the device is responding correctly
+    if (Gyro_Check_WhoAmI() != 0xD4)  // Assuming the expected WHO_AM_I value is 0xD4
+    {
+        // Error handling if the response is incorrect
+        printf("Gyroscope initialization failed!\n");
+        Error_Handler();
+    }
+
+    // 2. CTRL_REG1 - Enable the gyroscope and configure the output data rate
+    data[0] = CTRL_REG1;
+    data[1] = 0x0F; // Enable the gyroscope, all axes, ODR = 100Hz (example configuration)
+    HAL_I2C_Master_Transmit(&hi2c1, GYRO_ADDR, data, 2, HAL_MAX_DELAY);
+
+    // 3. CTRL_REG4 - Configure the scale (e.g., ±250°/s full-scale)
+    data[0] = CTRL_REG4;
+    data[1] = 0x00; // 250°/s scale (for example)
+    HAL_I2C_Master_Transmit(&hi2c1, GYRO_ADDR, data, 2, HAL_MAX_DELAY);
+
+    // If initialization is successful, print a message
+    printf("Gyroscope initialized successfully!\n");
+}
+
+// Function to check the WHO_AM_I register to verify the sensor is responding
+int Gyro_Check_WhoAmI(void)
+{
+    uint8_t data;  // Temporary variable to store the WHO_AM_I value
+
+    // Read the WHO_AM_I register
+    HAL_I2C_Master_Transmit(&hi2c1, GYRO_ADDR, &WHO_AM_I_REG, 1, HAL_MAX_DELAY);
+    HAL_I2C_Master_Receive(&hi2c1, GYRO_ADDR, &data, 1, HAL_MAX_DELAY);
+
+    // Return the value of the WHO_AM_I register
+    return data;  // Return the local 'data' variable that holds the WHO_AM_I value
+}
