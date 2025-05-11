@@ -176,7 +176,7 @@ void SerialOutputString(uint8_t *pt, SerialPort *serial_port) {
 		counter++;
 		pt++;
 	}
-	serial_port->completion_function(counter);
+	// This may not be needed serial_port->completion_function(counter);
 }
 
 void USART1RX_enableInterrupts() {

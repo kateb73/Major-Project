@@ -53,6 +53,7 @@ PCD_HandleTypeDef hpcd_USB_FS;
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
+void processBuffer(unsigned char* buffer, int size);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_SPI1_Init(void);
@@ -76,7 +77,6 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
 	uint8_t *string_to_send = "Sally is a beautiful dog!\r\n";
-
 
   /* USER CODE END 1 */
 
