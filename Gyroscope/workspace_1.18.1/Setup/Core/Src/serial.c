@@ -1,4 +1,5 @@
-#include <int_serial.h>
+#include "serial.h"
+
 #include "stm32f303xc.h"
 
 // We store the pointers to the GPIO and USART that are used
@@ -39,17 +40,12 @@ void (*rx_complete_callback)(unsigned char *incoming_buff, int incoming_counter)
 
 
 // Two buffers to store incoming characters
-volatile unsigned char buffer1[BUFFER];
-volatile unsigned char buffer2[BUFFER];
+unsigned char buffer1[BUFFER];
+unsigned char buffer2[BUFFER];
 
-// Variables for keeping track of RX buffer sizes
-volatile int buffer1Size = 0;
-volatile int buffer2Size = 0;
-
-// Variables for tracking
-volatile uint8_t *tx_buffer_ptr = 0x00;
-volatile uint32_t tx_buffer_len = 0;
-volatile uint32_t tx_index = 0;
+// Variable for keeping track of content sizes
+int buffer1Size = 0;
+int buffer2Size = 0;
 
 // User terminated character variable
 signed char ter_char;
@@ -65,65 +61,44 @@ void USART1_EXTI25_IRQHandler() {
 		return;
 	}
 
-//	// TX handling snippet
-//	if (USART1->ISR & USART_ISR_TXE_Msk) {
-//	    if (tx_index < tx_buffer_len) {
-//	        USART1->TDR = tx_buffer_ptr[tx_index++];
-//	    } else {
-//	        // Transmission complete, disable TXE interrupt
-//	        //USART1->CR1 &= ~USART_CR1_TXEIE;
-//	        tx_buffer_ptr = 0x00;
-//	        tx_buffer_len = 0;
-//	    }
+//	// Store the read data in active buffer if there's space
+//	if (*activeBufferSize < BUFFER) {
+//		activeBuffer[*activeBufferSize] = data;
+//		(*activeBufferSize)++;
 //	}
+//
+//	// Toggle LEDs to indicate char received
+//	// Note: probably not needed
+//	if (data == ter_char) {
+//		uint8_t* lights = ((uint8_t*)&(GPIOE->ODR)) + 1;
+//		*lights = !(*lights);
+//	}
+//
+//	// Switch to the other buffer and process the now-inactive buffer
+//	if (activeBufferNum == 1) {
+//
+//		// Parse active buffer contents and size
+//		rx_complete_callback(buffer1, buffer1Size);
+//
+//		// Switch active buffer to buffer2
+//		activeBuffer = buffer2;
+//		activeBufferSize = &buffer2Size;
+//		activeBufferNum = 2;
+//	} else {
+//		// Process the buffer we're switching from
+//		rx_complete_callback(buffer2, buffer2Size);
+//
+//		// Switch active buffer to buffer1
+//		activeBuffer = buffer1;
+//		activeBufferSize = &buffer1Size;
+//		activeBufferNum = 1;
+//	}
+//
+//	// Reset the size for the new active buffer
+//	// Note: need to be able to reset the buffer too
+//	*activeBufferSize = 0;
+//	memset(activeBuffer, 0, BUFFER);
 
-
-	// Checking if max storage capacity has been reached
-	if (activeBufferSize == BUFFER) {
-		return;
-	}
-
-    // Check if data is received
-    if (USART1->ISR & USART_ISR_RXNE_Msk)
-    {
-        // Read data
-        unsigned char data = (uint8_t) USART1->RDR;
-
-		// Store the read data in active buffer if there's space
-		if (*activeBufferSize < BUFFER) {
-			activeBuffer[*activeBufferSize] = data;
-			(*activeBufferSize)++;
-		}
-			// Toggle LEDs to indicate char received
-			// Note: probably not needed
-			if (data == ter_char) {
-
-				// Switch to the other buffer and process the now-inactive buffer
-				if (activeBufferNum == 1) {
-
-					// Parse active buffer contents and size
-					rx_complete_callback(buffer1, buffer1Size);
-
-					// Switch active buffer to buffer2
-					activeBuffer = buffer2;
-					activeBufferSize = &buffer2Size;
-					activeBufferNum = 2;
-				} else {
-					// Process the buffer we're switching from
-					rx_complete_callback(buffer2, buffer2Size);
-
-					// Switch active buffer to buffer1
-					activeBuffer = buffer1;
-					activeBufferSize = &buffer1Size;
-					activeBufferNum = 1;
-				}
-
-				// Reset the size for the new active buffer
-				// Note: need to be able to reset the buffer too
-				*activeBufferSize = 0;
-				memset(activeBuffer, 0, BUFFER);
-    	}
-    }
 
 }
 
@@ -201,20 +176,13 @@ void SerialOutputString(uint8_t *pt, SerialPort *serial_port) {
 		counter++;
 		pt++;
 	}
+	serial_port->completion_function(counter);
 }
-
-//void SerialOutputString(uint8_t *pt, SerialPort *serial_port) {
-//	tx_buffer_ptr = pt;
-//	tx_buffer_len = strlen((char*)pt);  // or pass length if non-null-terminated
-//	tx_index = 0;
-//}
 
 void USART1RX_enableInterrupts() {
 	__disable_irq();
 	// Generate an interrupt upon receiving data
 	USART1->CR1 |= USART_CR1_RXNEIE_Msk;
-	// Generate an interrupt upon transmitting data
-	USART1->CR1 |= USART_CR1_TXEIE_Msk;
 
 	// Set priority and enable interrupts
 	NVIC_SetPriority(USART1_IRQn, 1);

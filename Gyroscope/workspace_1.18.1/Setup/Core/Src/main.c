@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "serial.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -74,6 +75,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+	uint8_t *string_to_send = "Sally is a beautiful dog!\r\n";
 
 
   /* USER CODE END 1 */
@@ -81,10 +83,11 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
 
   /* USER CODE BEGIN Init */
-
+	HAL_Init();
+	SerialInitialise(BAUD_115200, &USART1_PORT, '$',&processBuffer);
+	USART1RX_enableInterrupts();
 
   /* USER CODE END Init */
 
@@ -124,6 +127,9 @@ int main(void)
 
       /* Update angle by integrating rotation rate */
       angle[0] += gyroData[0] * deltaTime;  // X-axis (roll) integration: angle = rate × time
+      SerialOutputString(string_to_send, &USART1_PORT);
+
+      //sendstring(angle[0] , "X-axis-data");	// Sending X-axis data
       angle[1] += gyroData[1] * deltaTime;  // Y-axis (pitch) integration: angle = rate × time
       angle[2] += gyroData[2] * deltaTime;  // Z-axis (yaw) integration: angle = rate × time
 
@@ -355,6 +361,24 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+/* Serial Transmit Callback */
+//void sendstring(unsigned char* gdata, unsigned char* prefix) {
+//	SerialOutputString(prefix,&USART1_PORT);
+//	SerialOutputString(gdata,&USART1_PORT);
+//}
+
+// Function to process buffer contents - always processes the inactive buffer
+void processBuffer(unsigned char* buffer, int size) {
+	 buffer[size] = '\0';
+	uint8_t* lights = ((uint8_t*)&(GPIOE->ODR)) + 1;
+	*lights = !(*lights);
+
+	// For demonstration purposes, send a message indicating buffer processing
+	SerialOutputString("Transmission received, processing inactive buffer...",&USART1_PORT);
+	// Now call parseCommand
+	//parseCommand(buffer);
+}
 
 
 /* SPI Transmission Complete Callback */
