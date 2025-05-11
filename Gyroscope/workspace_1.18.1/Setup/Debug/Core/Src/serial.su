@@ -1,0 +1,13 @@
+../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	16	static
+../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	16	static
+../Core/Src/serial.c:85:6:SerialSetRxTerminator	16	static
+../Core/Src/serial.c:102:6:SerialInitialise	32	static
+../Core/Src/serial.c:137:6:SerialOutputChar	16	static
+../Core/Src/serial.c:152:6:SerialOutputString	16	static,ignoring_inline_asm
+../Core/Src/serial.c:206:9:SerialInputChar	16	static
+../Core/Src/serial.c:218:6:SerialInputString	32	static
+../Core/Src/serial.c:242:6:SerialSetRxCompletionCallback	16	static
+../Core/Src/serial.c:254:6:SerialFlush	4	static
+../Core/Src/serial.c:277:6:SerialHandleReception	32	static
+../Core/Src/serial.c:351:6:SerialHandleTransmission	16	static
+../Core/Src/serial.c:382:6:USART1_EXTI25_IRQHandler	8	static

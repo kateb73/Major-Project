@@ -1,0 +1,13 @@
+../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	2
+../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	2
+../Core/Src/serial.c:85:6:SerialSetRxTerminator	1
+../Core/Src/serial.c:102:6:SerialInitialise	1
+../Core/Src/serial.c:137:6:SerialOutputChar	2
+../Core/Src/serial.c:152:6:SerialOutputString	5
+../Core/Src/serial.c:206:9:SerialInputChar	2
+../Core/Src/serial.c:218:6:SerialInputString	5
+../Core/Src/serial.c:242:6:SerialSetRxCompletionCallback	1
+../Core/Src/serial.c:254:6:SerialFlush	1
+../Core/Src/serial.c:277:6:SerialHandleReception	8
+../Core/Src/serial.c:351:6:SerialHandleTransmission	5
+../Core/Src/serial.c:382:6:USART1_EXTI25_IRQHandler	1

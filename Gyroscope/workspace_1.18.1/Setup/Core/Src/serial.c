@@ -1,192 +1,388 @@
-#include "serial.h"
-
 #include "stm32f303xc.h"
+#include "serial.h"
+#include "config.h"
 
-// We store the pointers to the GPIO and USART that are used
-//  for a specific serial port. To add another serial port
-//  you need to select the appropriate values.
+#include <string.h>
+#include <stdbool.h>
+
+/* Buffer size macros */
+#define RX_BUFFER_SIZE 64
+#define RX_QUEUE_SIZE 2
+#define TX_BUFFER_SIZE 128
+
+
+/*------------------------------------------------
+    SerialPort structure definition.
+    This structure holds the USART instance, its associated GPIO port,
+    and other configuration parameters.
+------------------------------------------------*/
 struct _SerialPort {
-	USART_TypeDef *UART;
-	GPIO_TypeDef *GPIO;
-	volatile uint32_t MaskAPB2ENR;	// mask to enable RCC APB2 bus registers
-	volatile uint32_t MaskAPB1ENR;	// mask to enable RCC APB1 bus registers
-	volatile uint32_t MaskAHBENR;	// mask to enable RCC AHB bus registers
-	volatile uint32_t SerialPinModeValue;
-	volatile uint32_t SerialPinSpeedValue;
-	volatile uint32_t SerialPinAlternatePinValueLow;
-	volatile uint32_t SerialPinAlternatePinValueHigh;
-
+    USART_TypeDef *UART;
+    GPIO_TypeDef *GPIO;
+    volatile uint32_t MaskAPB2ENR;
+    volatile uint32_t MaskAPB1ENR;
+    volatile uint32_t MaskAHBENR;
+    volatile uint32_t SerialPinModeValue;
+    volatile uint32_t SerialPinSpeedValue;
+    volatile uint32_t SerialPinAlternatePinValueLow;
+    volatile uint32_t SerialPinAlternatePinValueHigh;
+    void (*completion_function)(uint32_t);
+    void (*rx_completion_function)(uint8_t *buffer, uint32_t length);
 };
-// instantiate the serial port parameters
-//   note: the complexity is hidden in the c file
-SerialPort USART1_PORT = {USART1,
-		GPIOC,
-		RCC_APB2ENR_USART1EN, // bit to enable for APB2 bus
-		0x00,	// bit to enable for APB1 bus
-		RCC_AHBENR_GPIOCEN, // bit to enable for AHB bus
-		0xA00,
-		0xF00,
-		0x770000,  // for USART1 PC10 and 11, this is in the AFR low register
-		0x00, // no change to the high alternate function register
-		0x00 // default function pointer is NULL
-		};
 
-// Buffer to store incoming characters
-#define BUFFER 256
-//RX completion callback function
-void (*rx_complete_callback)(unsigned char *incoming_buff, int incoming_counter);
-//TX completion callback function
-//void (*completion_function)(uint32_t);
+/*------------------------------------------------
+    USART1_PORT configuration (adjust these values for your hardware)
+------------------------------------------------*/
+SerialPort USART1_PORT = {
+    USART1,
+    GPIOC,
+    RCC_APB2ENR_USART1EN,
+    0x00,
+    RCC_AHBENR_GPIOCEN,
+    0xA00,
+    0xF00,
+    0x770000,
+    0x00,
+    0x00
+};
 
+/* Configurable RX terminator (moved outside USE_INTERRUPT block) */
+static volatile uint8_t rx_terminator = '#';
 
-// Two buffers to store incoming characters
-unsigned char buffer1[BUFFER];
-unsigned char buffer2[BUFFER];
+#ifdef USE_INTERRUPT
+/* Transmission (TX) variables */
+static volatile uint8_t tx_buffer_interrupt[TX_BUFFER_SIZE];
+static volatile uint32_t tx_head = 0, tx_tail = 0, tx_count = 0, tx_total_sent = 0;
 
-// Variable for keeping track of content sizes
-int buffer1Size = 0;
-int buffer2Size = 0;
+/* Reception (RX) double-buffering arrays */
+static volatile uint8_t rx_buffer_a_data[RX_BUFFER_SIZE];
+static volatile uint8_t rx_buffer_b_data[RX_BUFFER_SIZE];
+static volatile uint8_t *rx_active_buffer = rx_buffer_a_data;
+static volatile uint8_t *rx_inactive_buffer = rx_buffer_b_data;
+static volatile uint32_t rx_index_interrupt = 0;
 
-// User terminated character variable
-signed char ter_char;
-int activeBufferNum = 1; // 1 for buffer1, 2 for buffer2
+/* RX message queue */
+volatile uint8_t rx_queue[RX_QUEUE_SIZE][RX_BUFFER_SIZE];
+volatile uint32_t rx_queue_length[RX_QUEUE_SIZE] = {0};
+volatile int rx_queue_count = 0;
+volatile int rx_queue_write_index = 0;
+volatile int rx_queue_read_index = 0;
 
-// Pointer to initialise the active buffer and its size
-unsigned char* activeBuffer = buffer1;
-int* activeBufferSize = &buffer1Size;
+/* Debug counter (for testing purposes) */
+volatile int rx_message_enqueued = 0;
 
-void USART1_EXTI25_IRQHandler() {
-	// Check for overrun or frame errors
-	if ((USART1->ISR & USART_ISR_FE_Msk) && (USART1->ISR & USART_ISR_ORE_Msk)) {
-		return;
-	}
+/* Flag to indicate if an RX buffer overflow has occurred */
+volatile bool rx_overflow = false;
+#endif
 
-//	// Store the read data in active buffer if there's space
-//	if (*activeBufferSize < BUFFER) {
-//		activeBuffer[*activeBufferSize] = data;
-//		(*activeBufferSize)++;
-//	}
-//
-//	// Toggle LEDs to indicate char received
-//	// Note: probably not needed
-//	if (data == ter_char) {
-//		uint8_t* lights = ((uint8_t*)&(GPIOE->ODR)) + 1;
-//		*lights = !(*lights);
-//	}
-//
-//	// Switch to the other buffer and process the now-inactive buffer
-//	if (activeBufferNum == 1) {
-//
-//		// Parse active buffer contents and size
-//		rx_complete_callback(buffer1, buffer1Size);
-//
-//		// Switch active buffer to buffer2
-//		activeBuffer = buffer2;
-//		activeBufferSize = &buffer2Size;
-//		activeBufferNum = 2;
-//	} else {
-//		// Process the buffer we're switching from
-//		rx_complete_callback(buffer2, buffer2Size);
-//
-//		// Switch active buffer to buffer1
-//		activeBuffer = buffer1;
-//		activeBufferSize = &buffer1Size;
-//		activeBufferNum = 1;
-//	}
-//
-//	// Reset the size for the new active buffer
-//	// Note: need to be able to reset the buffer too
-//	*activeBufferSize = 0;
-//	memset(activeBuffer, 0, BUFFER);
-
-
+/*------------------------------------------------
+    SerialSetRxTerminator
+    - Configures the character that will be used to terminate incoming serial messages.
+    - This function modifies the global `rx_terminator` variable, which is checked in both
+      polling and interrupt-based reception functions.
+    - This allows the application layer to choose a custom message end marker (e.g., '#', '\n').
+------------------------------------------------*/
+void SerialSetRxTerminator(uint8_t term)
+{
+    rx_terminator = term;
 }
 
-// InitialiseSerial - Initialise the serial port
-// Input: baudRate is from an enumerated set
-void SerialInitialise(uint32_t baudRate, SerialPort *serial_port, char terminator, void (*rx_parsing)(unsigned char*, int)) {
+/*------------------------------------------------
+    SerialInitialise
+    - Initializes a SerialPort for use.
+    - This function:
+        1. Saves the pointer to a TX completion callback (optional).
+        2. Enables the peripheral clocks for power, SYSCFG, and the GPIO port.
+        3. Configures GPIO pins for alternate function mode, speed, and AF mapping.
+        4. Enables the USART peripheral clock.
+        5. Sets the baud rate (currently hardcoded for 115200).
+        6. Enables the USART transmitter, receiver, and the USART module.
+        7. If interrupt mode is enabled, sets up the RX interrupt and enables NVIC.
+------------------------------------------------*/
+void SerialInitialise(uint32_t baudRate, SerialPort *serial_port, void (*completion_function)(uint32_t))
+{
+    serial_port->completion_function = completion_function;
 
-	rx_complete_callback = rx_parsing;
+    RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+    RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
+    RCC->AHBENR |= serial_port->MaskAHBENR;
 
-	// enable clock power, system configuration clock and GPIOC
-	// common to all UARTs
-	RCC->APB1ENR |= RCC_APB1ENR_PWREN;
-	RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
+    serial_port->GPIO->MODER = serial_port->SerialPinModeValue;
+    serial_port->GPIO->OSPEEDR = serial_port->SerialPinSpeedValue;
+    serial_port->GPIO->AFR[0] |= serial_port->SerialPinAlternatePinValueLow;
+    serial_port->GPIO->AFR[1] |= serial_port->SerialPinAlternatePinValueHigh;
 
-	// enable the GPIO which is on the AHB bus
-	RCC->AHBENR |= serial_port->MaskAHBENR;
+    RCC->APB1ENR |= serial_port->MaskAPB1ENR;
+    RCC->APB2ENR |= serial_port->MaskAPB2ENR;
 
-	// set pin mode to alternate function for the specific GPIO pins
-	serial_port->GPIO->MODER = serial_port->SerialPinModeValue;
+    /* For a baud rate of 115200 (assumed default) */
+    uint16_t *baud_rate_config = (uint16_t *)&serial_port->UART->BRR;
+    *baud_rate_config = 0x46;
 
-	// enable high speed clock for specific GPIO pins
-	serial_port->GPIO->OSPEEDR = serial_port->SerialPinSpeedValue;
+    serial_port->UART->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
 
-	// set alternate function to enable USART to external pins
-	serial_port->GPIO->AFR[0] |= serial_port->SerialPinAlternatePinValueLow;
-	serial_port->GPIO->AFR[1] |= serial_port->SerialPinAlternatePinValueHigh;
-
-	// enable the device based on the bits defined in the serial port definition
-	RCC->APB1ENR |= serial_port->MaskAPB1ENR;
-	RCC->APB2ENR |= serial_port->MaskAPB2ENR;
-
-	// Get a pointer to the 16 bits of the BRR register that we want to change
-	uint16_t *baud_rate_config = (uint16_t*)&serial_port->UART->BRR; // only 16 bits used!
-
-	// Baud rate calculation from datasheet
-	switch(baudRate){
-	case BAUD_9600:
-		// NEED TO FIX THIS !
-		*baud_rate_config = 0x46;  // 115200 at 8MHz
-		break;
-	case BAUD_19200:
-		// NEED TO FIX THIS !
-		*baud_rate_config = 0x46;  // 115200 at 8MHz
-		break;
-	case BAUD_38400:
-		// NEED TO FIX THIS !
-		*baud_rate_config = 0x46;  // 115200 at 8MHz
-		break;
-	case BAUD_57600:
-		// NEED TO FIX THIS !
-		*baud_rate_config = 0x46;  // 115200 at 8MHz
-		break;
-	case BAUD_115200:
-		*baud_rate_config = 0x46;  // 115200 at 8MHz
-		break;
-	}
-
-	// enable serial port for tx and rx
-	serial_port->UART->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
-
-	//Defining the user defined terminating character on initialisation
-	ter_char = terminator;
+#ifdef USE_INTERRUPT
+    serial_port->UART->CR1 |= USART_CR1_RXNEIE;
+    NVIC_SetPriority(USART1_IRQn, 1);
+    NVIC_EnableIRQ(USART1_IRQn);
+#endif
 }
 
-void SerialOutputChar(uint8_t data, SerialPort *serial_port) {
-	while((serial_port->UART->ISR & USART_ISR_TXE) == 0){
-	}
-	serial_port->UART->TDR = data;
+/*------------------------------------------------
+    SerialOutputChar
+    - Sends a single character using polling (blocking) mode.
+    - Waits until the transmit register is empty (TXE = 1).
+    - Then writes the character to the transmit data register (TDR).
+------------------------------------------------*/
+void SerialOutputChar(uint8_t data, SerialPort *serial_port)
+{
+    while ((serial_port->UART->ISR & USART_ISR_TXE) == 0) {}
+    serial_port->UART->TDR = data;
 }
 
-void SerialOutputString(uint8_t *pt, SerialPort *serial_port) {
-	uint32_t counter = 0;
-	while(*pt) {
-		SerialOutputChar(*pt, serial_port);
-		counter++;
-		pt++;
-	}
-	// This may not be needed serial_port->completion_function(counter);
+#ifdef USE_INTERRUPT
+
+/*------------------------------------------------
+    SerialOutputString (Interrupt Mode)
+    - Sends a null-terminated string asynchronously via USART using a circular TX buffer.
+    - Writes the string to the TX buffer while interrupts are disabled.
+    - If transmission is idle, manually kick-starts it by writing the first character.
+    - Enables the TXE interrupt to handle the rest via ISR.
+------------------------------------------------*/
+void SerialOutputString(uint8_t *pt, SerialPort *serial_port)
+{
+    __disable_irq();
+    while (*pt)
+    {
+        if (tx_count < TX_BUFFER_SIZE)
+        {
+            tx_buffer_interrupt[tx_head] = *pt;
+            tx_head = (tx_head + 1) % TX_BUFFER_SIZE;
+            tx_count++;
+            tx_total_sent++;
+        }
+        pt++;
+    }
+    if (!(serial_port->UART->CR1 & USART_CR1_TXEIE))
+    {
+        if (serial_port->UART->ISR & USART_ISR_TXE)
+        {
+            serial_port->UART->TDR = tx_buffer_interrupt[tx_tail];
+            tx_tail = (tx_tail + 1) % TX_BUFFER_SIZE;
+            tx_count--;
+        }
+        serial_port->UART->CR1 |= USART_CR1_TXEIE;
+    }
+    __enable_irq();
+}
+#else
+/*------------------------------------------------
+    SerialOutputString (Polling Mode)
+    - Sends a null-terminated string using polling (blocking) mode.
+    - Sends characters one-by-one via `SerialOutputChar`.
+    - Calls the TX completion callback (if any) once done.
+------------------------------------------------*/
+void SerialOutputString(uint8_t *pt, SerialPort *serial_port)
+{
+    uint32_t counter = 0;
+    while (*pt)
+    {
+        SerialOutputChar(*pt, serial_port);
+        counter++;
+        pt++;
+    }
+    if (serial_port->completion_function)
+    {
+        serial_port->completion_function(counter);
+    }
+}
+#endif
+
+/*------------------------------------------------
+    SerialInputChar
+    - Blocking function that waits for a character to arrive on RX line.
+    - Reads the received character from the RDR register and returns it.
+------------------------------------------------*/
+uint8_t SerialInputChar(SerialPort *serial_port)
+{
+    while ((serial_port->UART->ISR & USART_ISR_RXNE) == 0) {}
+    return (uint8_t)(serial_port->UART->RDR & 0xFF);
+}
+/*------------------------------------------------
+    SerialInputString
+    - Receives characters one-by-one until the RX terminator is detected or buffer is nearly full.
+    - Echoes received characters back (optional for terminal visibility).
+    - Appends null terminator to mark string end.
+    - If a receive callback is registered, calls it with the received string and its length.
+------------------------------------------------*/
+void SerialInputString(uint8_t *buffer, uint32_t buffer_size, SerialPort *serial_port)
+{
+    uint32_t i = 0;
+    uint8_t ch;
+    do {
+        ch = SerialInputChar(serial_port);
+        if (ch != rx_terminator && i < (buffer_size - 1)) {
+            buffer[i++] = ch;
+            SerialOutputChar(ch, serial_port);    // echo back, but skip the terminator
+        }
+    } while (ch != rx_terminator);
+
+    buffer[i] = '\0';
+
+    if (serial_port->rx_completion_function) {
+        serial_port->rx_completion_function(buffer, i);
+    }
 }
 
-void USART1RX_enableInterrupts() {
-	__disable_irq();
-	// Generate an interrupt upon receiving data
-	USART1->CR1 |= USART_CR1_RXNEIE_Msk;
-
-	// Set priority and enable interrupts
-	NVIC_SetPriority(USART1_IRQn, 1);
-	NVIC_EnableIRQ(USART1_IRQn);
-
-	__enable_irq();
+/*------------------------------------------------
+    SerialSetRxCompletionCallback
+    - Registers a function pointer that will be called whenever a full RX message is received.
+    - Works in both polling and interrupt-driven reception modes.
+------------------------------------------------*/
+void SerialSetRxCompletionCallback(SerialPort *serial_port, void (*rx_callback)(uint8_t *buffer, uint32_t length))
+{
+    serial_port->rx_completion_function = rx_callback;
 }
+
+
+/*------------------------------------------------
+    SerialFlush
+    - Resets the interrupt-based RX state to a clean initial state.
+    - Clears active and queued messages.
+    - Use this before or after receiving to prevent stale data.
+------------------------------------------------*/
+void SerialFlush(void)
+{
+#ifdef USE_INTERRUPT
+    rx_index_interrupt = 0;
+    rx_queue_count = 0;
+    rx_queue_read_index = 0;
+    rx_queue_write_index = 0;
+    rx_overflow = false;
+#endif
+}
+
+#ifdef USE_INTERRUPT
+/*------------------------------------------------
+    SerialHandleReception
+    - Handles a single character received via USART interrupt.
+    - Checks for errors (e.g., overrun) and clears them.
+    - Accumulates characters into a double-buffered RX array.
+    - When a full message is detected (via terminator or full buffer), it:
+        1. Null-terminates the message.
+        2. Queues it into a message ring buffer.
+        3. Calls the RX completion callback with the message.
+        4. Swaps the active/inactive buffers for next message.
+------------------------------------------------*/
+void SerialHandleReception(SerialPort *serial_port)
+{
+    if (serial_port->UART->ISR & USART_ISR_ORE)
+    {
+        volatile uint8_t clear = serial_port->UART->RDR;  /* clear overrun error */
+        rx_overflow = true;
+        return;
+    }
+    if (serial_port->UART->ISR & USART_ISR_RXNE)
+    {
+        // as chars are received, they are stored in rx_active_buffer
+        uint8_t ch = (uint8_t)(serial_port->UART->RDR & 0xFF);
+
+        // Check if we've received the terminator character or filled the buffer
+        if ((ch == rx_terminator) || (rx_index_interrupt >= (RX_BUFFER_SIZE - 1)))
+        {
+            // terminate the string in the active buffer
+            rx_active_buffer[rx_index_interrupt] = '\0';
+            uint32_t length = rx_index_interrupt;
+
+            // enqueue the terminated message into the circular RX queue
+            if (rx_queue_count < RX_QUEUE_SIZE)
+            {
+                memcpy((void*)rx_queue[rx_queue_write_index], (void*)rx_active_buffer, length + 1);
+                rx_queue_length[rx_queue_write_index] = length;
+
+                /* ← invoke the user callback with the new message */
+                // The registered callback (if any) is called here to notify the application
+                // that a full message has been received and is ready for processing
+                if (serial_port->rx_completion_function) {
+                    serial_port->rx_completion_function(
+                        (uint8_t*)rx_queue[rx_queue_write_index],
+                        length
+                    );
+                }
+
+                // Update write index and queue count for next message
+                rx_queue_write_index = (rx_queue_write_index + 1) % RX_QUEUE_SIZE;
+                rx_queue_count++;
+                rx_message_enqueued++;
+            }
+            else
+            {
+                // Queue overflow occurred — signal overflow
+                rx_overflow = true;
+            }
+
+            // Double-buffering swap:
+            // The now-filled buffer becomes the "inactive" one (ready for later reuse),
+            // and the inactive buffer becomes the "active" one (ready to collect the next message).
+            volatile uint8_t *temp = rx_active_buffer;
+            rx_active_buffer = rx_inactive_buffer;
+            rx_inactive_buffer = temp;
+
+            // Reset the index for the new message in the now-active buffer
+            rx_index_interrupt = 0;
+        }
+        else if (rx_index_interrupt < (RX_BUFFER_SIZE - 1))
+        {
+            // Continue storing incoming characters into the active buffer
+            rx_active_buffer[rx_index_interrupt++] = ch;
+        }
+    }
+}
+
+
+/*------------------------------------------------
+    SerialHandleTransmission
+    - Handles transmission of the next byte when TXE is set.
+    - Called from the USART ISR.
+    - Sends characters from the TX circular buffer.
+    - Once all characters are sent, disables TXE interrupt.
+    - Calls TX completion callback (if registered).
+------------------------------------------------*/
+void SerialHandleTransmission(SerialPort *serial_port)
+{
+    if ((serial_port->UART->ISR & USART_ISR_TXE) && (serial_port->UART->CR1 & USART_CR1_TXEIE))
+    {
+        if (tx_count > 0)
+        {
+            serial_port->UART->TDR = tx_buffer_interrupt[tx_tail];
+            tx_tail = (tx_tail + 1) % TX_BUFFER_SIZE;
+            tx_count--;
+        }
+        else
+        {
+            serial_port->UART->CR1 &= ~USART_CR1_TXEIE;
+            if (serial_port->completion_function)
+            {
+                serial_port->completion_function(tx_total_sent);
+            }
+            tx_total_sent = 0;
+        }
+    }
+}
+
+/*------------------------------------------------
+    USART1_EXTI25_IRQHandler
+    - Interrupt Service Routine for USART1.
+    - Registered in the startup vector table.
+    - Delegates work to SerialHandleReception and SerialHandleTransmission.
+------------------------------------------------*/
+
+volatile uint32_t usart1_irq_count = 0;
+
+void USART1_EXTI25_IRQHandler(void)
+{
+	usart1_irq_count++;
+    SerialHandleReception(&USART1_PORT);
+    SerialHandleTransmission(&USART1_PORT);
+}
+#endif

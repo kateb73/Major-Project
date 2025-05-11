@@ -1,0 +1,9 @@
+
+!ENTRY org.eclipse.cdt.core 1 0 2025-05-11 20:33:57.977
+!MESSAGE Indexed 'Gyro_Code' (26 sources, 123 headers) in 5.93 sec: 11,473 declarations; 56,803 references; 2 unresolved inclusions; 50 syntax errors; 188 unresolved names (0.27%)
+
+!ENTRY org.eclipse.cdt.core 1 0 2025-05-11 20:36:42.178
+!MESSAGE Indexed 'Gyro_Code_new' (0 sources, 0 headers) in 0.017 sec: 0 declarations; 0 references; 0 unresolved inclusions; 0 syntax errors; 0 unresolved names (0%)
+
+!ENTRY com.st.stm32cube.ide.mcu.debug.launch 2 0 2025-05-11 20:37:01.600
+!MESSAGE Won't launch debug session since we failed to locate the binary.

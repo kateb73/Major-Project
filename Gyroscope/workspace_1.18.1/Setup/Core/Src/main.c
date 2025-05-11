@@ -74,71 +74,113 @@ uint8_t rxData[3]; // Buffer for received data
   */
 int main(void)
 {
+    /* Initialize serial FIRST, before anything else */
+    SerialInitialise(BAUD_115200, &USART1_PORT, NULL);  // Passing NULL instead of 0x00 for clarity
+    SerialSetRxTerminator('#');  // Set terminator character explicitly
 
-  /* USER CODE BEGIN 1 */
-	uint8_t *string_to_send = "Sally is a beautiful dog!\r\n";
+    /* Turn on LED to show we initialized serial */
+    HAL_Init();
 
-  /* USER CODE END 1 */
+    /* Configure the system clock */
+    SystemClock_Config();
 
-  /* MCU Configuration--------------------------------------------------------*/
+    /* Initialize all configured peripherals */
+    MX_GPIO_Init();
+    MX_I2C1_Init();
+    MX_SPI1_Init();
+    MX_USB_PCD_Init();
 
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+    /* Set an LED to show we've initialized peripherals */
+    HAL_GPIO_WritePin(GPIOE, LD3_Pin, GPIO_PIN_SET);
 
-  /* USER CODE BEGIN Init */
-	HAL_Init();
-	SerialInitialise(BAUD_115200, &USART1_PORT, '$',&processBuffer);
-	USART1RX_enableInterrupts();
+    /* Send a test message */
+    SerialOutputString((uint8_t *)"\nUART Test #", &USART1_PORT);
 
-  /* USER CODE END Init */
+    /* Set another LED to show we've sent the test message */
+    HAL_GPIO_WritePin(GPIOE, LD4_Pin, GPIO_PIN_SET);
 
-  /* Configure the system clock */
-  SystemClock_Config();
+    /* Initialize gyroscope and variables */
+    uint8_t gyro_status = Gyro_Init();
 
-  /* USER CODE BEGIN SysInit */
+    /* Send status message */
+    if (gyro_status) {
+        SerialOutputString((uint8_t *)"Gyro Init: SUCCESS\r\n", &USART1_PORT);
+    } else {
+        SerialOutputString((uint8_t *)"Gyro Init: FAILED\r\n", &USART1_PORT);
+    }
 
-  /* USER CODE END SysInit */
+    /* Set another LED to show we've initialized the gyro */
+    HAL_GPIO_WritePin(GPIOE, LD5_Pin, GPIO_PIN_SET);
 
-  /* Initialize all configured peripherals */
-  MX_GPIO_Init();
-  MX_I2C1_Init();
-  MX_SPI1_Init();
-  MX_USB_PCD_Init();
-  /* USER CODE BEGIN 2 */
+    /* Variables */
+    float gyroData[3] = {0};
+    float angle[3] = {0};
+    uint32_t lastTime = HAL_GetTick();
+    uint32_t currentTime;
+    float deltaTime;
 
-  /* Initialize gyroscope and variables */
-  uint8_t gyro_status = Gyro_Init();   // Initialize gyro, returns 1 if successful, 0 if error
+    /* Main loop */
+    while (1)
+    {
+        /* Toggle heartbeat LED */
+        HAL_GPIO_TogglePin(GPIOE, LD6_Pin);
 
-  float gyroData[3] = {0};   // Array to hold current angular rates (X,Y,Z) in degrees/second
-  float angle[3] = {0};      // Array to hold accumulated angles (X,Y,Z) in degrees
-  uint32_t lastTime = HAL_GetTick();  // Get current time in milliseconds
-  uint32_t currentTime;      // Variable to store current timestamp
-  float deltaTime;           // Variable to store time elapsed between readings
+        /* Time management */
+        currentTime = HAL_GetTick();
+        deltaTime = (float)(currentTime - lastTime) / 1000.0f;
+        lastTime = currentTime;
 
-  /* Main loop - runs continuously */
-  while (1)
-  {
-      /* Time management */
-      currentTime = HAL_GetTick();    // Get current time in milliseconds
-      deltaTime = (float)(currentTime - lastTime) / 1000.0f;  // Calculate elapsed time in seconds
-      lastTime = currentTime;         // Update lastTime for next iteration
+        /* Read gyroscope data */
+        Gyro_ReadXYZ(gyroData);
 
-      /* Read gyroscope data */
-      Gyro_ReadXYZ(gyroData);  // Get current angular rates from all three axes
+        /* Update angle by integrating rotation rate */
+        angle[0] += gyroData[0] * deltaTime;
+        angle[1] += gyroData[1] * deltaTime;
+        angle[2] += gyroData[2] * deltaTime;
 
-      /* Update angle by integrating rotation rate */
-      angle[0] += gyroData[0] * deltaTime;  // X-axis (roll) integration: angle = rate × time
-      SerialOutputString(string_to_send, &USART1_PORT);
+        /* Send values through UART using the same format as your working example */
+        SerialOutputString((uint8_t *)"X:", &USART1_PORT);
 
-      //sendstring(angle[0] , "X-axis-data");	// Sending X-axis data
-      angle[1] += gyroData[1] * deltaTime;  // Y-axis (pitch) integration: angle = rate × time
-      angle[2] += gyroData[2] * deltaTime;  // Z-axis (yaw) integration: angle = rate × time
+        /* Convert X value to string */
+        int x_value = (int)angle[0];
+        char num_buffer[20];
 
-      /* Add a small delay */
-      HAL_Delay(10);  // Pause for 10ms to maintain a stable sampling rate (≈100Hz)
-  }
+        /* Simple conversion for positive numbers */
+        if (x_value < 0) {
+            SerialOutputString((uint8_t *)"-", &USART1_PORT);
+            x_value = -x_value;
+        }
 
+        /* Convert integer to string - simplified for positive values */
+        if (x_value == 0) {
+            SerialOutputString((uint8_t *)"0", &USART1_PORT);
+        } else {
+            int digits = 0;
+            int temp = x_value;
+            while (temp > 0) {
+                temp /= 10;
+                digits++;
+            }
+
+            temp = x_value;
+            while (digits > 0) {
+                int power = 1;
+                for (int i = 1; i < digits; i++) {
+                    power *= 10;
+                }
+                int digit = temp / power;
+                temp %= power;
+                char digit_char[2] = {'0' + digit, '\0'};
+                SerialOutputString((uint8_t *)digit_char, &USART1_PORT);
+                digits--;
+            }
+        }
+
+        SerialOutputString((uint8_t *)"\r\n", &USART1_PORT);
+
+        HAL_Delay(200);
+    }
 }
-
 /**
   * @brief System Clock Configuration
   * @retval None
