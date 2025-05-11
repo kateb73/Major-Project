@@ -132,3 +132,558 @@ arm-none-eabi-size  Gyro_Code_new.elf
   16296	     60	   2628	  18984	   4a28	Gyro_Code_new.elf
 Finished building: default.size.stdout
  
+20:47:47 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-gcc "../Core/Src/serial.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/serial.d" -MT"Core/Src/serial.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/serial.o"
+../Core/Src/serial.c: In function 'SerialInitialise':
+../Core/Src/serial.c:121:16: warning: implicit declaration of function 'HAL_RCC_GetPCLK2Freq' [-Wimplicit-function-declaration]
+  121 |         pclk = HAL_RCC_GetPCLK2Freq();  // USART1 is on APB2
+      |                ^~~~~~~~~~~~~~~~~~~~
+../Core/Src/serial.c:123:16: warning: implicit declaration of function 'HAL_RCC_GetPCLK1Freq' [-Wimplicit-function-declaration]
+  123 |         pclk = HAL_RCC_GetPCLK1Freq();  // Other USARTs are on APB1
+      |                ^~~~~~~~~~~~~~~~~~~~
+../Core/Src/serial.c: In function 'SerialHandleReception':
+../Core/Src/serial.c:287:26: warning: unused variable 'clear' [-Wunused-variable]
+  287 |         volatile uint8_t clear = serial_port->UART->RDR;  /* clear overrun error */
+      |                          ^~~~~
+arm-none-eabi-gcc -o "Gyro_Code_new.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Gyro_Code_new.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: Gyro_Code_new.elf
+ 
+arm-none-eabi-size  Gyro_Code_new.elf 
+arm-none-eabi-objdump -h -S Gyro_Code_new.elf  > "Gyro_Code_new.list"
+   text	   data	    bss	    dec	    hex	filename
+  16508	     60	   2628	  19196	   4afc	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+Finished building: Gyro_Code_new.list
+ 
+20:48:05 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-size  Gyro_Code_new.elf 
+   text	   data	    bss	    dec	    hex	filename
+  16508	     60	   2628	  19196	   4afc	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+20:48:12 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-size  Gyro_Code_new.elf 
+   text	   data	    bss	    dec	    hex	filename
+  16508	     60	   2628	  19196	   4afc	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+20:48:26 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-size  Gyro_Code_new.elf 
+   text	   data	    bss	    dec	    hex	filename
+  16508	     60	   2628	  19196	   4afc	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+20:48:54 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-size  Gyro_Code_new.elf 
+   text	   data	    bss	    dec	    hex	filename
+  16508	     60	   2628	  19196	   4afc	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+20:51:26 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-size  Gyro_Code_new.elf 
+   text	   data	    bss	    dec	    hex	filename
+  16508	     60	   2628	  19196	   4afc	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+20:51:54 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-size  Gyro_Code_new.elf 
+   text	   data	    bss	    dec	    hex	filename
+  16508	     60	   2628	  19196	   4afc	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+20:52:54 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:144:14: warning: unused variable 'num_buffer' [-Wunused-variable]
+  144 |         char num_buffer[20];
+      |              ^~~~~~~~~~
+../Core/Src/main.c: In function 'processBuffer':
+../Core/Src/main.c:418:28: warning: pointer targets in passing argument 1 of 'SerialOutputString' differ in signedness [-Wpointer-sign]
+  418 |         SerialOutputString("Transmission received, processing inactive buffer...",&USART1_PORT);
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                            |
+      |                            char *
+In file included from ../Core/Src/main.c:21:
+../Core/Inc/serial.h:24:34: note: expected 'uint8_t *' {aka 'unsigned char *'} but argument is of type 'char *'
+   24 | void SerialOutputString(uint8_t *pt, SerialPort *serial_port);
+      |                         ~~~~~~~~~^~
+arm-none-eabi-gcc -o "Gyro_Code_new.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Gyro_Code_new.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: Gyro_Code_new.elf
+ 
+arm-none-eabi-size  Gyro_Code_new.elf 
+arm-none-eabi-objdump -h -S Gyro_Code_new.elf  > "Gyro_Code_new.list"
+   text	   data	    bss	    dec	    hex	filename
+  16496	     60	   2628	  19184	   4af0	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+Finished building: Gyro_Code_new.list
+ 
+20:55:25 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:96:14: warning: unused variable 'pclk2' [-Wunused-variable]
+   96 |     uint32_t pclk2 = HAL_RCC_GetPCLK2Freq();
+      |              ^~~~~
+../Core/Src/main.c:95:14: warning: unused variable 'pclk1' [-Wunused-variable]
+   95 |     uint32_t pclk1 = HAL_RCC_GetPCLK1Freq();
+      |              ^~~~~
+../Core/Src/main.c:94:14: warning: unused variable 'hclk' [-Wunused-variable]
+   94 |     uint32_t hclk = HAL_RCC_GetHCLKFreq();
+      |              ^~~~
+../Core/Src/main.c:93:14: warning: unused variable 'sysclk' [-Wunused-variable]
+   93 |     uint32_t sysclk = HAL_RCC_GetSysClockFreq();
+      |              ^~~~~~
+../Core/Src/main.c: In function 'processBuffer':
+../Core/Src/main.c:370:28: warning: pointer targets in passing argument 1 of 'SerialOutputString' differ in signedness [-Wpointer-sign]
+  370 |         SerialOutputString("Transmission received, processing inactive buffer...",&USART1_PORT);
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                            |
+      |                            char *
+In file included from ../Core/Src/main.c:21:
+../Core/Inc/serial.h:24:34: note: expected 'uint8_t *' {aka 'unsigned char *'} but argument is of type 'char *'
+   24 | void SerialOutputString(uint8_t *pt, SerialPort *serial_port);
+      |                         ~~~~~~~~~^~
+arm-none-eabi-gcc -o "Gyro_Code_new.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Gyro_Code_new.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: Gyro_Code_new.elf
+ 
+arm-none-eabi-size  Gyro_Code_new.elf 
+arm-none-eabi-objdump -h -S Gyro_Code_new.elf  > "Gyro_Code_new.list"
+   text	   data	    bss	    dec	    hex	filename
+  12156	     56	   2624	  14836	   39f4	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+Finished building: Gyro_Code_new.list
+ 
+20:56:51 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-gcc "../Core/Src/serial.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/serial.d" -MT"Core/Src/serial.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/serial.o"
+../Core/Src/serial.c: In function 'SerialHandleReception':
+../Core/Src/serial.c:279:26: warning: unused variable 'clear' [-Wunused-variable]
+  279 |         volatile uint8_t clear = serial_port->UART->RDR;  /* clear overrun error */
+      |                          ^~~~~
+arm-none-eabi-gcc -o "Gyro_Code_new.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Gyro_Code_new.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: Gyro_Code_new.elf
+ 
+arm-none-eabi-size  Gyro_Code_new.elf 
+arm-none-eabi-objdump -h -S Gyro_Code_new.elf  > "Gyro_Code_new.list"
+   text	   data	    bss	    dec	    hex	filename
+  12112	     56	   2624	  14792	   39c8	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+Finished building: Gyro_Code_new.list
+ 
+20:57:27 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-size  Gyro_Code_new.elf 
+   text	   data	    bss	    dec	    hex	filename
+  12112	     56	   2624	  14792	   39c8	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+21:03:27 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc "../Core/Src/serial.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/serial.d" -MT"Core/Src/serial.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/serial.o"
+../Core/Src/serial.c: In function 'SerialHandleReception':
+../Core/Src/serial.c:279:26: warning: unused variable 'clear' [-Wunused-variable]
+  279 |         volatile uint8_t clear = serial_port->UART->RDR;  /* clear overrun error */
+      |                          ^~~~~
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:78:13: warning: unused variable 'string_to_send' [-Wunused-variable]
+   78 |     uint8_t string_to_send[64]; // Buffer for string output
+      |             ^~~~~~~~~~~~~~
+../Core/Src/main.c: In function 'processBuffer':
+../Core/Src/main.c:451:28: warning: pointer targets in passing argument 1 of 'SerialOutputString' differ in signedness [-Wpointer-sign]
+  451 |         SerialOutputString("Transmission received, processing inactive buffer...",&USART1_PORT);
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                            |
+      |                            char *
+In file included from ../Core/Src/main.c:21:
+../Core/Inc/serial.h:24:34: note: expected 'uint8_t *' {aka 'unsigned char *'} but argument is of type 'char *'
+   24 | void SerialOutputString(uint8_t *pt, SerialPort *serial_port);
+      |                         ~~~~~~~~~^~
+arm-none-eabi-gcc -o "Gyro_Code_new.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Gyro_Code_new.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: Gyro_Code_new.elf
+ 
+arm-none-eabi-size  Gyro_Code_new.elf 
+arm-none-eabi-objdump -h -S Gyro_Code_new.elf  > "Gyro_Code_new.list"
+   text	   data	    bss	    dec	    hex	filename
+  16408	     56	   2624	  19088	   4a90	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+Finished building: Gyro_Code_new.list
+ 
+21:04:18 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-size  Gyro_Code_new.elf 
+   text	   data	    bss	    dec	    hex	filename
+  16408	     56	   2624	  19088	   4a90	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+21:29:13 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-gcc "../Core/Src/gyro.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/gyro.d" -MT"Core/Src/gyro.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/gyro.o"
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc "../Core/Src/ptu_i2c.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/ptu_i2c.d" -MT"Core/Src/ptu_i2c.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/ptu_i2c.o"
+arm-none-eabi-gcc "../Core/Src/serial.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/serial.d" -MT"Core/Src/serial.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/serial.o"
+arm-none-eabi-gcc "../Core/Src/stm32f3xx_hal_msp.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/stm32f3xx_hal_msp.d" -MT"Core/Src/stm32f3xx_hal_msp.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/stm32f3xx_hal_msp.o"
+arm-none-eabi-gcc "../Core/Src/stm32f3xx_it.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/stm32f3xx_it.d" -MT"Core/Src/stm32f3xx_it.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/stm32f3xx_it.o"
+arm-none-eabi-gcc "../Core/Src/syscalls.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/syscalls.d" -MT"Core/Src/syscalls.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/syscalls.o"
+../Core/Src/ptu_i2c.c: In function 'initialise_ptu_i2c':
+../Core/Src/serial.c: In function 'SerialHandleReception':
+../Core/Src/ptu_i2c.c:9:27: warning: variable 'return_value' set but not used [-Wunused-but-set-variable]
+    9 |         HAL_StatusTypeDef return_value = 0x00;
+arm-none-eabi-gcc "../Core/Src/sysmem.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/sysmem.d" -MT"Core/Src/sysmem.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/sysmem.o"
+      |                           ^~~~~~~~~~~~
+../Core/Src/serial.c:279:26: warning: unused variable 'clear' [-Wunused-variable]
+  279 |         volatile uint8_t clear = serial_port->UART->RDR;  /* clear overrun error */
+      |                          ^~~~~
+../Core/Src/main.c:52:1: error: unknown type name 'TIM_HandleTypeDef'; did you mean 'SPI_HandleTypeDef'?
+   52 | TIM_HandleTypeDef htim1;
+      | ^~~~~~~~~~~~~~~~~
+      | SPI_HandleTypeDef
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:159:9: warning: implicit declaration of function '__HAL_TIM_SET_COMPARE' [-Wimplicit-function-declaration]
+  159 |         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pan_pulse);
+      |         ^~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:159:39: error: 'TIM_CHANNEL_1' undeclared (first use in this function); did you mean 'DAC2_CHANNEL_1'?
+  159 |         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pan_pulse);
+      |                                       ^~~~~~~~~~~~~
+      |                                       DAC2_CHANNEL_1
+../Core/Src/main.c:159:39: note: each undeclared identifier is reported only once for each function it appears in
+../Core/Src/main.c:160:39: error: 'TIM_CHANNEL_2' undeclared (first use in this function); did you mean 'DAC1_CHANNEL_2'?
+  160 |         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, tilt_pulse);
+      |                                       ^~~~~~~~~~~~~
+      |                                       DAC1_CHANNEL_2
+../Core/Src/main.c:83:13: warning: unused variable 'string_to_send' [-Wunused-variable]
+   83 |     uint8_t string_to_send[64]; // Buffer for string output
+      |             ^~~~~~~~~~~~~~
+../Core/Src/main.c: In function 'MX_TIM1_Init':
+../Core/Src/main.c:417:3: error: unknown type name 'TIM_ClockConfigTypeDef'; did you mean 'EXTI_ConfigTypeDef'?
+  417 |   TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+      |   ^~~~~~~~~~~~~~~~~~~~~~
+      |   EXTI_ConfigTypeDef
+../Core/Src/main.c:418:3: error: unknown type name 'TIM_MasterConfigTypeDef'
+  418 |   TIM_MasterConfigTypeDef sMasterConfig = {0};
+      |   ^~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:419:3: error: unknown type name 'TIM_OC_InitTypeDef'; did you mean 'I2C_InitTypeDef'?
+  419 |   TIM_OC_InitTypeDef sConfigOC = {0};
+      |   ^~~~~~~~~~~~~~~~~~
+      |   I2C_InitTypeDef
+arm-none-eabi-gcc "../Core/Src/system_stm32f3xx.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/system_stm32f3xx.d" -MT"Core/Src/system_stm32f3xx.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/system_stm32f3xx.o"
+../Core/Src/main.c:420:3: error: unknown type name 'TIM_BreakDeadTimeConfigTypeDef'
+  420 |   TIM_BreakDeadTimeConfigTypeDef sBreakDeadTimeConfig = {0};
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:423:8: error: request for member 'Instance' in something not a structure or union
+  423 |   htim1.Instance = TIM1;
+      |        ^
+../Core/Src/main.c:424:8: error: request for member 'Init' in something not a structure or union
+  424 |   htim1.Init.Prescaler = 48-1;  /* Adjust prescaler based on your system clock */
+      |        ^
+../Core/Src/main.c:425:8: error: request for member 'Init' in something not a structure or union
+  425 |   htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
+      |        ^
+../Core/Src/main.c:425:28: error: 'TIM_COUNTERMODE_UP' undeclared (first use in this function)
+  425 |   htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
+      |                            ^~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:426:8: error: request for member 'Init' in something not a structure or union
+  426 |   htim1.Init.Period = 20000-1;  /* 20ms period (50Hz) - standard for servo control */
+      |        ^
+../Core/Src/main.c:427:8: error: request for member 'Init' in something not a structure or union
+  427 |   htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+      |        ^
+../Core/Src/main.c:427:30: error: 'TIM_CLOCKDIVISION_DIV1' undeclared (first use in this function)
+  427 |   htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+      |                              ^~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:428:8: error: request for member 'Init' in something not a structure or union
+  428 |   htim1.Init.RepetitionCounter = 0;
+      |        ^
+../Core/Src/main.c:429:8: error: request for member 'Init' in something not a structure or union
+  429 |   htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+      |        ^
+../Core/Src/main.c:429:34: error: 'TIM_AUTORELOAD_PRELOAD_DISABLE' undeclared (first use in this function)
+  429 |   htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:430:7: warning: implicit declaration of function 'HAL_TIM_Base_Init' [-Wimplicit-function-declaration]
+  430 |   if (HAL_TIM_Base_Init(&htim1) != HAL_OK)
+      |       ^~~~~~~~~~~~~~~~~
+../Core/Src/main.c:435:21: error: request for member 'ClockSource' in something not a structure or union
+  435 |   sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;
+      |                     ^
+../Core/Src/main.c:435:36: error: 'TIM_CLOCKSOURCE_INTERNAL' undeclared (first use in this function)
+  435 |   sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:436:7: warning: implicit declaration of function 'HAL_TIM_ConfigClockSource' [-Wimplicit-function-declaration]
+  436 |   if (HAL_TIM_ConfigClockSource(&htim1, &sClockSourceConfig) != HAL_OK)
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:441:7: warning: implicit declaration of function 'HAL_TIM_PWM_Init'; did you mean 'HAL_SPI_Init'? [-Wimplicit-function-declaration]
+  441 |   if (HAL_TIM_PWM_Init(&htim1) != HAL_OK)
+      |       ^~~~~~~~~~~~~~~~
+      |       HAL_SPI_Init
+../Core/Src/main.c:446:16: error: request for member 'MasterOutputTrigger' in something not a structure or union
+  446 |   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+      |                ^
+../Core/Src/main.c:446:39: error: 'TIM_TRGO_RESET' undeclared (first use in this function)
+  446 |   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+      |                                       ^~~~~~~~~~~~~~
+../Core/Src/main.c:447:16: error: request for member 'MasterOutputTrigger2' in something not a structure or union
+  447 |   sMasterConfig.MasterOutputTrigger2 = TIM_TRGO2_RESET;
+      |                ^
+../Core/Src/main.c:447:40: error: 'TIM_TRGO2_RESET' undeclared (first use in this function)
+  447 |   sMasterConfig.MasterOutputTrigger2 = TIM_TRGO2_RESET;
+      |                                        ^~~~~~~~~~~~~~~
+../Core/Src/main.c:448:16: error: request for member 'MasterSlaveMode' in something not a structure or union
+  448 |   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+      |                ^
+../Core/Src/main.c:448:35: error: 'TIM_MASTERSLAVEMODE_DISABLE' undeclared (first use in this function)
+  448 |   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:449:7: warning: implicit declaration of function 'HAL_TIMEx_MasterConfigSynchronization'; did you mean 'HAL_TIM_SlaveConfigSynchronization'? [-Wimplicit-function-declaration]
+  449 |   if (HAL_TIMEx_MasterConfigSynchronization(&htim1, &sMasterConfig) != HAL_OK)
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |       HAL_TIM_SlaveConfigSynchronization
+../Core/Src/main.c:455:12: error: request for member 'OCMode' in something not a structure or union
+  455 |   sConfigOC.OCMode = TIM_OCMODE_PWM1;
+      |            ^
+../Core/Src/main.c:455:22: error: 'TIM_OCMODE_PWM1' undeclared (first use in this function)
+  455 |   sConfigOC.OCMode = TIM_OCMODE_PWM1;
+      |                      ^~~~~~~~~~~~~~~
+../Core/Src/main.c:456:12: error: request for member 'Pulse' in something not a structure or union
+  456 |   sConfigOC.Pulse = 1500; /* 1.5ms pulse (center position for most servos) */
+      |            ^
+../Core/Src/main.c:457:12: error: request for member 'OCPolarity' in something not a structure or union
+  457 |   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+      |            ^
+../Core/Src/main.c:457:26: error: 'TIM_OCPOLARITY_HIGH' undeclared (first use in this function); did you mean 'SPI_POLARITY_HIGH'?
+  457 |   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+      |                          ^~~~~~~~~~~~~~~~~~~
+      |                          SPI_POLARITY_HIGH
+../Core/Src/main.c:458:12: error: request for member 'OCNPolarity' in something not a structure or union
+  458 |   sConfigOC.OCNPolarity = TIM_OCNPOLARITY_HIGH;
+      |            ^
+../Core/Src/main.c:458:27: error: 'TIM_OCNPOLARITY_HIGH' undeclared (first use in this function); did you mean 'SPI_POLARITY_HIGH'?
+  458 |   sConfigOC.OCNPolarity = TIM_OCNPOLARITY_HIGH;
+      |                           ^~~~~~~~~~~~~~~~~~~~
+      |                           SPI_POLARITY_HIGH
+../Core/Src/main.c:459:12: error: request for member 'OCFastMode' in something not a structure or union
+  459 |   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+      |            ^
+../Core/Src/main.c:459:26: error: 'TIM_OCFAST_DISABLE' undeclared (first use in this function)
+  459 |   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+      |                          ^~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:460:12: error: request for member 'OCIdleState' in something not a structure or union
+  460 |   sConfigOC.OCIdleState = TIM_OCIDLESTATE_RESET;
+      |            ^
+../Core/Src/main.c:460:27: error: 'TIM_OCIDLESTATE_RESET' undeclared (first use in this function); did you mean 'HAL_PCD_STATE_RESET'?
+  460 |   sConfigOC.OCIdleState = TIM_OCIDLESTATE_RESET;
+      |                           ^~~~~~~~~~~~~~~~~~~~~
+      |                           HAL_PCD_STATE_RESET
+../Core/Src/main.c:461:12: error: request for member 'OCNIdleState' in something not a structure or union
+  461 |   sConfigOC.OCNIdleState = TIM_OCNIDLESTATE_RESET;
+      |            ^
+../Core/Src/main.c:461:28: error: 'TIM_OCNIDLESTATE_RESET' undeclared (first use in this function); did you mean 'HAL_PCD_STATE_RESET'?
+  461 |   sConfigOC.OCNIdleState = TIM_OCNIDLESTATE_RESET;
+      |                            ^~~~~~~~~~~~~~~~~~~~~~
+      |                            HAL_PCD_STATE_RESET
+../Core/Src/main.c:462:7: warning: implicit declaration of function 'HAL_TIM_PWM_ConfigChannel' [-Wimplicit-function-declaration]
+  462 |   if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:462:53: error: 'TIM_CHANNEL_1' undeclared (first use in this function); did you mean 'DAC2_CHANNEL_1'?
+  462 |   if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+      |                                                     ^~~~~~~~~~~~~
+      |                                                     DAC2_CHANNEL_1
+../Core/Src/main.c:468:12: error: request for member 'Pulse' in something not a structure or union
+  468 |   sConfigOC.Pulse = 1500; /* 1.5ms pulse (center position) */
+      |            ^
+../Core/Src/main.c:469:53: error: 'TIM_CHANNEL_2' undeclared (first use in this function); did you mean 'DAC1_CHANNEL_2'?
+  469 |   if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
+      |                                                     ^~~~~~~~~~~~~
+      |                                                     DAC1_CHANNEL_2
+../Core/Src/main.c:474:23: error: request for member 'OffStateRunMode' in something not a structure or union
+  474 |   sBreakDeadTimeConfig.OffStateRunMode = TIM_OSSR_DISABLE;
+      |                       ^
+../Core/Src/main.c:474:42: error: 'TIM_OSSR_DISABLE' undeclared (first use in this function)
+  474 |   sBreakDeadTimeConfig.OffStateRunMode = TIM_OSSR_DISABLE;
+      |                                          ^~~~~~~~~~~~~~~~
+../Core/Src/main.c:475:23: error: request for member 'OffStateIDLEMode' in something not a structure or union
+  475 |   sBreakDeadTimeConfig.OffStateIDLEMode = TIM_OSSI_DISABLE;
+      |                       ^
+../Core/Src/main.c:475:43: error: 'TIM_OSSI_DISABLE' undeclared (first use in this function)
+  475 |   sBreakDeadTimeConfig.OffStateIDLEMode = TIM_OSSI_DISABLE;
+      |                                           ^~~~~~~~~~~~~~~~
+../Core/Src/main.c:476:23: error: request for member 'LockLevel' in something not a structure or union
+  476 |   sBreakDeadTimeConfig.LockLevel = TIM_LOCKLEVEL_OFF;
+      |                       ^
+../Core/Src/main.c:476:36: error: 'TIM_LOCKLEVEL_OFF' undeclared (first use in this function)
+  476 |   sBreakDeadTimeConfig.LockLevel = TIM_LOCKLEVEL_OFF;
+      |                                    ^~~~~~~~~~~~~~~~~
+../Core/Src/main.c:477:23: error: request for member 'DeadTime' in something not a structure or union
+  477 |   sBreakDeadTimeConfig.DeadTime = 0;
+      |                       ^
+../Core/Src/main.c:478:23: error: request for member 'BreakState' in something not a structure or union
+  478 |   sBreakDeadTimeConfig.BreakState = TIM_BREAK_DISABLE;
+      |                       ^
+../Core/Src/main.c:478:37: error: 'TIM_BREAK_DISABLE' undeclared (first use in this function)
+  478 |   sBreakDeadTimeConfig.BreakState = TIM_BREAK_DISABLE;
+      |                                     ^~~~~~~~~~~~~~~~~
+../Core/Src/main.c:479:23: error: request for member 'BreakPolarity' in something not a structure or union
+  479 |   sBreakDeadTimeConfig.BreakPolarity = TIM_BREAKPOLARITY_HIGH;
+      |                       ^
+../Core/Src/main.c:479:40: error: 'TIM_BREAKPOLARITY_HIGH' undeclared (first use in this function); did you mean 'SPI_POLARITY_HIGH'?
+  479 |   sBreakDeadTimeConfig.BreakPolarity = TIM_BREAKPOLARITY_HIGH;
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~
+      |                                        SPI_POLARITY_HIGH
+../Core/Src/main.c:480:23: error: request for member 'BreakFilter' in something not a structure or union
+  480 |   sBreakDeadTimeConfig.BreakFilter = 0;
+      |                       ^
+../Core/Src/main.c:481:23: error: request for member 'Break2State' in something not a structure or union
+  481 |   sBreakDeadTimeConfig.Break2State = TIM_BREAK2_DISABLE;
+      |                       ^
+../Core/Src/main.c:481:38: error: 'TIM_BREAK2_DISABLE' undeclared (first use in this function)
+  481 |   sBreakDeadTimeConfig.Break2State = TIM_BREAK2_DISABLE;
+      |                                      ^~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:482:23: error: request for member 'Break2Polarity' in something not a structure or union
+  482 |   sBreakDeadTimeConfig.Break2Polarity = TIM_BREAK2POLARITY_HIGH;
+      |                       ^
+../Core/Src/main.c:482:41: error: 'TIM_BREAK2POLARITY_HIGH' undeclared (first use in this function)
+  482 |   sBreakDeadTimeConfig.Break2Polarity = TIM_BREAK2POLARITY_HIGH;
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:483:23: error: request for member 'Break2Filter' in something not a structure or union
+  483 |   sBreakDeadTimeConfig.Break2Filter = 0;
+      |                       ^
+../Core/Src/main.c:484:23: error: request for member 'AutomaticOutput' in something not a structure or union
+  484 |   sBreakDeadTimeConfig.AutomaticOutput = TIM_AUTOMATICOUTPUT_DISABLE;
+      |                       ^
+../Core/Src/main.c:484:42: error: 'TIM_AUTOMATICOUTPUT_DISABLE' undeclared (first use in this function)
+  484 |   sBreakDeadTimeConfig.AutomaticOutput = TIM_AUTOMATICOUTPUT_DISABLE;
+      |                                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:485:7: warning: implicit declaration of function 'HAL_TIMEx_ConfigBreakDeadTime' [-Wimplicit-function-declaration]
+  485 |   if (HAL_TIMEx_ConfigBreakDeadTime(&htim1, &sBreakDeadTimeConfig) != HAL_OK)
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:491:3: warning: implicit declaration of function 'HAL_TIM_PWM_Start'; did you mean 'HAL_PCD_Start'? [-Wimplicit-function-declaration]
+  491 |   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+      |   ^~~~~~~~~~~~~~~~~
+      |   HAL_PCD_Start
+../Core/Src/main.c: At top level:
+../Core/Src/main.c:563:27: error: unknown type name 'TIM_HandleTypeDef'; did you mean 'SPI_HandleTypeDef'?
+  563 | void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* htim_base)
+      |                           ^~~~~~~~~~~~~~~~~
+      |                           SPI_HandleTypeDef
+../Core/Src/main.c:578:29: error: unknown type name 'TIM_HandleTypeDef'; did you mean 'SPI_HandleTypeDef'?
+  578 | void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* htim_base)
+      |                             ^~~~~~~~~~~~~~~~~
+      |                             SPI_HandleTypeDef
+make: *** [Core/Src/subdir.mk:43: Core/Src/main.o] Error 1
+"make -j7 all" terminated with exit code 2. Build might be incomplete.
+21:37:23 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_cortex.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_cortex.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_cortex.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_cortex.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_dma.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_dma.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_dma.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_dma.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_exti.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_exti.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_exti.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_exti.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_flash.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_flash.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_flash.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_flash.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_flash_ex.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_flash_ex.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_flash_ex.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_flash_ex.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_gpio.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_gpio.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_gpio.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_gpio.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_i2c.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_i2c.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_i2c.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_i2c.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_i2c_ex.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_i2c_ex.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_i2c_ex.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_i2c_ex.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd_ex.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd_ex.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd_ex.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd_ex.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pwr.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pwr.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pwr.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pwr.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pwr_ex.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pwr_ex.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pwr_ex.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pwr_ex.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_rcc.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_rcc.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_rcc.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_rcc.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_rcc_ex.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_rcc_ex.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_rcc_ex.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_rcc_ex.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_spi.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_spi.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_spi.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_spi.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_spi_ex.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_spi_ex.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_spi_ex.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_spi_ex.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_tim.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_tim.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_tim.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_tim.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_tim_ex.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_tim_ex.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_tim_ex.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_tim_ex.o"
+arm-none-eabi-gcc "../Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_ll_usb.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_ll_usb.d" -MT"Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_ll_usb.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_ll_usb.o"
+arm-none-eabi-gcc "../Core/Src/gyro.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/gyro.d" -MT"Core/Src/gyro.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/gyro.o"
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc "../Core/Src/ptu_i2c.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/ptu_i2c.d" -MT"Core/Src/ptu_i2c.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/ptu_i2c.o"
+arm-none-eabi-gcc "../Core/Src/stm32f3xx_hal_msp.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/stm32f3xx_hal_msp.d" -MT"Core/Src/stm32f3xx_hal_msp.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/stm32f3xx_hal_msp.o"
+arm-none-eabi-gcc "../Core/Src/stm32f3xx_it.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/stm32f3xx_it.d" -MT"Core/Src/stm32f3xx_it.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/stm32f3xx_it.o"
+../Core/Src/ptu_i2c.c: In function 'initialise_ptu_i2c':
+../Core/Src/ptu_i2c.c:9:27: warning: variable 'return_value' set but not used [-Wunused-but-set-variable]
+arm-none-eabi-gcc "../Core/Src/system_stm32f3xx.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/system_stm32f3xx.d" -MT"Core/Src/system_stm32f3xx.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/system_stm32f3xx.o"
+    9 |         HAL_StatusTypeDef return_value = 0x00;
+      |                           ^~~~~~~~~~~~
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:167:11: warning: implicit declaration of function 'fabsf' [-Wimplicit-function-declaration]
+  167 |       if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;  // 0.5 degree deadzone for pitch
+      |           ^~~~~
+../Core/Src/main.c:26:1: note: include '<math.h>' or provide a declaration of 'fabsf'
+   25 | #include "serial.h" // Added missing include
+  +++ |+#include <math.h>
+   26 | /* USER CODE END Includes */
+../Core/Src/main.c:167:11: warning: incompatible implicit declaration of built-in function 'fabsf' [-Wbuiltin-declaration-mismatch]
+  167 |       if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;  // 0.5 degree deadzone for pitch
+      |           ^~~~~
+../Core/Src/main.c:167:11: note: include '<math.h>' or provide a declaration of 'fabsf'
+../Core/Src/main.c:168:11: warning: incompatible implicit declaration of built-in function 'fabsf' [-Wbuiltin-declaration-mismatch]
+  168 |       if (fabsf(angle[2]) < 0.5f) angle[2] = 0.0f;  // 0.5 degree deadzone for yaw
+      |           ^~~~~
+../Core/Src/main.c:168:11: note: include '<math.h>' or provide a declaration of 'fabsf'
+../Core/Src/main.c:195:11: warning: unused variable 'temp' [-Wunused-variable]
+  195 |       int temp = x_rate;
+      |           ^~~~
+../Core/Src/main.c:194:11: warning: unused variable 'num_digits' [-Wunused-variable]
+  194 |       int num_digits = 0;
+      |           ^~~~~~~~~~
+../Core/Src/main.c:193:15: warning: unused variable 'digits' [-Wunused-variable]
+  193 |       uint8_t digits[10]; // Maximum 10 digits for an integer
+      |               ^~~~~~
+../Core/Src/main.c:115:11: warning: unused variable 'gyro_status' [-Wunused-variable]
+  115 |   uint8_t gyro_status = Gyro_Init(); // Initialize gyro, returns 1 if successful, 0 if error
+      |           ^~~~~~~~~~~
+../Core/Src/main.c:83:13: warning: unused variable 'string_to_send' [-Wunused-variable]
+   83 |     uint8_t string_to_send[64]; // Buffer for string output
+      |             ^~~~~~~~~~~~~~
+arm-none-eabi-gcc -o "Gyro_Code_new.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Gyro_Code_new.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+/Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.macos64_1.0.0.202411102158/tools/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: ./Core/Src/stm32f3xx_hal_msp.o: in function `HAL_TIM_PWM_MspInit':
+/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/Debug/../Core/Src/stm32f3xx_hal_msp.c:229: multiple definition of `HAL_TIM_PWM_MspInit'; ./Core/Src/main.o:/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/Debug/../Core/Src/main.c:541: first defined here
+/Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.macos64_1.0.0.202411102158/tools/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: ./Core/Src/stm32f3xx_hal_msp.o: in function `HAL_TIM_MspPostInit':
+/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/Debug/../Core/Src/stm32f3xx_hal_msp.c:246: multiple definition of `HAL_TIM_MspPostInit'; ./Core/Src/main.o:/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/Debug/../Core/Src/main.c:516: first defined here
+/Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.macos64_1.0.0.202411102158/tools/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld: ./Core/Src/stm32f3xx_hal_msp.o: in function `HAL_TIM_PWM_MspDeInit':
+/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/Debug/../Core/Src/stm32f3xx_hal_msp.c:279: multiple definition of `HAL_TIM_PWM_MspDeInit'; ./Core/Src/main.o:/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/Debug/../Core/Src/main.c:556: first defined here
+collect2: error: ld returned 1 exit status
+make: *** [makefile:64: Gyro_Code_new.elf] Error 1
+"make -j7 all" terminated with exit code 2. Build might be incomplete.
+21:42:55 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+make -j7 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:196:11: warning: unused variable 'temp' [-Wunused-variable]
+  196 |       int temp = x_rate;
+      |           ^~~~
+../Core/Src/main.c:195:11: warning: unused variable 'num_digits' [-Wunused-variable]
+  195 |       int num_digits = 0;
+      |           ^~~~~~~~~~
+../Core/Src/main.c:194:15: warning: unused variable 'digits' [-Wunused-variable]
+  194 |       uint8_t digits[10]; // Maximum 10 digits for an integer
+      |               ^~~~~~
+../Core/Src/main.c:116:11: warning: unused variable 'gyro_status' [-Wunused-variable]
+  116 |   uint8_t gyro_status = Gyro_Init(); // Initialize gyro, returns 1 if successful, 0 if error
+      |           ^~~~~~~~~~~
+../Core/Src/main.c:84:13: warning: unused variable 'string_to_send' [-Wunused-variable]
+   84 |     uint8_t string_to_send[64]; // Buffer for string output
+      |             ^~~~~~~~~~~~~~
+arm-none-eabi-gcc -o "Gyro_Code_new.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Gyro_Code_new.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: Gyro_Code_new.elf
+ 
+arm-none-eabi-size  Gyro_Code_new.elf 
+arm-none-eabi-objdump -h -S Gyro_Code_new.elf  > "Gyro_Code_new.list"
+   text	   data	    bss	    dec	    hex	filename
+  19980	     56	   2560	  22596	   5844	Gyro_Code_new.elf
+Finished building: default.size.stdout
+ 
+Finished building: Gyro_Code_new.list
+ 
