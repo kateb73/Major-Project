@@ -1,10 +1,33 @@
-20:45:21 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
+21:42:55 **** Incremental Build of configuration Debug for project Gyro_Code_new ****
 make -j7 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F303xC -c -I../Core/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc -I../Drivers/STM32F3xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F3xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:196:11: warning: unused variable 'temp' [-Wunused-variable]
+  196 |       int temp = x_rate;
+      |           ^~~~
+../Core/Src/main.c:195:11: warning: unused variable 'num_digits' [-Wunused-variable]
+  195 |       int num_digits = 0;
+      |           ^~~~~~~~~~
+../Core/Src/main.c:194:15: warning: unused variable 'digits' [-Wunused-variable]
+  194 |       uint8_t digits[10]; // Maximum 10 digits for an integer
+      |               ^~~~~~
+../Core/Src/main.c:116:11: warning: unused variable 'gyro_status' [-Wunused-variable]
+  116 |   uint8_t gyro_status = Gyro_Init(); // Initialize gyro, returns 1 if successful, 0 if error
+      |           ^~~~~~~~~~~
+../Core/Src/main.c:84:13: warning: unused variable 'string_to_send' [-Wunused-variable]
+   84 |     uint8_t string_to_send[64]; // Buffer for string output
+      |             ^~~~~~~~~~~~~~
+arm-none-eabi-gcc -o "Gyro_Code_new.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/katebrenner/Documents/GitHub/Major-Project/Gyroscope/workspace_1.18.1/Setup/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Gyro_Code_new.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: Gyro_Code_new.elf
+ 
 arm-none-eabi-size  Gyro_Code_new.elf 
+arm-none-eabi-objdump -h -S Gyro_Code_new.elf  > "Gyro_Code_new.list"
    text	   data	    bss	    dec	    hex	filename
-  16296	     60	   2628	  18984	   4a28	Gyro_Code_new.elf
+  19980	     56	   2560	  22596	   5844	Gyro_Code_new.elf
 Finished building: default.size.stdout
  
+Finished building: Gyro_Code_new.list
+ 
 
-20:45:21 Build Finished. 0 errors, 0 warnings. (took 393ms)
+21:42:57 Build Finished. 0 errors, 5 warnings. (took 2s.73ms)
 

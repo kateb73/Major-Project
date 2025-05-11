@@ -18,11 +18,12 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "serial.h"
+#include <math.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "gyro.h"
+#include "serial.h" // Added missing include
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,21 +46,25 @@ I2C_HandleTypeDef hi2c1;
 
 SPI_HandleTypeDef hspi1;
 
+TIM_HandleTypeDef htim1;
+
 PCD_HandleTypeDef hpcd_USB_FS;
 
 /* USER CODE BEGIN PV */
-
+// Removed duplicate htim1 declaration
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
-void processBuffer(unsigned char* buffer, int size);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_USB_PCD_Init(void);
-/* USER CODE BEGIN PFP */
+static void MX_TIM1_Init(void);
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim); // Added missing prototype
 
+/* USER CODE BEGIN PFP */
+// Removed duplicate MX_TIM1_Init prototype
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -74,113 +79,134 @@ uint8_t rxData[3]; // Buffer for received data
   */
 int main(void)
 {
-    /* Initialize serial FIRST, before anything else */
-    SerialInitialise(BAUD_115200, &USART1_PORT, NULL);  // Passing NULL instead of 0x00 for clarity
-    SerialSetRxTerminator('#');  // Set terminator character explicitly
 
-    /* Turn on LED to show we initialized serial */
-    HAL_Init();
+  /* USER CODE BEGIN 1 */
+    uint8_t string_to_send[64]; // Buffer for string output
 
-    /* Configure the system clock */
-    SystemClock_Config();
+  /* USER CODE END 1 */
 
-    /* Initialize all configured peripherals */
-    MX_GPIO_Init();
-    MX_I2C1_Init();
-    MX_SPI1_Init();
-    MX_USB_PCD_Init();
+  /* MCU Configuration--------------------------------------------------------*/
 
-    /* Set an LED to show we've initialized peripherals */
-    HAL_GPIO_WritePin(GPIOE, LD3_Pin, GPIO_PIN_SET);
+  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  HAL_Init();
 
-    /* Send a test message */
-    SerialOutputString((uint8_t *)"\nUART Test #", &USART1_PORT);
+  /* USER CODE BEGIN Init */
+  // Removed duplicate HAL_Init call
+  SerialInitialise(BAUD_115200, &USART1_PORT, 0x00);
 
-    /* Set another LED to show we've sent the test message */
-    HAL_GPIO_WritePin(GPIOE, LD4_Pin, GPIO_PIN_SET);
+  /* USER CODE END Init */
 
-    /* Initialize gyroscope and variables */
-    uint8_t gyro_status = Gyro_Init();
+  /* Configure the system clock */
+  SystemClock_Config();
 
-    /* Send status message */
-    if (gyro_status) {
-        SerialOutputString((uint8_t *)"Gyro Init: SUCCESS\r\n", &USART1_PORT);
-    } else {
-        SerialOutputString((uint8_t *)"Gyro Init: FAILED\r\n", &USART1_PORT);
-    }
+  /* USER CODE BEGIN SysInit */
 
-    /* Set another LED to show we've initialized the gyro */
-    HAL_GPIO_WritePin(GPIOE, LD5_Pin, GPIO_PIN_SET);
+  /* USER CODE END SysInit */
 
-    /* Variables */
-    float gyroData[3] = {0};
-    float angle[3] = {0};
-    uint32_t lastTime = HAL_GetTick();
-    uint32_t currentTime;
-    float deltaTime;
+  /* Initialize all configured peripherals */
+  MX_GPIO_Init();
+  MX_I2C1_Init();
+  MX_SPI1_Init();
+  MX_USB_PCD_Init();
+  MX_TIM1_Init();
+  /* USER CODE BEGIN 2 */
+  // Removed duplicate MX_TIM1_Init call
 
-    /* Main loop */
-    while (1)
-    {
-        /* Toggle heartbeat LED */
-        HAL_GPIO_TogglePin(GPIOE, LD6_Pin);
+  /* Initialize gyroscope and variables */
+  uint8_t gyro_status = Gyro_Init(); // Initialize gyro, returns 1 if successful, 0 if error
 
-        /* Time management */
-        currentTime = HAL_GetTick();
-        deltaTime = (float)(currentTime - lastTime) / 1000.0f;
-        lastTime = currentTime;
+  float gyroData[3] = {0}; // Array to hold current angular rates (X,Y,Z) in degrees/second
+  float angle[3] = {0}; // Array to hold accumulated angles (X,Y,Z) in degrees
+  uint32_t lastTime = HAL_GetTick(); // Get current time in milliseconds
+  uint32_t currentTime; // Variable to store current timestamp
+  float deltaTime; // Variable to store time elapsed between readings
 
-        /* Read gyroscope data */
-        Gyro_ReadXYZ(gyroData);
 
-        /* Update angle by integrating rotation rate */
-        angle[0] += gyroData[0] * deltaTime;
-        angle[1] += gyroData[1] * deltaTime;
-        angle[2] += gyroData[2] * deltaTime;
+  /* Optional: Test servo movement */
+  /* Center position */
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1500);
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1500);
+  HAL_Delay(1000);
 
-        /* Send values through UART using the same format as your working example */
-        SerialOutputString((uint8_t *)"X:", &USART1_PORT);
+  /* Move to one extreme */
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1000);
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1000);
+  HAL_Delay(1000);
 
-        /* Convert X value to string */
-        int x_value = (int)angle[0];
-        char num_buffer[20];
+  /* Move to other extreme */
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 2000);
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 2000);
+  HAL_Delay(1000);
 
-        /* Simple conversion for positive numbers */
-        if (x_value < 0) {
-            SerialOutputString((uint8_t *)"-", &USART1_PORT);
-            x_value = -x_value;
-        }
+  /* Back to center */
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1500);
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1500);
+  HAL_Delay(1000);
 
-        /* Convert integer to string - simplified for positive values */
-        if (x_value == 0) {
-            SerialOutputString((uint8_t *)"0", &USART1_PORT);
-        } else {
-            int digits = 0;
-            int temp = x_value;
-            while (temp > 0) {
-                temp /= 10;
-                digits++;
-            }
 
-            temp = x_value;
-            while (digits > 0) {
-                int power = 1;
-                for (int i = 1; i < digits; i++) {
-                    power *= 10;
-                }
-                int digit = temp / power;
-                temp %= power;
-                char digit_char[2] = {'0' + digit, '\0'};
-                SerialOutputString((uint8_t *)digit_char, &USART1_PORT);
-                digits--;
-            }
-        }
 
-        SerialOutputString((uint8_t *)"\r\n", &USART1_PORT);
+  /* USER CODE END 2 */
 
-        HAL_Delay(200);
-    }
+  /* Infinite loop */
+  /* USER CODE BEGIN WHILE */
+  while (1)
+  {
+      /* Time management */
+      currentTime = HAL_GetTick(); // Get current time in milliseconds
+      deltaTime = (float)(currentTime - lastTime) / 1000.0f; // Calculate elapsed time in seconds
+      lastTime = currentTime; // Update lastTime for next iteration
+
+      /* Read gyroscope data */
+      Gyro_ReadXYZ(gyroData); // Get current angular rates from all three axes
+
+      /* Update angle by integrating rotation rate */
+      angle[0] += gyroData[0] * deltaTime; // X-axis (roll) integration
+      angle[1] += gyroData[1] * deltaTime; // Y-axis (pitch) integration
+      angle[2] += gyroData[2] * deltaTime; // Z-axis (yaw) integration
+
+      /* Apply deadzone to prevent minor drift */
+      if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;  // 0.5 degree deadzone for pitch
+      if (fabsf(angle[2]) < 0.5f) angle[2] = 0.0f;  // 0.5 degree deadzone for yaw
+
+      /* Map gyro angles to servo positions */
+      /* Standard servo range is typically 1000-2000 microseconds, with 1500 as center */
+      uint32_t pan_pulse = 1500 + (int)(angle[2] * 10.0f);  /* Use Z angle (yaw) for pan */
+      uint32_t tilt_pulse = 1500 - (int)(angle[1] * 10.0f); /* Use Y angle (pitch) for tilt */
+
+      /* Limit values to safe range */
+      if (pan_pulse < 1000) pan_pulse = 1000;
+      if (pan_pulse > 2000) pan_pulse = 2000;
+      if (tilt_pulse < 1000) tilt_pulse = 1000;
+      if (tilt_pulse > 2000) tilt_pulse = 2000;
+
+      /* Update PWM values */
+      __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pan_pulse);
+      __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, tilt_pulse);
+
+
+
+      /* Convert X rate to integer for simple output */
+      int x_rate = (int)gyroData[0];
+
+
+
+      /* Convert integer to string manually */
+      uint8_t digits[10]; // Maximum 10 digits for an integer
+      int num_digits = 0;
+      int temp = x_rate;
+
+
+
+      /* Add a small delay */
+      HAL_Delay(200); // Increased to 200ms to reduce serial output frequency
+  }
+  /* USER CODE END WHILE */
+
+  /* USER CODE BEGIN 3 */
+
+  /* USER CODE END 3 */
 }
+
 /**
   * @brief System Clock Configuration
   * @retval None
@@ -220,9 +246,11 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
-  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_USB|RCC_PERIPHCLK_I2C1;
+  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_USB|RCC_PERIPHCLK_I2C1
+                              |RCC_PERIPHCLK_TIM1;
   PeriphClkInit.I2c1ClockSelection = RCC_I2C1CLKSOURCE_HSI;
   PeriphClkInit.USBClockSelection = RCC_USBCLKSOURCE_PLL;
+  PeriphClkInit.Tim1ClockSelection = RCC_TIM1CLK_HCLK;
   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
   {
     Error_Handler();
@@ -318,6 +346,82 @@ static void MX_SPI1_Init(void)
 }
 
 /**
+  * @brief TIM1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM1_Init(void)
+{
+
+  /* USER CODE BEGIN TIM1_Init 0 */
+
+  /* USER CODE END TIM1_Init 0 */
+
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+  TIM_OC_InitTypeDef sConfigOC = {0};
+  TIM_BreakDeadTimeConfigTypeDef sBreakDeadTimeConfig = {0};
+
+  /* USER CODE BEGIN TIM1_Init 1 */
+
+  /* USER CODE END TIM1_Init 1 */
+  htim1.Instance = TIM1;
+  htim1.Init.Prescaler = 48-1;
+  htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim1.Init.Period = 20000;
+  htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim1.Init.RepetitionCounter = 0;
+  htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_PWM_Init(&htim1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  sMasterConfig.MasterOutputTrigger2 = TIM_TRGO2_RESET;
+  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim1, &sMasterConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sConfigOC.OCMode = TIM_OCMODE_PWM1;
+  sConfigOC.Pulse = 0;
+  sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+  sConfigOC.OCNPolarity = TIM_OCNPOLARITY_HIGH;
+  sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+  sConfigOC.OCIdleState = TIM_OCIDLESTATE_RESET;
+  sConfigOC.OCNIdleState = TIM_OCNIDLESTATE_RESET;
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sBreakDeadTimeConfig.OffStateRunMode = TIM_OSSR_DISABLE;
+  sBreakDeadTimeConfig.OffStateIDLEMode = TIM_OSSI_DISABLE;
+  sBreakDeadTimeConfig.LockLevel = TIM_LOCKLEVEL_OFF;
+  sBreakDeadTimeConfig.DeadTime = 0;
+  sBreakDeadTimeConfig.BreakState = TIM_BREAK_DISABLE;
+  sBreakDeadTimeConfig.BreakPolarity = TIM_BREAKPOLARITY_HIGH;
+  sBreakDeadTimeConfig.BreakFilter = 0;
+  sBreakDeadTimeConfig.Break2State = TIM_BREAK2_DISABLE;
+  sBreakDeadTimeConfig.Break2Polarity = TIM_BREAK2POLARITY_HIGH;
+  sBreakDeadTimeConfig.Break2Filter = 0;
+  sBreakDeadTimeConfig.AutomaticOutput = TIM_AUTOMATICOUTPUT_DISABLE;
+  if (HAL_TIMEx_ConfigBreakDeadTime(&htim1, &sBreakDeadTimeConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM1_Init 2 */
+  // Start PWM channels
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+  /* USER CODE END TIM1_Init 2 */
+  HAL_TIM_MspPostInit(&htim1);
+
+}
+
+/**
   * @brief USB Initialization Function
   * @param None
   * @retval None
@@ -398,11 +502,13 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(B1_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
-
+  // Removed redundant GPIO configuration for PA8/PA9 as it's now handled by HAL_TIM_MspPostInit
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
 /* USER CODE BEGIN 4 */
+
+
 
 /* Serial Transmit Callback */
 //void sendstring(unsigned char* gdata, unsigned char* prefix) {
@@ -412,16 +518,12 @@ static void MX_GPIO_Init(void)
 
 // Function to process buffer contents - always processes the inactive buffer
 void processBuffer(unsigned char* buffer, int size) {
-	 buffer[size] = '\0';
-	uint8_t* lights = ((uint8_t*)&(GPIOE->ODR)) + 1;
-	*lights = !(*lights);
+    buffer[size] = '\0';
+    uint8_t* lights = ((uint8_t*)&(GPIOE->ODR)) + 1;
+    *lights = !(*lights);
 
-	// For demonstration purposes, send a message indicating buffer processing
-	SerialOutputString("Transmission received, processing inactive buffer...",&USART1_PORT);
-	// Now call parseCommand
-	//parseCommand(buffer);
+
 }
-
 
 /* SPI Transmission Complete Callback */
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
@@ -443,12 +545,26 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
   }
 }
 
+/* Check for button press to reset angles if needed */
+void checkResetButton(float* angles) {
+  /* Check if reset button is pressed */
+  if (HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin) == GPIO_PIN_RESET) {
+    /* Reset all angles */
+    angles[0] = 0.0f;
+    angles[1] = 0.0f;
+    angles[2] = 0.0f;
+
+    HAL_Delay(300); // Debounce delay
+  }
+}
+
 /* USER CODE END 4 */
 
 /**
   * @brief  This function is executed in case of error occurrence.
   * @retval None
   */
+
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */

@@ -1,7 +1,6 @@
 #include "stm32f303xc.h"
 #include "serial.h"
 #include "config.h"
-
 #include <string.h>
 #include <stdbool.h>
 
@@ -9,7 +8,6 @@
 #define RX_BUFFER_SIZE 64
 #define RX_QUEUE_SIZE 2
 #define TX_BUFFER_SIZE 128
-
 
 /*------------------------------------------------
     SerialPort structure definition.
