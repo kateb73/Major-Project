@@ -23,7 +23,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "gyro.h"
-#include "serial.h" // Added missing include
+#include "serial.h"
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -56,6 +57,7 @@ PCD_HandleTypeDef hpcd_USB_FS;
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
+void processBuffer(unsigned char* buffer, int size);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_SPI1_Init(void);
@@ -77,136 +79,36 @@ uint8_t rxData[3]; // Buffer for received data
   * @brief  The application entry point.
   * @retval int
   */
+
 int main(void)
 {
+    HAL_Init();
+    SystemClock_Config();
+    MX_GPIO_Init();
+    MX_I2C1_Init();
 
-  /* USER CODE BEGIN 1 */
-    uint8_t string_to_send[64]; // Buffer for string output
+    // Initialise UART1 @115200 baud, newline terminator
+    SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
 
-  /* USER CODE END 1 */
+    // Bring up the BNO055
+    BNO055_Init(&hi2c1);
 
-  /* MCU Configuration--------------------------------------------------------*/
+    while (1)
+    {
+        int16_t ax, ay, az, gx, gy, gz;
+        char msg[100];
 
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+        BNO055_ReadAccel(&hi2c1, &ax, &ay, &az);
+        BNO055_ReadGyro (&hi2c1, &gx, &gy, &gz);
 
-  /* USER CODE BEGIN Init */
-  // Removed duplicate HAL_Init call
-  SerialInitialise(BAUD_115200, &USART1_PORT, 0x00);
+        int len = snprintf(msg, sizeof(msg),
+            "Accel [X=%d, Y=%d, Z=%d]  Gyro [X=%d, Y=%d, Z=%d]\r\n",
+            ax, ay, az, gx, gy, gz);
 
-  /* USER CODE END Init */
-
-  /* Configure the system clock */
-  SystemClock_Config();
-
-  /* USER CODE BEGIN SysInit */
-
-  /* USER CODE END SysInit */
-
-  /* Initialize all configured peripherals */
-  MX_GPIO_Init();
-  MX_I2C1_Init();
-  MX_SPI1_Init();
-  MX_USB_PCD_Init();
-  MX_TIM1_Init();
-  /* USER CODE BEGIN 2 */
-  // Removed duplicate MX_TIM1_Init call
-
-  /* Initialize gyroscope and variables */
-  uint8_t gyro_status = Gyro_Init(); // Initialize gyro, returns 1 if successful, 0 if error
-
-  float gyroData[3] = {0}; // Array to hold current angular rates (X,Y,Z) in degrees/second
-  float angle[3] = {0}; // Array to hold accumulated angles (X,Y,Z) in degrees
-  uint32_t lastTime = HAL_GetTick(); // Get current time in milliseconds
-  uint32_t currentTime; // Variable to store current timestamp
-  float deltaTime; // Variable to store time elapsed between readings
-
-
-  /* Optional: Test servo movement */
-  /* Center position */
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1500);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1500);
-  HAL_Delay(1000);
-
-  /* Move to one extreme */
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1000);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1000);
-  HAL_Delay(1000);
-
-  /* Move to other extreme */
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 2000);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 2000);
-  HAL_Delay(1000);
-
-  /* Back to center */
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1500);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1500);
-  HAL_Delay(1000);
-
-
-
-  /* USER CODE END 2 */
-
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
-  while (1)
-  {
-      /* Time management */
-      currentTime = HAL_GetTick(); // Get current time in milliseconds
-      deltaTime = (float)(currentTime - lastTime) / 1000.0f; // Calculate elapsed time in seconds
-      lastTime = currentTime; // Update lastTime for next iteration
-
-      /* Read gyroscope data */
-      Gyro_ReadXYZ(gyroData); // Get current angular rates from all three axes
-
-      /* Update angle by integrating rotation rate */
-      angle[0] += gyroData[0] * deltaTime; // X-axis (roll) integration
-      angle[1] += gyroData[1] * deltaTime; // Y-axis (pitch) integration
-      angle[2] += gyroData[2] * deltaTime; // Z-axis (yaw) integration
-
-      /* Apply deadzone to prevent minor drift */
-      if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;  // 0.5 degree deadzone for pitch
-      if (fabsf(angle[2]) < 0.5f) angle[2] = 0.0f;  // 0.5 degree deadzone for yaw
-
-      /* Map gyro angles to servo positions */
-      /* Standard servo range is typically 1000-2000 microseconds, with 1500 as center */
-      uint32_t pan_pulse = 1500 + (int)(angle[2] * 10.0f);  /* Use Z angle (yaw) for pan */
-      uint32_t tilt_pulse = 1500 - (int)(angle[1] * 10.0f); /* Use Y angle (pitch) for tilt */
-
-      /* Limit values to safe range */
-      if (pan_pulse < 1000) pan_pulse = 1000;
-      if (pan_pulse > 2000) pan_pulse = 2000;
-      if (tilt_pulse < 1000) tilt_pulse = 1000;
-      if (tilt_pulse > 2000) tilt_pulse = 2000;
-
-      /* Update PWM values */
-      __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pan_pulse);
-      __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, tilt_pulse);
-
-
-
-      /* Convert X rate to integer for simple output */
-      int x_rate = (int)gyroData[0];
-
-
-
-      /* Convert integer to string manually */
-      uint8_t digits[10]; // Maximum 10 digits for an integer
-      int num_digits = 0;
-      int temp = x_rate;
-
-
-
-      /* Add a small delay */
-      HAL_Delay(200); // Increased to 200ms to reduce serial output frequency
-  }
-  /* USER CODE END WHILE */
-
-  /* USER CODE BEGIN 3 */
-
-  /* USER CODE END 3 */
+        SerialOutputString((uint8_t*)msg, &USART1_PORT);
+        HAL_Delay(100);
+    }
 }
-
 /**
   * @brief System Clock Configuration
   * @retval None
@@ -519,8 +421,8 @@ static void MX_GPIO_Init(void)
 // Function to process buffer contents - always processes the inactive buffer
 void processBuffer(unsigned char* buffer, int size) {
     buffer[size] = '\0';
-    uint8_t* lights = ((uint8_t*)&(GPIOE->ODR)) + 1;
-    *lights = !(*lights);
+//    uint8_t* lights = ((uint8_t*)&(GPIOE->ODR)) + 1;
+//    *lights = !(*lights);
 
 
 }
