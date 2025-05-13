@@ -3,14 +3,16 @@
 ### Present:
 Kate Brenner, James Blissett, Connor Sinn, Charlie Bishop
 
-### Previous Meeting:
-
 
 ### Actions:
 - Kate and James to work on gyro calibration, noise additions and timers
 - Start 3D printing design
 
-### Goals for Next Meeting
+PTU/Gyro:
+- trying to implement BNO055 for sensor fusion of gyro and accelerometer
+- just using gyro, have sorted out timing, low pass filtering, calibration
+- will get noise working and actual workings of the game implemented
+
 
 #### Week 12
 - Start integration
