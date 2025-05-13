@@ -23,7 +23,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "gyro.h"
-#include "serial.h" // Added missing include
+#include "serial.h"
+#include "timer.h"
+#include "ptu_control.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -108,121 +110,122 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
   * @brief  The application entry point.
   * @retval int
   */
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
+
+#include "ptu_control.h"  // Include PTU control header
+
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
 int main(void)
 {
-  /* USER CODE BEGIN 1 */
-  uint8_t string_to_send[64]; // Buffer for string output
-  /* USER CODE END 1 */
-
-  /* MCU Configuration--------------------------------------------------------*/
+  /* MCU Configuration and initialization code as before */
   HAL_Init();
-
-  /* USER CODE BEGIN Init */
   SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
-  /* USER CODE END Init */
-
-  /* Configure the system clock */
   SystemClock_Config();
-
-  /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
   MX_USB_PCD_Init();
-  MX_TIM2_Init();  // Changed from MX_TIM1_Init
+  MX_TIM2_Init();
 
-  /* USER CODE BEGIN 2 */
+  /* Initialize PTU control system */
+  PTU_Init();
+
+
+  /* Permanently enable PTU movement */
+  PTU_EnableMovement();
+
   /* Initialize gyroscope and variables */
-  uint8_t gyro_status = Gyro_Init(); // Initialize gyro, returns 1 if successful, 0 if error
+  uint8_t gyro_status = Gyro_Init();
 
-  float gyroData[3] = {0}; // Array to hold current angular rates (X,Y,Z) in degrees/second
-  float angle[3] = {0}; // Array to hold accumulated angles (X,Y,Z) in degrees
-  uint32_t lastTime = HAL_GetTick(); // Get current time in milliseconds
-  uint32_t currentTime; // Variable to store current timestamp
-  float deltaTime; // Variable to store time elapsed between readings
+  float gyroData[3] = {0};
+  float angle[3] = {0};
+  uint32_t lastTime = Custom_GetTick();
+  float deltaTime;
 
   /* Start the PWM channels */
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);  // Changed to htim2
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);  // Changed to htim2
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
 
-  /* Optional: Test servo movement */
-  /* Center position */
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);  // Changed to htim2
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);  // Changed to htim2
-  HAL_Delay(1000);
-
-  /* Move to one extreme */
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1000);  // Changed to htim2
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1000);  // Changed to htim2
-  HAL_Delay(1000);
-
-  /* Move to other extreme */
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 2000);  // Changed to htim2
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 2000);  // Changed to htim2
-  HAL_Delay(1000);
-
-  /* Back to center */
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);  // Changed to htim2
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);  // Changed to htim2
-  HAL_Delay(1000);
-  /* USER CODE END 2 */
+  /* Center the servos initially */
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
 
   /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
   while (1)
   {
       /* Time management */
-      currentTime = HAL_GetTick(); // Get current time in milliseconds
-      deltaTime = (float)(currentTime - lastTime) / 1000.0f; // Calculate elapsed time in seconds
-      lastTime = currentTime; // Update lastTime for next iteration
+      deltaTime = Custom_ElapsedTime_s(lastTime);
+      lastTime = Custom_GetTick();
 
-      /* Read gyroscope data using SPI interface */
-      Gyro_ReadXYZ(gyroData); // Get current angular rates from all three axes
+      /* Read gyroscope data */
+      Gyro_ReadXYZ(gyroData);
 
-      /* Update angle by integrating rotation rate */
-      angle[0] += gyroData[0] * deltaTime; // X-axis (roll) integration
-      angle[1] += gyroData[1] * deltaTime; // Y-axis (pitch) integration
-      angle[2] += gyroData[2] * deltaTime; // Z-axis (yaw) integration
+      /* Check button and update movement status */
+      PTU_CheckButton();
 
-      /* Apply deadzone to prevent minor drift */
-      if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;  // 0.5 degree deadzone for pitch
-      if (fabsf(angle[2]) < 0.5f) angle[2] = 0.0f;  // 0.5 degree deadzone for yaw
+      /* Process gyro data and control servos only if movement is active */
+      if (PTU_IsMovementActive()) {
+          /* Update angle by integrating rotation rate */
+          angle[0] += gyroData[0] * deltaTime;
+          angle[1] += gyroData[1] * deltaTime;
+          angle[2] += gyroData[2] * deltaTime;
 
-      /* Map gyro angles to servo positions */
-      /* Standard servo range is typically 1000-2000 microseconds, with 1500 as center */
-      uint32_t pan_pulse = 1500 + (int)(angle[2] * 10.0f);  /* Use Z angle (yaw) for pan */
-      uint32_t tilt_pulse = 1500 - (int)(angle[1] * 10.0f); /* Use Y angle (pitch) for tilt */
+          /* Apply deadzone to prevent minor drift */
+          if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;
+          if (fabsf(angle[2]) < 0.5f) angle[2] = 0.0f;
 
-      /* Limit values to safe range */
-      if (pan_pulse < 1000) pan_pulse = 1000;
-      if (pan_pulse > 2000) pan_pulse = 2000;
-      if (tilt_pulse < 1000) tilt_pulse = 1000;
-      if (tilt_pulse > 2000) tilt_pulse = 2000;
+          /* Map gyro angles to servo positions */
+          uint32_t pan_pulse = 1500 + (int)(angle[2] * 10.0f);
+          uint32_t tilt_pulse = 1500 - (int)(angle[1] * 10.0f);
 
-      /* Update PWM values - using TIM2 instead of TIM1 */
-      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, pan_pulse);   // Changed to htim2
-      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, tilt_pulse);  // Changed to htim2
+          /* Limit values to safe range */
+          if (pan_pulse < 1000) pan_pulse = 1000;
+          if (pan_pulse > 2000) pan_pulse = 2000;
+          if (tilt_pulse < 1000) tilt_pulse = 1000;
+          if (tilt_pulse > 2000) tilt_pulse = 2000;
 
-      /* Output data via serial for debugging */
-      sprintf(string_to_send, "Pan: %lu, Tilt: %lu, Angles: %.2f,%.2f,%.2f\r\n",
-              pan_pulse, tilt_pulse, angle[0], angle[1], angle[2]);
-      SerialOutputString(string_to_send, &USART1_PORT);
+          /* Update PWM values */
+          __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, pan_pulse);
+          __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, tilt_pulse);
 
-      /* Check if reset button is pressed to reset angles */
-      if (HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin) == GPIO_PIN_RESET) {
-          /* Reset all angles */
-          angle[0] = 0.0f;
-          angle[1] = 0.0f;
-          angle[2] = 0.0f;
-          HAL_Delay(300); // Debounce delay
+          /* Output data via serial for debugging */
+          char string_to_send[64];
+
+
+          /* Reset angles if button is pressed again (handled in PTU_CheckButton) */
+          if (!PTU_IsMovementActive()) {
+              angle[0] = 0.0f;
+              angle[1] = 0.0f;
+              angle[2] = 0.0f;
+          }
+      } else {
+          /* When movement is not active, keep servos centered */
+          __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
+          __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
+
+          /* Periodic status message (roughly every 1 second) */
+          if ((Custom_GetTick() % 1000) == 0) {
+              char string_to_send[64];
+              sprintf(string_to_send, "PTU Movement - Enabled: %d, Active: %d\r\n",
+                      PTU_IsMovementEnabled(), PTU_IsMovementActive());
+              SerialOutputString(string_to_send, &USART1_PORT);
+          }
       }
 
-      /* Add a small delay */
-      HAL_Delay(20); // 20ms loop time for ~50Hz update rate
+      /* Small delay for loop timing */
+      Custom_Delay(20);
   }
-  /* USER CODE END WHILE */
 }
-
 /**
   * @brief System Clock Configuration
   * @retval None
