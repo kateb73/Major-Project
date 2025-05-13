@@ -1,6 +1,10 @@
 ../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	16	static
-../Core/Src/timer.c:9:6:Custom_SysTick_Init	24	static
-../Core/Src/timer.c:34:10:Custom_GetTick	4	static
-../Core/Src/timer.c:44:6:Custom_Delay	24	static
-../Core/Src/timer.c:58:10:Custom_ElapsedTicks	24	static
-../Core/Src/timer.c:75:7:Custom_ElapsedTime_s	16	static
+../Core/Src/timer.c:18:6:Custom_SysTick_Init	24	static
+../Core/Src/timer.c:43:10:Custom_GetTick	4	static
+../Core/Src/timer.c:53:6:Custom_Delay	24	static
+../Core/Src/timer.c:67:10:Custom_ElapsedTicks	24	static
+../Core/Src/timer.c:84:7:Custom_ElapsedTime_s	16	static
+../Core/Src/timer.c:93:6:Timer_StartMovementCycle	8	static
+../Core/Src/timer.c:106:9:Timer_UpdateMovementStatus	8	static
+../Core/Src/timer.c:128:9:Timer_GetCycleCount	4	static
+../Core/Src/timer.c:137:6:Timer_ResetCycles	4	static

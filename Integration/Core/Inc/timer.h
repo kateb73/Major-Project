@@ -7,14 +7,21 @@ extern "C" {
 
 #include "stm32f3xx.h"
 
-/* Function prototypes */
+/* Function prototypes for basic timing */
 void Custom_SysTick_Init(uint32_t ticks_per_second);
 uint32_t Custom_GetTick(void);
 void Custom_Delay(uint32_t ms);
 uint32_t Custom_ElapsedTicks(uint32_t start_tick);
 float Custom_ElapsedTime_s(uint32_t start_tick);
 
-/* External tick counter - we'll use the HAL uwTick instead of creating our own */
+/* Movement cycle control */
+extern volatile uint8_t drink_tray_complete;  // Global flag indicating 3 cycles completed
+void Timer_StartMovementCycle(void);
+uint8_t Timer_UpdateMovementStatus(void);
+uint8_t Timer_GetCycleCount(void);
+void Timer_ResetCycles(void);
+
+/* External tick counter - we'll use the HAL uwTick */
 extern volatile uint32_t uwTick;
 
 #ifdef __cplusplus

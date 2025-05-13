@@ -1,7 +1,16 @@
 #include "timer.h"
 
+/* External tick counter - using HAL's uwTick */
+/* uwTick is already defined in stm32f3xx_hal.c */
+
+/* Movement cycle control variables */
+static volatile uint32_t movement_start_time = 0;
+static volatile uint8_t movement_active = 0;
+static volatile uint8_t cycle_count = 0;
+volatile uint8_t drink_tray_complete = 0;
+
 /**
-  * @brief  Initialize the SysTick with given frequency using HAL's SysTick handler
+  * @brief  Initialize SysTick with given frequency using HAL's SysTick handler
   * @param  ticks_per_second: How many ticks per second
   *         (typically use 1000 for millisecond resolution)
   * @retval None
@@ -23,8 +32,8 @@ void Custom_SysTick_Init(uint32_t ticks_per_second)
 
     /* Enable SysTick IRQ and SysTick Timer */
     SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk |
-                   SysTick_CTRL_TICKINT_Msk   |
-                   SysTick_CTRL_ENABLE_Msk;
+                    SysTick_CTRL_TICKINT_Msk   |
+                    SysTick_CTRL_ENABLE_Msk;
 }
 
 /**
@@ -75,4 +84,59 @@ uint32_t Custom_ElapsedTicks(uint32_t start_tick)
 float Custom_ElapsedTime_s(uint32_t start_tick)
 {
     return (float)Custom_ElapsedTicks(start_tick) / 1000.0f;
+}
+
+/**
+  * @brief  Start a new movement cycle
+  * @retval None
+  */
+void Timer_StartMovementCycle(void)
+{
+    /* Only start if we haven't completed all 3 cycles */
+    if (cycle_count < 3 && !movement_active) {
+        movement_start_time = Custom_GetTick();
+        movement_active = 1;
+    }
+}
+
+/**
+  * @brief  Update movement status based on elapsed time
+  * @retval 1 if movement is active, 0 if inactive
+  */
+uint8_t Timer_UpdateMovementStatus(void)
+{
+    /* If movement is active, check if 10 seconds have elapsed */
+    if (movement_active) {
+        if (Custom_ElapsedTicks(movement_start_time) >= 10000) {  // 10 seconds = 10000 ms
+            movement_active = 0;
+            cycle_count++;
+
+            /* Check if we've completed all 3 cycles */
+            if (cycle_count >= 3) {
+                drink_tray_complete = 1;
+            }
+        }
+    }
+
+    return movement_active;
+}
+
+/**
+  * @brief  Get the current cycle count
+  * @retval Number of completed cycles (0-3)
+  */
+uint8_t Timer_GetCycleCount(void)
+{
+    return cycle_count;
+}
+
+/**
+  * @brief  Reset cycle counter and status
+  * @retval None
+  */
+void Timer_ResetCycles(void)
+{
+    movement_active = 0;
+    cycle_count = 0;
+    drink_tray_complete = 0;
 }

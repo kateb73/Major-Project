@@ -1,4 +1,5 @@
 #include "ptu_control.h"
+#include "timer.h"
 
 /* Global variables */
 volatile uint8_t g_ptu_movement_enabled = 0;  // Initially disabled
@@ -20,9 +21,9 @@ void PTU_Init(void)
     /* Read initial button state directly from GPIO register */
     lastButtonState = (GPIOA->IDR & GPIO_IDR_0) ? 1 : 0;
 
-    /* Ensure movement is disabled initially */
-    g_ptu_movement_enabled = 0;
-    g_ptu_movement_active = 0;
+    /* Set movement to permanently enabled */
+    g_ptu_movement_enabled = 1;  // PERMANENTLY ENABLED
+    g_ptu_movement_active = 0;   // Still start with movement inactive
 }
 
 /**
@@ -59,7 +60,8 @@ uint8_t PTU_IsMovementEnabled(void)
   */
 uint8_t PTU_IsMovementActive(void)
 {
-    return g_ptu_movement_active;
+    /* Movement is active only if the timer says it's active */
+    return Timer_UpdateMovementStatus();
 }
 
 /**
@@ -71,17 +73,15 @@ void PTU_CheckButton(void)
 {
     /* Button handling with debouncing - check every 50ms */
     if (Custom_ElapsedTicks(lastButtonCheckTime) > 50) {
-        /* Read button state directly from GPIO register
-           For PA0 (B1 button), read bit 0 of GPIOA input data register */
+        /* Read button state directly from GPIO register */
         uint8_t currentButtonState = (GPIOA->IDR & GPIO_IDR_0) ? 1 : 0;
 
-        /* Detect button press (transition from HIGH to LOW)
-           Note: On many STM32 boards, the button connects to GND when pressed,
-           so the pin state goes from 1 to 0 when pressed */
+        /* Detect button press (transition from HIGH to LOW) */
         if (currentButtonState == 0 && lastButtonState == 1) {
-            /* Only toggle movement if movement control is enabled */
-            if (g_ptu_movement_enabled) {
-                g_ptu_movement_active = !g_ptu_movement_active;
+            /* Only toggle movement if movement control is enabled and we haven't completed all cycles */
+            if (g_ptu_movement_enabled && !drink_tray_complete) {
+                /* Start a new movement cycle */
+                Timer_StartMovementCycle();
             }
         }
 

@@ -26,6 +26,9 @@
 #include "serial.h"
 #include "timer.h"
 #include "ptu_control.h"
+#include <stdlib.h>  // For abs()
+#include <stdio.h>   // For sprintf()
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -199,26 +202,61 @@ int main(void)
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, tilt_pulse);
 
           /* Output data via serial for debugging */
-          char string_to_send[64];
+          uint8_t string_to_send[64];
 
+          /* Convert float angles to fixed-point integers */
+          int16_t angle0_fixed = (int16_t)(angle[0] * 100);
+          int16_t angle1_fixed = (int16_t)(angle[1] * 100);
+          int16_t angle2_fixed = (int16_t)(angle[2] * 100);
 
-          /* Reset angles if button is pressed again (handled in PTU_CheckButton) */
-          if (!PTU_IsMovementActive()) {
-              angle[0] = 0.0f;
-              angle[1] = 0.0f;
-              angle[2] = 0.0f;
-          }
+          /* Handle negative values correctly */
+          int16_t angle0_whole = abs(angle0_fixed) / 100;
+          int16_t angle0_frac = abs(angle0_fixed) % 100;
+          char angle0_sign = (angle0_fixed < 0) ? '-' : ' ';
+
+          int16_t angle1_whole = abs(angle1_fixed) / 100;
+          int16_t angle1_frac = abs(angle1_fixed) % 100;
+          char angle1_sign = (angle1_fixed < 0) ? '-' : ' ';
+
+          int16_t angle2_whole = abs(angle2_fixed) / 100;
+          int16_t angle2_frac = abs(angle2_fixed) % 100;
+          char angle2_sign = (angle2_fixed < 0) ? '-' : ' ';
+
+          /* Format without using float formats */
+          sprintf(string_to_send, "Cyc:%d Act:%d Pan:%lu Tilt:%lu A:%c%d.%02d,%c%d.%02d,%c%d.%02d\r\n",
+                  Timer_GetCycleCount(), PTU_IsMovementActive(), pan_pulse, tilt_pulse,
+                  angle0_sign, angle0_whole, angle0_frac,
+                  angle1_sign, angle1_whole, angle1_frac,
+                  angle2_sign, angle2_whole, angle2_frac);
+
+          SerialOutputString(string_to_send, &USART1_PORT);
       } else {
           /* When movement is not active, keep servos centered */
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
 
-          /* Periodic status message (roughly every 1 second) */
-          if ((Custom_GetTick() % 1000) == 0) {
-              char string_to_send[64];
-              sprintf(string_to_send, "PTU Movement - Enabled: %d, Active: %d\r\n",
-                      PTU_IsMovementEnabled(), PTU_IsMovementActive());
-              SerialOutputString(string_to_send, &USART1_PORT);
+          /* Reset angle tracking when inactive */
+          angle[0] = 0.0f;
+          angle[1] = 0.0f;
+          angle[2] = 0.0f;
+
+          /* Check for completion */
+          if (drink_tray_complete) {
+              /* Periodic status message to indicate completion */
+              if ((Custom_GetTick() % 1000) == 0) {
+                  uint8_t string_to_send[64];
+                  sprintf(string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
+                          Timer_GetCycleCount());
+                  SerialOutputString(string_to_send, &USART1_PORT);
+              }
+          } else {
+              /* Periodic status message during inactive periods */
+              if ((Custom_GetTick() % 1000) == 0) {
+                  uint8_t string_to_send[64];
+                  sprintf(string_to_send, "Ready for cycle %d/3. Press button to start.\r\n",
+                          Timer_GetCycleCount() + 1);
+                  SerialOutputString(string_to_send, &USART1_PORT);
+              }
           }
       }
 
