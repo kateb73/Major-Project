@@ -122,18 +122,30 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
   * @retval int
   */
 
-#include "ptu_control.h"  // Include PTU control header
 
+
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
 /**
   * @brief  The application entry point.
   * @retval int
   */
 int main(void)
 {
-  /* MCU Configuration and initialization code as before */
-  HAL_Init();
+  /* MCU Configuration--------------------------------------------------------*/
+
+  /* Reset of all peripherals, Initializes the Flash interface and the Systick */
+  HAL_Init(); // Keep HAL_Init which sets up SysTick for us
+
+  /* Initialize serial communication */
   SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
+
+  /* Configure the system clock */
   SystemClock_Config();
+
+  /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
@@ -143,15 +155,25 @@ int main(void)
   /* Initialize PTU control system */
   PTU_Init();
 
-
   /* Permanently enable PTU movement */
   PTU_EnableMovement();
 
   /* Initialize gyroscope and variables */
   uint8_t gyro_status = Gyro_Init();
 
-  float gyroData[3] = {0};
-  float angle[3] = {0};
+  /* Set filter strength - higher value = smoother but more lag */
+  Gyro_SetFilterStrength(0.85f);  /* 0.85 is a good balance between smoothing and responsiveness */
+
+  /* Calibrate gyroscope - use 200 samples for good accuracy */
+  Gyro_Calibrate(200);
+
+  /* Let the user know calibration is complete */
+  uint8_t cal_message[64];
+  sprintf((char*)cal_message, "Gyroscope calibration complete\r\n");
+  SerialOutputString(cal_message, &USART1_PORT);
+
+  float gyroData[3] = {0}; // Array to hold current angular rates (X,Y,Z) in degrees/second
+  float angle[3] = {0}; // Array to hold accumulated angles (X,Y,Z) in degrees
   uint32_t lastTime = Custom_GetTick();
   float deltaTime;
 
@@ -178,6 +200,19 @@ int main(void)
 
       /* Process gyro data and control servos only if movement is active */
       if (PTU_IsMovementActive()) {
+          /* Add noise to gyroscope readings based on current gain */
+          float noise_amplitude = Timer_GetNoiseAmplitude();
+
+          /* Generate random noise for each axis */
+          float noise_x = Timer_GetRandomNoise() * noise_amplitude;
+          float noise_y = Timer_GetRandomNoise() * noise_amplitude;
+          float noise_z = Timer_GetRandomNoise() * noise_amplitude;
+
+          /* Apply noise to gyroscope readings */
+          gyroData[0] += noise_x;
+          gyroData[1] += noise_y;
+          gyroData[2] += noise_z;
+
           /* Update angle by integrating rotation rate */
           angle[0] += gyroData[0] * deltaTime;
           angle[1] += gyroData[1] * deltaTime;
@@ -187,9 +222,15 @@ int main(void)
           if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;
           if (fabsf(angle[2]) < 0.5f) angle[2] = 0.0f;
 
-          /* Map gyro angles to servo positions */
-          uint32_t pan_pulse = 1500 + (int)(angle[2] * 10.0f);
-          uint32_t tilt_pulse = 1500 - (int)(angle[1] * 10.0f);
+          /* Get the current dynamic gain based on cycle and elapsed time */
+          float current_gain = Timer_GetCurrentGain();
+
+          /* Apply gain - convert to percentage for better scaling (multiply by 1.0 + gain) */
+          float gain_multiplier = 1.0f + current_gain;
+
+          /* Map gyro angles to servo positions with variable gain */
+          uint32_t pan_pulse = 1500 + (int)(angle[2] * 10.0f * gain_multiplier);
+          uint32_t tilt_pulse = 1500 - (int)(angle[1] * 10.0f * gain_multiplier);
 
           /* Limit values to safe range */
           if (pan_pulse < 1000) pan_pulse = 1000;
@@ -201,7 +242,7 @@ int main(void)
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, pan_pulse);
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, tilt_pulse);
 
-          /* Output data via serial for debugging */
+          /* Output data via serial for debugging - include gain and noise info */
           uint8_t string_to_send[64];
 
           /* Convert float angles to fixed-point integers */
@@ -222,20 +263,28 @@ int main(void)
           int16_t angle2_frac = abs(angle2_fixed) % 100;
           char angle2_sign = (angle2_fixed < 0) ? '-' : ' ';
 
-          /* Format without using float formats */
-          sprintf(string_to_send, "Cyc:%d Act:%d Pan:%lu Tilt:%lu A:%c%d.%02d,%c%d.%02d,%c%d.%02d\r\n",
-                  Timer_GetCycleCount(), PTU_IsMovementActive(), pan_pulse, tilt_pulse,
-                  angle0_sign, angle0_whole, angle0_frac,
-                  angle1_sign, angle1_whole, angle1_frac,
-                  angle2_sign, angle2_whole, angle2_frac);
+          /* Convert gain and noise to percentage for display */
+          int16_t gain_pct = (int16_t)(current_gain * 100);
+          int16_t noise_pct = (int16_t)((noise_amplitude / 3.0f) * 100);
+
+          /* Format without using float formats - include gain and noise info */
+          sprintf((char*)string_to_send, "Cyc:%d G:%d%% N:%d%% P:%lu T:%lu\r\n",
+                  Timer_GetCycleCount() + 1, gain_pct, noise_pct, pan_pulse, tilt_pulse);
 
           SerialOutputString(string_to_send, &USART1_PORT);
+
+          /* Reset angles if movement stops */
+          if (!PTU_IsMovementActive()) {
+              angle[0] = 0.0f;
+              angle[1] = 0.0f;
+              angle[2] = 0.0f;
+          }
       } else {
           /* When movement is not active, keep servos centered */
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
 
-          /* Reset angle tracking when inactive */
+          /* Reset angles when inactive */
           angle[0] = 0.0f;
           angle[1] = 0.0f;
           angle[2] = 0.0f;
@@ -245,7 +294,7 @@ int main(void)
               /* Periodic status message to indicate completion */
               if ((Custom_GetTick() % 1000) == 0) {
                   uint8_t string_to_send[64];
-                  sprintf(string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
+                  sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
                           Timer_GetCycleCount());
                   SerialOutputString(string_to_send, &USART1_PORT);
               }
@@ -253,9 +302,26 @@ int main(void)
               /* Periodic status message during inactive periods */
               if ((Custom_GetTick() % 1000) == 0) {
                   uint8_t string_to_send[64];
-                  sprintf(string_to_send, "Ready for cycle %d/3. Press button to start.\r\n",
-                          Timer_GetCycleCount() + 1);
-                  SerialOutputString(string_to_send, &USART1_PORT);
+
+                  /* Get next cycle's gain range for display */
+                  uint8_t next_cycle = Timer_GetCycleCount();
+
+
+                  if (next_cycle < 3) {
+                      /* Get gain values for this cycle */
+                      float start_gain = Timer_GetCycleStartGain(next_cycle);
+                      float end_gain = Timer_GetCycleEndGain(next_cycle);
+
+                      /* Convert gain to percentage for display */
+                      int16_t start_pct = (int16_t)(start_gain * 100);
+                      int16_t end_pct = (int16_t)(end_gain * 100);
+
+                      /* Calculate noise level for this cycle */
+                      float noise_level = ((start_gain + end_gain) / 2.0f);
+                      noise_level = noise_level * noise_level / 0.36f * 100.0f; /* Convert to percentage */
+                      int16_t noise_pct = (int16_t)noise_level;
+
+                  }
               }
           }
       }

@@ -1,13 +1,26 @@
 #include "timer.h"
 
-/* External tick counter - using HAL's uwTick */
-/* uwTick is already defined in stm32f3xx_hal.c */
-
 /* Movement cycle control variables */
 static volatile uint32_t movement_start_time = 0;
 static volatile uint8_t movement_active = 0;
 static volatile uint8_t cycle_count = 0;
 volatile uint8_t drink_tray_complete = 0;
+
+/* Gain parameters for each cycle */
+typedef struct {
+    float start_gain;  // Gain at the start of the cycle (in decimal: 0.0 - 1.0)
+    float end_gain;    // Gain at the end of the cycle (in decimal: 0.0 - 1.0)
+} CycleGainConfig;
+
+/* Random number generator state */
+static uint32_t random_seed = 0x12345678;
+
+/* Gain configuration for each cycle */
+static const CycleGainConfig cycle_gains[3] = {
+    {0.0f, 0.2f},  // Cycle 1: 0% to 20% gain
+    {0.2f, 0.4f},  // Cycle 2: 20% to 40% gain
+    {0.4f, 0.6f}   // Cycle 3: 40% to 60% gain
+};
 
 /**
   * @brief  Initialize SysTick with given frequency using HAL's SysTick handler
@@ -139,4 +152,95 @@ void Timer_ResetCycles(void)
     movement_active = 0;
     cycle_count = 0;
     drink_tray_complete = 0;
+}
+
+/**
+  * @brief  Calculate and return the current gain based on elapsed time in cycle
+  * @retval Current gain value (between start_gain and end_gain for current cycle)
+  */
+float Timer_GetCurrentGain(void)
+{
+    float elapsed_time;
+    float cycle_progress;
+    float current_gain;
+    uint8_t current_cycle;
+
+    /* If movement is not active, return the starting gain of next cycle */
+    if (!movement_active) {
+        current_cycle = (cycle_count < 3) ? cycle_count : 2;
+        return cycle_gains[current_cycle].start_gain;
+    }
+
+    /* Calculate elapsed time in seconds (capped at 10s) */
+    elapsed_time = (float)Custom_ElapsedTicks(movement_start_time) / 1000.0f;
+    if (elapsed_time > 10.0f) elapsed_time = 10.0f;
+
+    /* Calculate progress as a fraction (0.0 to 1.0) */
+    cycle_progress = elapsed_time / 10.0f;
+
+    /* Get current cycle parameters */
+    current_cycle = (cycle_count < 3) ? cycle_count : 2;
+
+    /* Calculate current gain using linear interpolation */
+    current_gain = cycle_gains[current_cycle].start_gain +
+                  (cycle_gains[current_cycle].end_gain - cycle_gains[current_cycle].start_gain) *
+                  cycle_progress;
+
+    return current_gain;
+}
+
+
+/**
+  * @brief  Generate a pseudo-random number using Linear Congruential Generator
+  * @retval Random number between -1.0 and 1.0
+  */
+float Timer_GetRandomNoise(void)
+{
+    /* Simple Linear Congruential Generator */
+    random_seed = (random_seed * 1664525 + 1013904223) % 0xFFFFFFFF;
+
+    /* Convert to float in range -1.0 to 1.0 */
+    return ((float)random_seed / (float)0xFFFFFFFF) * 2.0f - 1.0f;
+}
+
+/**
+  * @brief  Get noise amplitude based on current gain level
+  * @retval Noise amplitude (0.0 to max_noise_amplitude)
+  */
+float Timer_GetNoiseAmplitude(void)
+{
+    /* Maximum noise in degrees/second - adjust this value to control overall noise level */
+    const float max_noise_amplitude = 3.0f;
+
+    /* Get current gain value (0.0 to 0.6) */
+    float current_gain = Timer_GetCurrentGain();
+
+    /* Scale noise based on gain - more gain = more noise */
+    /* We'll use gain^2 for a more noticeable effect at higher gains */
+    return max_noise_amplitude * (current_gain * current_gain / 0.36f); /* 0.36 = 0.6^2 */
+}
+
+float Timer_GetCycleStartGain(uint8_t cycle)
+{
+    /* Make sure cycle is within valid range */
+    if (cycle >= 3) {
+        cycle = 2;
+    }
+
+    return cycle_gains[cycle].start_gain;
+}
+
+/**
+  * @brief  Get the end gain for a specific cycle
+  * @param  cycle: Cycle number (0-2)
+  * @retval End gain value for the specified cycle
+  */
+float Timer_GetCycleEndGain(uint8_t cycle)
+{
+    /* Make sure cycle is within valid range */
+    if (cycle >= 3) {
+        cycle = 2;
+    }
+
+    return cycle_gains[cycle].end_gain;
 }

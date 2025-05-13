@@ -1,3 +1,5 @@
-../Core/Src/gyro.c:19:9:Gyro_Init	16	static
-../Core/Src/gyro.c:77:9:Gyro_ReadAxis	24	static
-../Core/Src/gyro.c:115:6:Gyro_ReadXYZ	32	static
+../Core/Src/gyro.c:26:9:Gyro_Init	16	static
+../Core/Src/gyro.c:86:9:Gyro_ReadAxis	24	static
+../Core/Src/gyro.c:121:6:Gyro_ReadXYZ	48	static
+../Core/Src/gyro.c:194:6:Gyro_Calibrate	48	static
+../Core/Src/gyro.c:237:6:Gyro_SetFilterStrength	16	static
