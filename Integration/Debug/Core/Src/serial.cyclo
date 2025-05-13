@@ -1,0 +1,7 @@
+../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	2
+../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	2
+../Core/Src/serial.c:58:6:USART1_EXTI25_IRQHandler	2
+../Core/Src/serial.c:107:6:SerialInitialise	6
+../Core/Src/serial.c:167:6:SerialOutputChar	2
+../Core/Src/serial.c:173:6:SerialOutputString	2
+../Core/Src/serial.c:183:6:USART1RX_enableInterrupts	1

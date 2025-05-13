@@ -1,0 +1,3 @@
+../Core/Src/gyro.c:19:9:Gyro_Init	3
+../Core/Src/gyro.c:77:9:Gyro_ReadAxis	1
+../Core/Src/gyro.c:115:6:Gyro_ReadXYZ	5
