@@ -34,7 +34,8 @@ Also has position servo motor linked to PWM.
 
 For motor, ground is black, 5V is red, PWM Pin (PA15) is white. Connect and it will work.
 
-For Shift Registers. Refer to datasheet for pinout <img width="263" alt="Screenshot 2025-05-14 at 2 24 19 pm" src="https://github.com/user-attachments/assets/dceb5c43-edf9-4b91-ad37-4d4e7489b037" />
+For Shift Registers. Refer to datasheet for pinout
+<img width="263" alt="Screenshot 2025-05-14 at 2 24 19 pm" src="https://github.com/user-attachments/assets/dceb5c43-edf9-4b91-ad37-4d4e7489b037" />
 VCC is 5V, GND is ground. Qa is not connected.
 For the first register, SER is connected to PC1, for the next two, SER is connected to the QH' of the previous register.
 OE is connected to ground.
