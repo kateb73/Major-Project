@@ -20,6 +20,7 @@ void Timer_StartMovementCycle(void);
 uint8_t Timer_UpdateMovementStatus(void);
 uint8_t Timer_GetCycleCount(void);
 void Timer_ResetCycles(void);
+void Timer_UpdateJerkValues(float* jerk_values);
 
 /* Gain control and access */
 float Timer_GetCurrentGain(void);
@@ -27,6 +28,7 @@ float Timer_GetRandomNoise(void);
 float Timer_GetNoiseAmplitude(void);
 float Timer_GetCycleStartGain(uint8_t cycle);  // New function to get start gain
 float Timer_GetCycleEndGain(uint8_t cycle);    // New function to get end gain
+
 
 /* External tick counter - we'll use the HAL uwTick */
 extern volatile uint32_t uwTick;

@@ -135,51 +135,52 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 int main(void)
 {
   /* MCU Configuration--------------------------------------------------------*/
-
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick */
-  HAL_Init(); // Keep HAL_Init which sets up SysTick for us
-
-  /* Initialize serial communication */
+  HAL_Init();
   SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
-
-  /* Configure the system clock */
   SystemClock_Config();
 
-  /* Initialize all configured peripherals */
+  /* Initialize all peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
   MX_USB_PCD_Init();
   MX_TIM2_Init();
 
-  /* Initialize PTU control system */
+  /* Initialize PTU and enable movement */
   PTU_Init();
-
-  /* Permanently enable PTU movement */
   PTU_EnableMovement();
 
-  /* Initialize gyroscope and variables */
+  /* Initialize gyroscope */
   uint8_t gyro_status = Gyro_Init();
 
   /* Set filter strength - higher value = smoother but more lag */
-  Gyro_SetFilterStrength(0.85f);  /* 0.85 is a good balance between smoothing and responsiveness */
+  Gyro_SetFilterStrength(0.85f);
 
-  /* Calibrate gyroscope - use 200 samples for good accuracy */
+  /* Calibrate gyroscope */
   Gyro_Calibrate(200);
 
   /* Let the user know calibration is complete */
-  uint8_t cal_message[64];
-  sprintf((char*)cal_message, "Gyroscope calibration complete\r\n");
-  SerialOutputString(cal_message, &USART1_PORT);
+  SerialOutputString((uint8_t*)"Gyroscope calibration complete\r\n", &USART1_PORT);
 
-  float gyroData[3] = {0}; // Array to hold current angular rates (X,Y,Z) in degrees/second
-  float angle[3] = {0}; // Array to hold accumulated angles (X,Y,Z) in degrees
+  /* Initialize arrays for tracking motion */
+  float gyroData[3] = {0}; // Angular rates (X,Y,Z) in degrees/second
+  float angle[3] = {0};    // Accumulated angles (X,Y,Z) in degrees
+
+  /* Time management */
   uint32_t lastTime = Custom_GetTick();
   float deltaTime;
 
-  /* Start the PWM channels */
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
+  /* Shake and jerk variables */
+  uint32_t lastJerkTime = 0;
+  uint32_t jerkDuration = 0;
+  int16_t jerkPanAmount = 0;
+  int16_t jerkTiltAmount = 0;
+  uint8_t jerkActive = 0;
+  uint8_t shakePhase = 0;
+
+  /* Start the PWM channels for servos */
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // Pan
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // Tilt
 
   /* Center the servos initially */
   __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
@@ -188,9 +189,10 @@ int main(void)
   /* Infinite loop */
   while (1)
   {
-      /* Time management */
+      /* Calculate time elapsed since last loop */
       deltaTime = Custom_ElapsedTime_s(lastTime);
       lastTime = Custom_GetTick();
+      uint32_t currentTime = Custom_GetTick();
 
       /* Read gyroscope data */
       Gyro_ReadXYZ(gyroData);
@@ -200,19 +202,6 @@ int main(void)
 
       /* Process gyro data and control servos only if movement is active */
       if (PTU_IsMovementActive()) {
-          /* Add noise to gyroscope readings based on current gain */
-          float noise_amplitude = Timer_GetNoiseAmplitude();
-
-          /* Generate random noise for each axis */
-          float noise_x = Timer_GetRandomNoise() * noise_amplitude;
-          float noise_y = Timer_GetRandomNoise() * noise_amplitude;
-          float noise_z = Timer_GetRandomNoise() * noise_amplitude;
-
-          /* Apply noise to gyroscope readings */
-          gyroData[0] += noise_x;
-          gyroData[1] += noise_y;
-          gyroData[2] += noise_z;
-
           /* Update angle by integrating rotation rate */
           angle[0] += gyroData[0] * deltaTime;
           angle[1] += gyroData[1] * deltaTime;
@@ -222,64 +211,136 @@ int main(void)
           if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;
           if (fabsf(angle[2]) < 0.5f) angle[2] = 0.0f;
 
-          /* Get the current dynamic gain based on cycle and elapsed time */
-          float current_gain = Timer_GetCurrentGain();
+          /* Get current cycle */
+          uint8_t current_cycle = Timer_GetCycleCount();
 
-          /* Apply gain - convert to percentage for better scaling (multiply by 1.0 + gain) */
+          /* Get current dynamic gain based on cycle */
+          float current_gain = Timer_GetCurrentGain();
           float gain_multiplier = 1.0f + current_gain;
 
           /* Map gyro angles to servo positions with variable gain */
           uint32_t pan_pulse = 1500 + (int)(angle[2] * 10.0f * gain_multiplier);
           uint32_t tilt_pulse = 1500 - (int)(angle[1] * 10.0f * gain_multiplier);
 
+          /* ===== SHAKE LOGIC - LEVELS MADE HARDER ===== */
+
+          /* Difficulty parameters based on cycle */
+          int16_t shake_intensities[3] = {30, 45, 65};  // Increased shake for all levels
+          int16_t jerk_strengths[3] = {150, 300, 450};  // Stronger jerks for all levels
+          uint32_t jerk_chances[3] = {40, 25, 15};      // More frequent jerks (lower = more frequent)
+          uint32_t jerk_durations[3] = {500, 350, 250}; // Quicker jerks (shorter duration)
+
+          /* Get settings for current cycle */
+          int16_t shake_intensity = shake_intensities[current_cycle];
+          int16_t jerk_strength = jerk_strengths[current_cycle];
+          uint32_t jerk_chance = jerk_chances[current_cycle];
+          uint32_t this_jerk_duration = jerk_durations[current_cycle];
+
+          /* Use time-based oscillation for continuous shake */
+          shakePhase = (shakePhase + 1) % 100;
+          float shake_factor = sinf((float)shakePhase * 0.063f) * cosf((float)shakePhase * 0.1f);
+
+          /* Add some randomness to shake for unpredictability */
+          if (shakePhase % 10 == 0) {
+              /* Every 10 phases, add a random spike to the shake */
+              shake_factor *= 1.5f;
+          }
+
+          int16_t shake_pan = shake_intensity * shake_factor;
+          int16_t shake_tilt = shake_intensity * shake_factor * 0.7f;
+
+          /* ===== JERK LOGIC ===== */
+
+          /* Check if jerk is active */
+          if (jerkActive) {
+              /* Calculate jerk progress (0.0 - 1.0) */
+              float progress = (float)Custom_ElapsedTicks(lastJerkTime) / (float)jerkDuration;
+
+              if (progress >= 1.0f) {
+                  /* Jerk has completed */
+                  jerkActive = 0;
+              } else {
+                  /* Apply jerk effect with easing out */
+                  float jerk_factor;
+                  if (progress < 0.2f) {
+                      /* Quick ramp up */
+                      jerk_factor = progress / 0.2f;
+                  } else {
+                      /* Gradual decay */
+                      jerk_factor = 1.0f - ((progress - 0.2f) / 0.8f);
+                  }
+
+                  /* Apply jerk to servo positions */
+                  pan_pulse += jerkPanAmount * jerk_factor;
+                  tilt_pulse += jerkTiltAmount * jerk_factor;
+              }
+          } else if (currentTime % jerk_chance == 0) {
+              /* Time to start a new jerk */
+              jerkActive = 1;
+              lastJerkTime = currentTime;
+              jerkDuration = this_jerk_duration;
+
+              /* Add occasional diagonal jerks for more challenge */
+              uint8_t jerk_direction = currentTime % 6; // Now 6 possible directions
+              switch (jerk_direction) {
+                  case 0: // Pan left
+                      jerkPanAmount = -jerk_strength;
+                      jerkTiltAmount = 0;
+                      break;
+                  case 1: // Pan right
+                      jerkPanAmount = jerk_strength;
+                      jerkTiltAmount = 0;
+                      break;
+                  case 2: // Tilt up
+                      jerkPanAmount = 0;
+                      jerkTiltAmount = -jerk_strength;
+                      break;
+                  case 3: // Tilt down
+                      jerkPanAmount = 0;
+                      jerkTiltAmount = jerk_strength;
+                      break;
+                  case 4: // Diagonal up-right
+                      jerkPanAmount = jerk_strength * 0.7f;
+                      jerkTiltAmount = -jerk_strength * 0.7f;
+                      break;
+                  case 5: // Diagonal down-left
+                      jerkPanAmount = -jerk_strength * 0.7f;
+                      jerkTiltAmount = jerk_strength * 0.7f;
+                      break;
+              }
+
+              /* Level 2+ occasionally has extra strong jerks */
+              if (current_cycle >= 1 && (currentTime % 100 < 20)) {
+                  jerkPanAmount *= 1.5f;
+                  jerkTiltAmount *= 1.5f;
+              }
+          }
+
+          /* Apply shake on top of regular movement */
+          pan_pulse += shake_pan;
+          tilt_pulse += shake_tilt;
+
           /* Limit values to safe range */
-          if (pan_pulse < 1000) pan_pulse = 1000;
-          if (pan_pulse > 2000) pan_pulse = 2000;
-          if (tilt_pulse < 1000) tilt_pulse = 1000;
-          if (tilt_pulse > 2000) tilt_pulse = 2000;
+          pan_pulse = (pan_pulse < 1000) ? 1000 : ((pan_pulse > 2000) ? 2000 : pan_pulse);
+          tilt_pulse = (tilt_pulse < 1000) ? 1000 : ((tilt_pulse > 2000) ? 2000 : tilt_pulse);
 
           /* Update PWM values */
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, pan_pulse);
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, tilt_pulse);
 
-          /* Output data via serial for debugging - include gain and noise info */
+          /* Output data via serial for debugging */
           uint8_t string_to_send[64];
 
-          /* Convert float angles to fixed-point integers */
-          int16_t angle0_fixed = (int16_t)(angle[0] * 100);
-          int16_t angle1_fixed = (int16_t)(angle[1] * 100);
-          int16_t angle2_fixed = (int16_t)(angle[2] * 100);
-
-          /* Handle negative values correctly */
-          int16_t angle0_whole = abs(angle0_fixed) / 100;
-          int16_t angle0_frac = abs(angle0_fixed) % 100;
-          char angle0_sign = (angle0_fixed < 0) ? '-' : ' ';
-
-          int16_t angle1_whole = abs(angle1_fixed) / 100;
-          int16_t angle1_frac = abs(angle1_fixed) % 100;
-          char angle1_sign = (angle1_fixed < 0) ? '-' : ' ';
-
-          int16_t angle2_whole = abs(angle2_fixed) / 100;
-          int16_t angle2_frac = abs(angle2_fixed) % 100;
-          char angle2_sign = (angle2_fixed < 0) ? '-' : ' ';
-
-          /* Convert gain and noise to percentage for display */
+          /* Get current cycle and convert gain to percentage for display */
           int16_t gain_pct = (int16_t)(current_gain * 100);
-          int16_t noise_pct = (int16_t)((noise_amplitude / 3.0f) * 100);
+          char jerk_status = jerkActive ? 'J' : '-';
 
-          /* Format without using float formats - include gain and noise info */
-          sprintf((char*)string_to_send, "Cyc:%d G:%d%% N:%d%% P:%lu T:%lu\r\n",
-                  Timer_GetCycleCount() + 1, gain_pct, noise_pct, pan_pulse, tilt_pulse);
+          sprintf((char*)string_to_send, "Cyc:%d G:%d%% S:%d %c P:%lu T:%lu\r\n",
+                  current_cycle + 1, gain_pct, shake_intensity, jerk_status, pan_pulse, tilt_pulse);
 
           SerialOutputString(string_to_send, &USART1_PORT);
-
-          /* Reset angles if movement stops */
-          if (!PTU_IsMovementActive()) {
-              angle[0] = 0.0f;
-              angle[1] = 0.0f;
-              angle[2] = 0.0f;
-          }
-      } else {
+      }
+      else {
           /* When movement is not active, keep servos centered */
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
@@ -289,40 +350,27 @@ int main(void)
           angle[1] = 0.0f;
           angle[2] = 0.0f;
 
-          /* Check for completion */
+          /* Reset shake and jerk variables */
+          jerkActive = 0;
+          shakePhase = 0;
+
+          /* Check for completion and output status message */
           if (drink_tray_complete) {
-              /* Periodic status message to indicate completion */
+              /* Periodic status message (once per second) */
               if ((Custom_GetTick() % 1000) == 0) {
                   uint8_t string_to_send[64];
                   sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
                           Timer_GetCycleCount());
                   SerialOutputString(string_to_send, &USART1_PORT);
               }
-          } else {
-              /* Periodic status message during inactive periods */
-              if ((Custom_GetTick() % 1000) == 0) {
-                  uint8_t string_to_send[64];
-
-                  /* Get next cycle's gain range for display */
-                  uint8_t next_cycle = Timer_GetCycleCount();
-
-
-                  if (next_cycle < 3) {
-                      /* Get gain values for this cycle */
-                      float start_gain = Timer_GetCycleStartGain(next_cycle);
-                      float end_gain = Timer_GetCycleEndGain(next_cycle);
-
-                      /* Convert gain to percentage for display */
-                      int16_t start_pct = (int16_t)(start_gain * 100);
-                      int16_t end_pct = (int16_t)(end_gain * 100);
-
-                      /* Calculate noise level for this cycle */
-                      float noise_level = ((start_gain + end_gain) / 2.0f);
-                      noise_level = noise_level * noise_level / 0.36f * 100.0f; /* Convert to percentage */
-                      int16_t noise_pct = (int16_t)noise_level;
-
-                  }
-              }
+          }
+          else if ((Custom_GetTick() % 1000) == 0) {
+              /* Status message during inactive periods */
+              uint8_t string_to_send[64];
+              uint8_t next_cycle = Timer_GetCycleCount();
+              sprintf((char*)string_to_send, "Ready for cycle %d. Press button to start.\r\n",
+                      next_cycle + 1);
+              SerialOutputString(string_to_send, &USART1_PORT);
           }
       }
 
@@ -642,7 +690,8 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 /* Check for button press to reset angles if needed */
 void checkResetButton(float* angles) {
   /* Check if reset button is pressed */
-  if (HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin) == GPIO_PIN_RESET) {
+  if ((B1_GPIO_Port->IDR & B1_Pin) == 0) {  // Pin is LOW (button pressed)
+
     /* Reset all angles */
     angles[0] = 0.0f;
     angles[1] = 0.0f;

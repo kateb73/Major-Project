@@ -6,6 +6,12 @@ static volatile uint8_t movement_active = 0;
 static volatile uint8_t cycle_count = 0;
 volatile uint8_t drink_tray_complete = 0;
 
+static uint8_t jerk_active = 0;
+static uint32_t jerk_start_time = 0;
+static float current_jerk_amp_x = 0.0f;
+static float current_jerk_amp_y = 0.0f;
+static float current_jerk_amp_z = 0.0f;
+
 /* Gain parameters for each cycle */
 typedef struct {
     float start_gain;  // Gain at the start of the cycle (in decimal: 0.0 - 1.0)
@@ -207,17 +213,18 @@ float Timer_GetRandomNoise(void)
   * @brief  Get noise amplitude based on current gain level
   * @retval Noise amplitude (0.0 to max_noise_amplitude)
   */
+
 float Timer_GetNoiseAmplitude(void)
 {
-    /* Maximum noise in degrees/second - adjust this value to control overall noise level */
-    const float max_noise_amplitude = 3.0f;
+    /* Maximum noise in degrees/second - increased from 3.0f */
+    const float max_noise_amplitude = 5.0f;
 
     /* Get current gain value (0.0 to 0.6) */
     float current_gain = Timer_GetCurrentGain();
 
     /* Scale noise based on gain - more gain = more noise */
     /* We'll use gain^2 for a more noticeable effect at higher gains */
-    return max_noise_amplitude * (current_gain * current_gain / 0.36f); /* 0.36 = 0.6^2 */
+    return max_noise_amplitude * (current_gain * current_gain / 0.36f);
 }
 
 float Timer_GetCycleStartGain(uint8_t cycle)
@@ -244,3 +251,77 @@ float Timer_GetCycleEndGain(uint8_t cycle)
 
     return cycle_gains[cycle].end_gain;
 }
+
+void Timer_UpdateJerkValues(float* jerk_values)
+{
+    uint32_t current_time = Custom_GetTick();
+    uint8_t current_cycle = (cycle_count < 3) ? cycle_count : 2;
+
+    /* Initialize jerk_values */
+    jerk_values[0] = 0.0f;
+    jerk_values[1] = 0.0f;
+    jerk_values[2] = 0.0f;
+
+    /* If movement isn't active, no jerks */
+    if (!movement_active) {
+        jerk_active = 0;
+        return;
+    }
+
+    /* Set jerk parameters based on current cycle */
+    uint32_t jerk_duration = 150 + (current_cycle * 50);     /* 150-250ms */
+    uint32_t jerk_frequency = 2000 - (current_cycle * 600);  /* 2000-800ms */
+    float max_jerk_amplitude = 10.0f + (current_cycle * 10.0f); /* 10-30 deg/s */
+
+    /* If jerk is active, check if it should end */
+    if (jerk_active) {
+        if (Custom_ElapsedTicks(jerk_start_time) >= jerk_duration) {
+            jerk_active = 0;
+        } else {
+            /* Continue the current jerk, apply some decay */
+            float progress = (float)Custom_ElapsedTicks(jerk_start_time) / (float)jerk_duration;
+            float decay = 1.0f - (progress * 0.5f); /* Gentle decay to 50% over duration */
+
+            jerk_values[0] = current_jerk_amp_x * decay;
+            jerk_values[1] = current_jerk_amp_y * decay;
+            jerk_values[2] = current_jerk_amp_z * decay;
+            return;
+        }
+    }
+
+    /* Check if it's time to start a new jerk */
+    if (!jerk_active) {
+        /* Random chance based on jerk frequency */
+        if ((current_time % jerk_frequency) < 20) {
+            jerk_active = 1;
+            jerk_start_time = current_time;
+
+            /* Random jerk amplitude - stronger in higher cycles */
+            float jerk_strength = max_jerk_amplitude * (0.7f + ((float)random_seed / UINT32_MAX) * 0.6f);
+
+            /* Set random jerk values with direction bias - often jerks in the same direction */
+            /* X-axis (roll) - less jerky */
+            current_jerk_amp_x = Timer_GetRandomNoise() * jerk_strength * 0.5f;
+
+            /* Y-axis (tilt) - medium jerks */
+            current_jerk_amp_y = Timer_GetRandomNoise() * jerk_strength;
+
+            /* Z-axis (pan) - strongest jerks */
+            current_jerk_amp_z = Timer_GetRandomNoise() * jerk_strength * 1.5f;
+
+            /* Apply the new jerk */
+            jerk_values[0] = current_jerk_amp_x;
+            jerk_values[1] = current_jerk_amp_y;
+            jerk_values[2] = current_jerk_amp_z;
+        }
+    }
+}
+
+
+
+/*LDR
+ * light on - 1.26 kohms
+ * light off - 10.8 kohms
+ *
+ */
+
