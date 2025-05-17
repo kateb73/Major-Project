@@ -1,0 +1,8 @@
+../Core/Src/pokies.c:14:6:pulsePin	1
+../Core/Src/pokies.c:20:6:shiftOut3Bytes	4
+../Core/Src/pokies.c:43:6:generateDelayTimes	2
+../Core/Src/pokies.c:50:5:generateDelay	1
+../Core/Src/pokies.c:55:5:runPokies	14
+../Core/Src/pokies.c:136:6:runWinner	1
+../Core/Src/pokies.c:153:6:initialiseChestAndLeds	1
+../Core/Src/pokies.c:164:6:HAL_GPIO_EXTI_Callback	3
