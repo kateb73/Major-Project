@@ -60,8 +60,8 @@ all: main-build
 main-build: Break_Beam.elf secondary-outputs
 
 # Tool invocations
-Break_Beam.elf Break_Beam.map: $(OBJS) $(USER_OBJS) C:\Users\61488\STM32CubeIDE\workspace_1.18.0\Break_Beam\STM32F303VCTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "Break_Beam.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\61488\STM32CubeIDE\workspace_1.18.0\Break_Beam\STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Break_Beam.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Break_Beam.elf Break_Beam.map: $(OBJS) $(USER_OBJS) C:\Users\61488\OneDrive\Documents\GitHub\Major-Project\Security\Break_Beam\STM32F303VCTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "Break_Beam.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\61488\OneDrive\Documents\GitHub\Major-Project\Security\Break_Beam\STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Break_Beam.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
