@@ -86,9 +86,6 @@ static void Toggle_Flash_State(void) {
   */
 int main(void)
 {
-	/* USER CODE BEGIN PV */
-	static int flash_state = 0; // Flashing state (0 = OFF, 1 = ON)
-	/* USER CODE END PV */
 
   /* MCU Configuration--------------------------------------------------------*/
 
