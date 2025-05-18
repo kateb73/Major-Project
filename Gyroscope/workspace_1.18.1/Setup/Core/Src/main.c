@@ -79,133 +79,128 @@ uint8_t rxData[3]; // Buffer for received data
   */
 int main(void)
 {
+    /* MCU Configuration--------------------------------------------------------*/
+    HAL_Init();
+    SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
+    SystemClock_Config();
 
-  /* USER CODE BEGIN 1 */
-    uint8_t string_to_send[64]; // Buffer for string output
+    /* Initialize all peripherals */
+    MX_GPIO_Init();
+    MX_I2C1_Init();
+    MX_SPI1_Init();
+    MX_USB_PCD_Init();
+    MX_TIM2_Init();
 
-  /* USER CODE END 1 */
+    /* Initialize LDR for level reset detection */
+    LDR_Init();
 
-  /* MCU Configuration--------------------------------------------------------*/
+    /* Initialize PTU and enable movement */
+    PTU_Init();
+    PTU_EnableMovement();
 
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+    /* Initialize gyroscope */
+    uint8_t gyro_status = Gyro_Init();
 
-  /* USER CODE BEGIN Init */
-  // Removed duplicate HAL_Init call
-  SerialInitialise(BAUD_115200, &USART1_PORT, 0x00);
+    /* Set filter strength - higher value = smoother but more lag */
+    Gyro_SetFilterStrength(0.85f);
 
-  /* USER CODE END Init */
+    /* Calibrate gyroscope */
+    Gyro_Calibrate(200);
 
-  /* Configure the system clock */
-  SystemClock_Config();
+    /* Let the user know calibration is complete */
+    SerialOutputString((uint8_t*)"Gyroscope calibration complete\r\n", &USART1_PORT);
 
-  /* USER CODE BEGIN SysInit */
+    /* Initialize arrays for tracking motion */
+    float gyroData[3] = {0}; // Angular rates (X,Y,Z) in degrees/second
+    float angle[3] = {0};    // Accumulated angles (X,Y,Z) in degrees
 
-  /* USER CODE END SysInit */
+    /* Time management */
+    uint32_t lastTime = Custom_GetTick();
+    float deltaTime;
 
-  /* Initialize all configured peripherals */
-  MX_GPIO_Init();
-  MX_I2C1_Init();
-  MX_SPI1_Init();
-  MX_USB_PCD_Init();
-  MX_TIM1_Init();
-  /* USER CODE BEGIN 2 */
-  // Removed duplicate MX_TIM1_Init call
+    /* Initialize shake and jerk module */
+    Gyro_InitShakeAndJerk();
 
-  /* Initialize gyroscope and variables */
-  uint8_t gyro_status = Gyro_Init(); // Initialize gyro, returns 1 if successful, 0 if error
+    /* Start the PWM channels for servos */
+    HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // Pan
+    HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // Tilt
 
-  float gyroData[3] = {0}; // Array to hold current angular rates (X,Y,Z) in degrees/second
-  float angle[3] = {0}; // Array to hold accumulated angles (X,Y,Z) in degrees
-  uint32_t lastTime = HAL_GetTick(); // Get current time in milliseconds
-  uint32_t currentTime; // Variable to store current timestamp
-  float deltaTime; // Variable to store time elapsed between readings
+    /* Center the servos initially */
+    Gyro_CenterServos();
 
+    /* Buffer for debug strings */
+    uint8_t string_to_send[64];
 
-  /* Optional: Test servo movement */
-  /* Center position */
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1500);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1500);
-  HAL_Delay(1000);
+    /* Servo pulse width values */
+    uint32_t pan_pulse, tilt_pulse;
 
-  /* Move to one extreme */
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1000);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1000);
-  HAL_Delay(1000);
+    /* Infinite loop */
+    while (1)
+    {
+        /* Calculate time elapsed since last loop */
+        deltaTime = Custom_ElapsedTime_s(lastTime);
+        lastTime = Custom_GetTick();
+        uint32_t currentTime = Custom_GetTick();
 
-  /* Move to other extreme */
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 2000);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 2000);
-  HAL_Delay(1000);
+        /* Check LDR for level reset conditions */
+        LDR_CheckValue();
 
-  /* Back to center */
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1500);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 1500);
-  HAL_Delay(1000);
+        /* Read gyroscope data */
+        Gyro_ReadXYZ(gyroData);
 
+        /* Check button and update movement status */
+        PTU_CheckButton();
 
+        /* If reset is required, we need to modify the button check function */
+        if (LDR_IsResetRequired() && !PTU_IsMovementActive()) {
+            /* This should be handled in the PTU_CheckButton function */
+            /* We'll add instructions for this below */
+        }
 
-  /* USER CODE END 2 */
+        /* Process gyro data and control servos only if movement is active and no reset required */
+        if (PTU_IsMovementActive() && !LDR_IsResetRequired()) {
+            /* Process motion data and update servos */
+            Gyro_ProcessMotionAndUpdateServos(
+                gyroData, angle, deltaTime, currentTime,
+                &pan_pulse, &tilt_pulse, string_to_send);
+        }
+        else {
+            /* When movement is not active or reset required, keep servos centered and reset values */
+            Gyro_CenterServos();
+            Gyro_ResetAngles(angle);
+            Gyro_ResetShakeAndJerk();
 
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
-  while (1)
-  {
-      /* Time management */
-      currentTime = HAL_GetTick(); // Get current time in milliseconds
-      deltaTime = (float)(currentTime - lastTime) / 1000.0f; // Calculate elapsed time in seconds
-      lastTime = currentTime; // Update lastTime for next iteration
+            /* Display appropriate status message */
+            if (LDR_IsResetRequired()) {
+                /* Reset required message (once per second) */
+                if ((Custom_GetTick() % 1000) == 0) {
+                    sprintf((char*)string_to_send, "RESET REQUIRED! Press button to restart level %d.\r\n",
+                            Timer_GetCycleCount() + 1);
+                    SerialOutputString(string_to_send, &USART1_PORT);
+                }
+            }
+            else if (drink_tray_complete) {
+                /* Periodic status message (once per second) */
+                if ((Custom_GetTick() % 1000) == 0) {
+                    sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
+                            Timer_GetCycleCount());
+                    SerialOutputString(string_to_send, &USART1_PORT);
+                }
+            }
+            else if ((Custom_GetTick() % 1000) == 0) {
+                /* Status message during inactive periods */
+                uint8_t next_cycle = Timer_GetCycleCount();
+                sprintf((char*)string_to_send, "Ready for cycle %d. Press button to start.\r\n",
+                        next_cycle + 1);
+                SerialOutputString(string_to_send, &USART1_PORT);
+            }
+        }
 
-      /* Read gyroscope data */
-      Gyro_ReadXYZ(gyroData); // Get current angular rates from all three axes
-
-      /* Update angle by integrating rotation rate */
-      angle[0] += gyroData[0] * deltaTime; // X-axis (roll) integration
-      angle[1] += gyroData[1] * deltaTime; // Y-axis (pitch) integration
-      angle[2] += gyroData[2] * deltaTime; // Z-axis (yaw) integration
-
-      /* Apply deadzone to prevent minor drift */
-      if (fabsf(angle[1]) < 0.5f) angle[1] = 0.0f;  // 0.5 degree deadzone for pitch
-      if (fabsf(angle[2]) < 0.5f) angle[2] = 0.0f;  // 0.5 degree deadzone for yaw
-
-      /* Map gyro angles to servo positions */
-      /* Standard servo range is typically 1000-2000 microseconds, with 1500 as center */
-      uint32_t pan_pulse = 1500 + (int)(angle[2] * 10.0f);  /* Use Z angle (yaw) for pan */
-      uint32_t tilt_pulse = 1500 - (int)(angle[1] * 10.0f); /* Use Y angle (pitch) for tilt */
-
-      /* Limit values to safe range */
-      if (pan_pulse < 1000) pan_pulse = 1000;
-      if (pan_pulse > 2000) pan_pulse = 2000;
-      if (tilt_pulse < 1000) tilt_pulse = 1000;
-      if (tilt_pulse > 2000) tilt_pulse = 2000;
-
-      /* Update PWM values */
-      __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pan_pulse);
-      __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, tilt_pulse);
-
-
-
-      /* Convert X rate to integer for simple output */
-      int x_rate = (int)gyroData[0];
-
-
-
-      /* Convert integer to string manually */
-      uint8_t digits[10]; // Maximum 10 digits for an integer
-      int num_digits = 0;
-      int temp = x_rate;
-
-
-
-      /* Add a small delay */
-      HAL_Delay(200); // Increased to 200ms to reduce serial output frequency
-  }
-  /* USER CODE END WHILE */
-
-  /* USER CODE BEGIN 3 */
-
-  /* USER CODE END 3 */
+        /* Small delay for loop timing */
+        Custom_Delay(20);
+    }
 }
+
 
 /**
   * @brief System Clock Configuration

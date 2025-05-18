@@ -317,6 +317,11 @@ void Timer_UpdateJerkValues(float* jerk_values)
     }
 }
 
+void Timer_StopMovement(void)
+{
+    movement_active = 0;
+}
+
 
 
 /*LDR

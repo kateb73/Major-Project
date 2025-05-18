@@ -14,3 +14,4 @@
 ../Core/Src/timer.c:230:7:Timer_GetCycleStartGain	2
 ../Core/Src/timer.c:245:7:Timer_GetCycleEndGain	2
 ../Core/Src/timer.c:255:6:Timer_UpdateJerkValues	7
+../Core/Src/timer.c:320:6:Timer_StopMovement	1

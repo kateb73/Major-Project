@@ -1,4 +1,5 @@
 "./Core/Src/gyro.o"
+"./Core/Src/ldr.o"
 "./Core/Src/main.o"
 "./Core/Src/ptu_control.o"
 "./Core/Src/ptu_i2c.o"

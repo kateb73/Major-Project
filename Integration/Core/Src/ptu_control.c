@@ -1,5 +1,6 @@
 #include "ptu_control.h"
 #include "timer.h"
+#include "ldr.h"
 
 /* Global variables */
 volatile uint8_t g_ptu_movement_enabled = 0;  // Initially disabled
@@ -69,6 +70,11 @@ uint8_t PTU_IsMovementActive(void)
   * @note   This should be called regularly in the main loop
   * @retval None
   */
+/**
+* @brief Check button state and update movement status
+* @note This should be called regularly in the main loop
+* @retval None
+*/
 void PTU_CheckButton(void)
 {
     /* Button handling with debouncing - check every 50ms */
@@ -78,8 +84,16 @@ void PTU_CheckButton(void)
 
         /* Detect button press (transition from HIGH to LOW) */
         if (currentButtonState == 0 && lastButtonState == 1) {
-            /* Only toggle movement if movement control is enabled and we haven't completed all cycles */
-            if (g_ptu_movement_enabled && !drink_tray_complete) {
+            /* Check if we're in LDR reset condition first */
+            if (LDR_IsResetRequired()) {
+                /* Clear the reset flag */
+                LDR_ClearResetFlag();
+
+                /* Start a movement cycle without advancing to next level */
+                Timer_StartMovementCycle();
+            }
+            /* Normal operation - only if movement control is enabled and we haven't completed all cycles */
+            else if (g_ptu_movement_enabled && !drink_tray_complete) {
                 /* Start a new movement cycle */
                 Timer_StartMovementCycle();
             }

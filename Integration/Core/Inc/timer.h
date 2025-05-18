@@ -21,6 +21,7 @@ uint8_t Timer_UpdateMovementStatus(void);
 uint8_t Timer_GetCycleCount(void);
 void Timer_ResetCycles(void);
 void Timer_UpdateJerkValues(float* jerk_values);
+void Timer_StopMovement(void);
 
 /* Gain control and access */
 float Timer_GetCurrentGain(void);
