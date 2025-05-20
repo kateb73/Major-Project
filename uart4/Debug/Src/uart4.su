@@ -1,0 +1,9 @@
+../Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	16	static
+../Inc/core_cm4.h:1816:22:__NVIC_SetPriority	16	static
+../Src/uart4.c:42:6:SerialInitialise	16	static
+../Src/uart4.c:65:6:EnableUART4Interrupt	8	static,ignoring_inline_asm
+../Src/uart4.c:78:6:UART4_IRQHandler	16	static
+../Src/uart4.c:95:9:UART4_IsReceiveComplete	4	static
+../Src/uart4.c:99:7:UART4_GetReceivedString	4	static
+../Src/uart4.c:110:6:SerialOutputChar	16	static
+../Src/uart4.c:117:6:SerialOutputString	16	static
