@@ -1,5 +1,7 @@
 #include "stm32f303xc.h"
-#include "initialise.h"
+#include "ADC.h"
+
+volatile int adc_value = 0;
 
 // enable the clocks for desired peripherals (GPIOA, C and E)
 void enable_clocks() {
@@ -46,6 +48,29 @@ void ADC_enable() {
 }
 
 uint16_t ADC_read(void) {
-    while (!(ADC1->ISR & ADC_ISR_EOC));   // Wait for end of conversion
     return (uint16_t) ADC1->DR;           // Return 12-bit result
+}
+
+// ADC1 and ADC2 share one IRQ vector on F3
+void ADC1_2_IRQHandler(void) {
+    // Check for end‐of‐sequence flag
+    if (ADC1->ISR & ADC_ISR_EOS) {
+        // Read the data
+        adc_value = ADC_read();
+
+        // Clear the EOS flag by writing 1
+        ADC1->ISR |= ADC_ISR_EOS;
+
+        // (Optional) Do something with adc_value here,
+        // e.g. light LEDs based on its range.
+    }
+}
+
+void ADC_interrupt_init(void) {
+    // 1) Enable the ADC end-of-sequence interrupt
+    ADC1->IER |= ADC_IER_EOSIE;
+
+    // 2) Tell the NVIC about it
+    NVIC_SetPriority(ADC1_2_IRQn, 1);
+    NVIC_EnableIRQ(ADC1_2_IRQn);
 }

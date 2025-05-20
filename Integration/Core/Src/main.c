@@ -76,6 +76,9 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim); // Added missing prototype
 /* USER CODE BEGIN 0 */
 uint8_t txData[] = {0x01, 0x02, 0x03}; // Example data to transmit
 uint8_t rxData[3]; // Buffer for received data
+
+extern volatile int adc_value;
+
 /* USER CODE END 0 */
 
 /**
@@ -138,6 +141,8 @@ int main(void)
     /* MCU Configuration--------------------------------------------------------*/
     HAL_Init();
     SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
+    ADC_enable();
+    ADC_interrupt_init();
     SystemClock_Config();
 
     /* Initialize all peripherals */
@@ -191,7 +196,9 @@ int main(void)
     uint32_t pan_pulse, tilt_pulse;
 
     // Call ADC Module variants
-    ContinuousReadSingleChannelADC();
+    while(1){
+    	SerialOutputString((uint8_t*)adc_value, &USART1_PORT);
+    }
 }
 /**
   * @brief System Clock Configuration
