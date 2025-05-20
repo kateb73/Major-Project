@@ -3,11 +3,16 @@
 
 #include "serial.h"
 
+uint8_t user_buffer[MAX_BUFFER_SIZE];
+
 int main(void) {
-	SerialInitialise(&USART1_PORT);
-	EnableInterrupt();
+    SerialInitialise(&USART4_PORT);
+    EnableInterrupt();
 
-    for(;;) {}
-
-    return 0;
+    while (1) {
+        if (ReadSerialBuffer(user_buffer, MAX_BUFFER_SIZE)) {
+            // Now user_buffer contains the received string
+            // You can process it here
+        }
+    }
 }
