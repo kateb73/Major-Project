@@ -1,0 +1,4 @@
+../Core/Src/ADC.c:32:6:initialise_board	16	static
+../Core/Src/ADC.c:40:10:ReadADC	16	static
+../Core/Src/ADC.c:55:6:ContinuousReadSingleChannelADC	24	static
+../Core/Src/ADC.c:124:6:SingleReadMultiChannelADC	24	static

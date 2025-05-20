@@ -85,6 +85,7 @@ uint8_t rxData[3]; // Buffer for received data
 /* USER CODE BEGIN Includes */
 #include "gyro.h"
 #include "serial.h"
+#include "ADC.h"
 #include <math.h>
 /* USER CODE END Includes */
 
@@ -147,7 +148,7 @@ int main(void)
     MX_TIM2_Init();
 
     /* Initialize LDR for level reset detection */
-    LDR_Init();
+    //LDR_Init();
 
     /* Initialize PTU and enable movement */
     PTU_Init();
@@ -189,65 +190,8 @@ int main(void)
     /* Servo pulse width values */
     uint32_t pan_pulse, tilt_pulse;
 
-    /* Infinite loop */
-    while (1)
-    {
-        /* Calculate time elapsed since last loop */
-        deltaTime = Custom_ElapsedTime_s(lastTime);
-        lastTime = Custom_GetTick();
-        uint32_t currentTime = Custom_GetTick();
-
-        /* Check LDR for level reset conditions */
-        LDR_CheckValue();
-
-        /* Read gyroscope data */
-        Gyro_ReadXYZ(gyroData);
-
-        /* Check button and update movement status */
-        PTU_CheckButton();
-
-        /* Process gyro data and control servos only if movement is active and no reset required */
-        if (PTU_IsMovementActive() && !LDR_IsResetRequired()) {
-            /* Process motion data and update servos */
-            Gyro_ProcessMotionAndUpdateServos(
-                gyroData, angle, deltaTime, currentTime,
-                &pan_pulse, &tilt_pulse, string_to_send);
-        }
-        else {
-            /* When movement is not active or reset required, keep servos centered and reset values */
-            Gyro_CenterServos();
-            Gyro_ResetAngles(angle);
-            Gyro_ResetShakeAndJerk();
-
-            /* Display appropriate status message */
-            if (LDR_IsResetRequired()) {
-                /* Reset required message (once per second) */
-                if ((Custom_GetTick() % 1000) == 0) {
-                    sprintf((char*)string_to_send, "RESET REQUIRED! Press button to restart level %d.\r\n",
-                            Timer_GetCycleCount() + 1);
-                    SerialOutputString(string_to_send, &USART1_PORT);
-                }
-            }
-            else if (drink_tray_complete) {
-                /* Periodic status message (once per second) */
-                if ((Custom_GetTick() % 1000) == 0) {
-                    sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
-                            Timer_GetCycleCount());
-                    SerialOutputString(string_to_send, &USART1_PORT);
-                }
-            }
-            else if ((Custom_GetTick() % 1000) == 0) {
-                /* Status message during inactive periods */
-                uint8_t next_cycle = Timer_GetCycleCount();
-                sprintf((char*)string_to_send, "Ready for cycle %d. Press button to start.\r\n",
-                        next_cycle + 1);
-                SerialOutputString(string_to_send, &USART1_PORT);
-            }
-        }
-
-        /* Small delay for loop timing */
-        Custom_Delay(20);
-    }
+    // Call ADC Module variants
+    ContinuousReadSingleChannelADC();
 }
 /**
   * @brief System Clock Configuration
