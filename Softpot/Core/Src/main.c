@@ -72,10 +72,15 @@ static void MX_USB_PCD_Init(void);
 /* USER CODE BEGIN 0 */
 
 void print_line_graph(uint16_t adc_val) {
+	memset(serial_buffer, 0, sizeof(serial_buffer));
+
     // Map ADC value (0-4095) to position (0-40)
     int position = (adc_val * GRAPH_LENGTH) / 4095;
 
+    memset(serial_buffer, 0, sizeof(serial_buffer));
+    sprintf(serial_buffer, "%d,%hu\r\n", position, adc_val);
 
+    /*
     // Prepare line graph
     strcpy(serial_buffer, "<"); // Start of graph
     for (int i = 0; i < GRAPH_LENGTH; i++) {
@@ -90,10 +95,13 @@ void print_line_graph(uint16_t adc_val) {
     sprintf(adc_str, "%hu", position);
     strcat(serial_buffer, adc_str);
     strcat(serial_buffer, " year(s) old)\r\n");
+	*/
+
 
     // Transmit via UART
     UART1_SendString(serial_buffer);
 }
+
 
 /* USER CODE END 0 */
 
@@ -125,7 +133,9 @@ int main(void)
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
-  MX_GPIO_Init();
+
+  // ************CHANGE TO NON HAL FUNCTIONS*************//
+  //MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
   MX_USB_PCD_Init();
@@ -137,16 +147,6 @@ int main(void)
   UART1_Init(NULL);
 
 
-  while(1) {
-	  uint16_t value = ADC_read();
-
-	  print_line_graph(value);
-	  HAL_Delay(250);
-
-
-	  // for (volatile int i = 0; i < 500; i++);
-  }
-
 
   /* USER CODE END 2 */
 
@@ -156,7 +156,12 @@ int main(void)
   {
     /* USER CODE END WHILE */
 
+
     /* USER CODE BEGIN 3 */
+	  uint16_t value = ADC_read();
+
+	  print_line_graph(value);
+	  HAL_Delay(250);
 
 
   }

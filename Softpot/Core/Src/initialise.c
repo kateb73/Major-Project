@@ -23,7 +23,6 @@ void ADC_enable() {
 	// Enable ADC internal voltage regulator (ADCREG)
 	ADC1->CR &= ~ADC_CR_ADVREGEN;        		// Set to 00 (reset)
 	ADC1->CR |= ADC_CR_ADVREGEN_0;       		// Set to 01 (enabled)
-	// for (volatile int i = 0; i < 1000; i++); 	// wait for startup time TADCVREG_STUP = 10 us for ADC voltage regulator
 
 	// Calibrate ADC
 	ADC1->CR &= ~ADC_CR_ADCALDIF;							// set ADCALDIF=0 for single-ended input mode
@@ -32,7 +31,7 @@ void ADC_enable() {
 
 
 	ADC1->SQR1 = 0; 							// clear existing channel requests
-	ADC1->SQR1 |= 0x01 << ADC_SQR1_SQ1_Pos; 	// request channel 1
+	ADC1->SQR1 |= 0x02 << ADC_SQR1_SQ1_Pos; 	// request channel 2 (corresponds to PA1)
 	ADC1->SQR1 |= 0x00 << ADC_SQR1_L_Pos; 		// sequence length = 1 conversion
 
 	// Activate continuous mode
