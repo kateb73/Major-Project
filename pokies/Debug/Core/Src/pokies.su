@@ -1,8 +1,0 @@
-../Core/Src/pokies.c:14:6:pulsePin	16	static
-../Core/Src/pokies.c:20:6:shiftOut3Bytes	32	static
-../Core/Src/pokies.c:43:6:generateDelayTimes	24	static
-../Core/Src/pokies.c:50:5:generateDelay	16	static
-../Core/Src/pokies.c:55:5:runPokies	88	dynamic
-../Core/Src/pokies.c:136:6:runWinner	8	static
-../Core/Src/pokies.c:153:6:initialiseChestAndLeds	8	static
-../Core/Src/pokies.c:164:6:HAL_GPIO_EXTI_Callback	24	static
