@@ -1,7 +1,12 @@
 #include "stm32f303xc.h"
 #include "ADC.h"
+#include "Serial.h"
 
-volatile int adc_value = 0;
+// define ADC value variables
+uint8_t adc_value = 0;
+uint8_t scale = 0;
+// get a pointer to the location of the LEDs
+uint8_t *led_register = ((uint8_t*)&(GPIOE->ODR)) + 1;
 
 // enable the clocks for desired peripherals (GPIOA, C and E)
 void enable_clocks() {
@@ -17,6 +22,7 @@ void initialise_board() {
 }
 
 void ADC_enable() {
+
 	// Enable ADC clock
 	RCC->AHBENR |= RCC_AHBENR_ADC12EN;
 
@@ -47,23 +53,43 @@ void ADC_enable() {
 	ADC1->CR |= ADC_CR_ADSTART;
 }
 
-uint16_t ADC_read(void) {
-    return (uint16_t) ADC1->DR;           // Return 12-bit result
-}
+//uint16_t ADC_read(void) {
+//	while (!(ADC1->ISR & ADC_ISR_EOC)) {}
+//	return (uint16_t) ADC1->DR;           // Return 12-bit result
+//}
 
 // ADC1 and ADC2 share one IRQ vector on F3
 void ADC1_2_IRQHandler(void) {
-    // Check for end‐of‐sequence flag
-    if (ADC1->ISR & ADC_ISR_EOS) {
-        // Read the data
-        adc_value = ADC_read();
 
-        // Clear the EOS flag by writing 1
-        ADC1->ISR |= ADC_ISR_EOS;
+//    // Check for end‐of‐sequence flag
+//    if (ADC1->ISR & ADC_ISR_EOS) {
+//        // Read the data
+//        adc_value = ADC_read();
+//        SerialOutputString((uint8_t*)adc_value, &USART1_PORT);
+//
+//        // Clear the EOS flag by writing 1
+//        ADC1->ISR |= ADC_ISR_EOS;
+//
+//        // (Optional) Do something with adc_value here,
+//        // e.g. light LEDs based on its range.
+//    }
 
-        // (Optional) Do something with adc_value here,
-        // e.g. light LEDs based on its range.
-    }
+    // Wait for the end of conversion
+	while(!(ADC1->ISR &= ADC_ISR_EOC));
+
+	adc_value = ADC1->DR;
+
+	// read the value from ADC1->DR,
+	// full range is 12 bits (0xFFF maximum)
+	// divide the scale into 8 even partitions (for 8 leds)
+	scale = adc_value / (0xfff / 8);
+
+	if (scale > 7) {
+		scale = 7;
+	}
+
+	*led_register = 1 << scale ;
+
 }
 
 void ADC_interrupt_init(void) {
