@@ -153,7 +153,7 @@ void SerialInitialise(uint32_t baudRate, SerialPort *serial_port, char terminato
 		break;
 	case BAUD_115200:
 //		*baud_rate_config = 0x46;  // 115200 at 8MHz
-		*baud_rate_config = 0x1A1;  // 115200 at 8MHz
+		*baud_rate_config = 0x1A1;  // 115200 at 48MHz
 		break;
 	}
 

@@ -81,8 +81,10 @@ static void MX_TIM2_Init(void);
 
 uint8_t txData[] = {0x01, 0x02, 0x03}; // Example data to transmit
 uint8_t rxData[3]; // Buffer for received data
-
+volatile int buf[4];
 extern volatile int adc_value;
+extern volatile uint8_t scale;
+extern uint8_t *led_register;
 
 /* USER CODE END 0 */
 
@@ -94,13 +96,9 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	SerialInitialise(BAUD_115200, &USART1_PORT, '$',NULL);
-	enable_clocks();
-	initialise_board();
-	ADC_enable();
-	ADC_interrupt_init();
 
-	SerialOutputString((uint8_t*)"Function Initialisation Complete",&USART1_PORT);
+
+	//SerialOutputString("Function Initialisation Complete",&USART1_PORT);
 
   /* USER CODE END 1 */
 
@@ -110,7 +108,10 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
+	SerialInitialise(BAUD_115200, &USART1_PORT, '$',NULL);
+	ADC_enable_single();
+	TIM2_init();
+	enableInterrupts();
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -133,14 +134,23 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1) {
-	SerialOutputString((uint8_t*)"Entered while loop\r\n",&USART1_PORT);
+  SerialOutputString((uint8_t*)"Entering while loop\r\n",&USART1_PORT);
 
+  for (;;) {
 
+	  scale = adc_value / (0xfff / 8);
 
-    /* USER CODE END WHILE */
+	  	// determine scaled version of ADC output
+		if (scale > 7) {
+			scale = 7;
+		}
 
-    /* USER CODE BEGIN 3 */
+		// update LEDs
+		*led_register = 1 << scale ;
+
+	    // convert to ASCII and send
+	    int len = snprintf(buf, sizeof(buf), "%u\r\n", scale);
+	    SerialOutputString((uint8_t*)buf, &USART1_PORT);
   }
   /* USER CODE END 3 */
 }
