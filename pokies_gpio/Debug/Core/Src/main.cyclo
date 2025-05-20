@@ -1,5 +1,5 @@
-../Core/Src/main.c:12:5:main	5
-../Core/Src/main.c:49:6:SystemClock_Config	3
-../Core/Src/main.c:88:13:MX_TIM2_Init	6
-../Core/Src/main.c:147:13:MX_GPIO_Init	1
-../Core/Src/main.c:228:6:Error_Handler	1
+../Core/Src/main.c:14:5:main	6
+../Core/Src/main.c:62:6:SystemClock_Config	3
+../Core/Src/main.c:101:13:MX_TIM2_Init	6
+../Core/Src/main.c:160:13:MX_GPIO_Init	1
+../Core/Src/main.c:241:6:Error_Handler	1

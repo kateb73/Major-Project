@@ -1,0 +1,4 @@
+../Core/Src/gpio.c:5:6:GPIOC_WritePin	16	static
+../Core/Src/gpio.c:13:9:GPIOC_ReadPin	16	static
+../Core/Src/gpio.c:18:9:checkMessage	8	static
+../Core/Src/gpio.c:30:6:sendIDFlag	16	static

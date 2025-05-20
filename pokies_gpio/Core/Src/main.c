@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "pokies.h"
+#include "gpio.h"
 
 TIM_HandleTypeDef htim2;
 
@@ -9,8 +10,10 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_TIM2_Init(void);
 
+
 int main(void)
 {
+	//initialised as 1 to run pokies
   int drinks_check = 1;
   int id_check = 1;
 
@@ -21,23 +24,29 @@ int main(void)
 
   initialiseGPIO();
   initialiseChestAndLeds();
+  sendIDFlag(0);
 
   srand(HAL_GetTick());
 
-  int running = 0;
+  int pokies_running = 0;
   while(1) {
  	  if (pokies_interrupt_flag == 1)
  	  {
- 		  if (id_check == 0 || running == 1) {
+ 		  if (id_check == 0 || pokies_running == 1) {
  			  pokies_interrupt_flag = 0;
  		  } else {
- 			  running=1;
+ 			  pokies_running=1;
  			  if (runPokies(drinks_check) == 1) {
  				  runWinner();
  			  }
  			  pokies_interrupt_flag = 0;
- 			  running=0;
+ 			  pokies_running=0;
  		  }
+ 	  }
+ 	  if (drinks_interrupt_flag == 1) {
+ 		  drinks_interrupt_flag =0;
+ 		  int messageNumber = checkMessage();
+ 		  //do something with message
  	  }
    }
 }
