@@ -132,104 +132,108 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
   * @brief  The application entry point.
   * @retval int
   */
+
+
 int main(void)
 {
-    /* MCU Configuration--------------------------------------------------------*/
+    //MCU Configuration--------------------------------------------------------
     HAL_Init();
     SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
     SystemClock_Config();
 
-    /* Initialize all peripherals */
+    // Initialize all peripherals
     MX_GPIO_Init();
     MX_I2C1_Init();
     MX_SPI1_Init();
     MX_USB_PCD_Init();
     MX_TIM2_Init();
 
-    /* Initialize LDR for level reset detection */
-    LDR_Init();
+    // Initialize LDR for level reset detection
+    //LDR_Init();
 
-    /* Initialize PTU and enable movement */
+    // Initialize PTU and enable movement
     PTU_Init();
     PTU_EnableMovement();
 
-    /* Initialize gyroscope */
+    // Initialize gyroscope
     uint8_t gyro_status = Gyro_Init();
 
-    /* Set filter strength - higher value = smoother but more lag */
+    // Set filter strength - higher value = smoother but more lag
     Gyro_SetFilterStrength(0.85f);
 
-    /* Calibrate gyroscope */
+    // Calibrate gyroscope
     Gyro_Calibrate(200);
 
-    /* Let the user know calibration is complete */
+    // Let the user know calibration is complete
     SerialOutputString((uint8_t*)"Gyroscope calibration complete\r\n", &USART1_PORT);
 
-    /* Initialize arrays for tracking motion */
+    //Initialize arrays for tracking motion
     float gyroData[3] = {0}; // Angular rates (X,Y,Z) in degrees/second
     float angle[3] = {0};    // Accumulated angles (X,Y,Z) in degrees
 
-    /* Time management */
+    // Time management
     uint32_t lastTime = Custom_GetTick();
     float deltaTime;
 
-    /* Initialize shake and jerk module */
+    // Initialize shake and jerk module
     Gyro_InitShakeAndJerk();
 
-    /* Start the PWM channels for servos */
+    // Start the PWM channels for servos
     HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // Pan
     HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // Tilt
 
-    /* Center the servos initially */
+    // Center the servos initially
     Gyro_CenterServos();
 
-    /* Buffer for debug strings */
+    // Buffer for debug strings
     uint8_t string_to_send[64];
 
-    /* Servo pulse width values */
+    // Servo pulse width values
     uint32_t pan_pulse, tilt_pulse;
 
-    /* Infinite loop */
+    // Infinite loop
     while (1)
     {
-        /* Calculate time elapsed since last loop */
+        // Calculate time elapsed since last loop
         deltaTime = Custom_ElapsedTime_s(lastTime);
         lastTime = Custom_GetTick();
         uint32_t currentTime = Custom_GetTick();
 
-        /* Check LDR for level reset conditions */
-        LDR_CheckValue();
+        // Check LDR for level reset conditions
+        Gyro_HandleLevelRestart();
 
-        /* Read gyroscope data */
+        // Read gyroscope data
         Gyro_ReadXYZ(gyroData);
 
-        /* Check button and update movement status */
+        // Check button and update movement status
         PTU_CheckButton();
 
-        /* Process gyro data and control servos only if movement is active and no reset required */
-        if (PTU_IsMovementActive() && !LDR_IsResetRequired()) {
-            /* Process motion data and update servos */
+        // Process gyro data and control servos only if movement is active and no reset required
+        if (PTU_IsMovementActive()) {
+        	 //&& !LDR_IsResetRequired())
+            // Process motion data and update servos
             Gyro_ProcessMotionAndUpdateServos(
                 gyroData, angle, deltaTime, currentTime,
                 &pan_pulse, &tilt_pulse, string_to_send);
         }
         else {
-            /* When movement is not active or reset required, keep servos centered and reset values */
+            // When movement is not active or reset required, keep servos centered and reset values
             Gyro_CenterServos();
             Gyro_ResetAngles(angle);
             Gyro_ResetShakeAndJerk();
 
-            /* Display appropriate status message */
+            // Display appropriate status message
             if (LDR_IsResetRequired()) {
-                /* Reset required message (once per second) */
+                //Reset required message (once per second)
                 if ((Custom_GetTick() % 1000) == 0) {
                     sprintf((char*)string_to_send, "RESET REQUIRED! Press button to restart level %d.\r\n",
                             Timer_GetCycleCount() + 1);
                     SerialOutputString(string_to_send, &USART1_PORT);
                 }
             }
-            else if (drink_tray_complete) {
-                /* Periodic status message (once per second) */
+
+            if (drink_tray_complete) {
+                // Periodic status message (once per second)
                 if ((Custom_GetTick() % 1000) == 0) {
                     sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
                             Timer_GetCycleCount());
@@ -237,7 +241,7 @@ int main(void)
                 }
             }
             else if ((Custom_GetTick() % 1000) == 0) {
-                /* Status message during inactive periods */
+                // Status message during inactive periods
                 uint8_t next_cycle = Timer_GetCycleCount();
                 sprintf((char*)string_to_send, "Ready for cycle %d. Press button to start.\r\n",
                         next_cycle + 1);
@@ -245,10 +249,11 @@ int main(void)
             }
         }
 
-        /* Small delay for loop timing */
+        // Small delay for loop timing
         Custom_Delay(20);
     }
 }
+
 /**
   * @brief System Clock Configuration
   * @retval None
