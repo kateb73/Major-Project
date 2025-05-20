@@ -631,9 +631,6 @@ void Gyro_HandleLevelRestart(void)
         /* Reset the flag */
         level_restart_flag = 0;
 
-        /* Reset the current level */
-        Timer_RestartCurrentLevel();
-
         /* Reset angles and motion effects */
         Gyro_ResetShakeAndJerk();
 
