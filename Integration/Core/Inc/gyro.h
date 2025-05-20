@@ -25,6 +25,10 @@
 /* Pin definition for SPI CS */
 #define CS_I2C_SPI_Pin GPIO_PIN_3
 
+/* Level restarting functions */
+extern volatile uint8_t level_restart_flag;
+void Gyro_HandleLevelRestart(void);
+
 /* Gyroscope core functions */
 uint8_t Gyro_Init(void);
 int16_t Gyro_ReadAxis(uint8_t reg_addr_l, uint8_t reg_addr_h);
