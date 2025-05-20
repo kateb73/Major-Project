@@ -60,28 +60,22 @@ void EnableInterrupt() {
 
 // INTERRUPT
 void USART4_EXTI25_IRQHandler(void) {
-    if (USART4->ISR & USART_ISR_RXNE) { // Check if receive register not empty
+    if (USART4->ISR & USART_ISR_RXNE) {
+        uint8_t data = USART4->RDR;
 
-        uint8_t data = USART4->RDR; // Read received data
-
-        // Check for terminating character
         if (data == TERMINATOR) {
-        	SerialOutputString(buffer, &USART4_PORT);
-        	buffer_index = 0;
-        }
-
-        else {
-        	// Store received character in buffer
-        	buffer[buffer_index] = data;
-
-            // Buffer overflow, handle error or reset index
-        	if (buffer_index >= MAX_BUFFER_SIZE) {
-                buffer_index = 0;
+            rx_complete = 1;
+            buffer[buffer_index] = '\0'; // Null-terminate the string
+        } else {
+            if (buffer_index < MAX_BUFFER_SIZE - 1) {
+                buffer[buffer_index++] = data;
+            } else {
+                buffer_index = 0; // Overflow protection
             }
-        	buffer_index++;
         }
     }
 }
+
 
 // TRANSMITTING
 void SerialOutputChar(uint8_t data, SerialPort *serial_port) {
@@ -99,4 +93,22 @@ void SerialOutputString(uint8_t *data, SerialPort *serial_port) {
     SerialOutputChar(NEWLINE, serial_port);
     SerialOutputChar(RETURN, serial_port);
     memset(buffer, 0, sizeof(buffer));
+}
+
+uint8_t ReadSerialBuffer(uint8_t *dest_buffer, size_t max_length) {
+    if (rx_complete) {
+        size_t i;
+        for (i = 0; i < max_length - 1 && i < buffer_index; ++i) {
+            dest_buffer[i] = buffer[i];
+        }
+        dest_buffer[i] = '\0'; // Null-terminate destination
+
+        // Reset flags and index
+        rx_complete = 0;
+        buffer_index = 0;
+        memset(buffer, 0, sizeof(buffer));
+
+        return 1; // Indicate a string was read
+    }
+    return 0; // No new string available
 }
