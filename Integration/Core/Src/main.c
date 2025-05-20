@@ -197,6 +197,8 @@ int main(void)
 
     // Call ADC Module variants
     while(1){
+    	SerialOutputString((uint8_t*)"Waiting for ADC Value", &USART1_PORT);
+
     	SerialOutputString((uint8_t*)adc_value, &USART1_PORT);
     }
 }
