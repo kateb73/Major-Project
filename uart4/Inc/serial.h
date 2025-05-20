@@ -18,7 +18,7 @@ struct _SerialPort {
 };
 
 typedef struct _SerialPort SerialPort;
-extern SerialPort USART1_PORT;
+extern SerialPort USART4_PORT;
 
 void SerialInitialise(SerialPort *serial_port);
 void EnableInterrupt();

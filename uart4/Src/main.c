@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "serial.h"
+#include "global_variables.h"
 
 uint8_t user_buffer[MAX_BUFFER_SIZE];
 
