@@ -7,13 +7,9 @@
 uint8_t user_buffer[MAX_BUFFER_SIZE];
 
 int main(void) {
+    // Initialize UART4
     SerialInitialise(&USART4_PORT);
     EnableInterrupt();
 
-    while (1) {
-        if (ReadSerialBuffer(user_buffer, MAX_BUFFER_SIZE)) {
-            // Now user_buffer contains the received string
-            // You can process it here
-        }
-    }
+    SerialOutputString((uint8_t *)"Hello from UART4!", &USART4_PORT);
 }

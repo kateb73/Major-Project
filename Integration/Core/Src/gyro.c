@@ -53,7 +53,7 @@ static uint8_t shake_phase = 0;        // Phase counter for continuous shake pat
 
 // INTENSITY PARAMETERS FOR SHAKE AND JERK EFFECTS
 // These arrays define parameters for each difficulty level (0, 1, 2)
-static const int16_t shake_intensities[3] = {90, 120, 160};  // Amplitude of shake effect
+static const int16_t shake_intensities[3] = {50, 125, 175};  // Amplitude of shake effect
                                                              // Higher values = stronger shaking
 static const int16_t jerk_strengths[3] = {120, 240, 360};    // Strength of sudden jerks
                                                              // Higher values = stronger jerks

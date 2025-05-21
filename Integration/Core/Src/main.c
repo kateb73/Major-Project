@@ -85,6 +85,7 @@ uint8_t rxData[3]; // Buffer for received data
 /* USER CODE BEGIN Includes */
 #include "gyro.h"
 #include "serial.h"
+#include "for_drinks.h"
 #include <math.h>
 /* USER CODE END Includes */
 
@@ -150,10 +151,12 @@ int main(void)
 
     // Initialize LDR for level reset detection
     //LDR_Init();
+    initialiseGPIOC();
+    BoardComm_Init();
 
     // Initialize PTU and enable movement
     PTU_Init();
-    PTU_EnableMovement();
+    PTU_DisableMovement();
 
     // Initialize gyroscope
     uint8_t gyro_status = Gyro_Init();
@@ -166,6 +169,7 @@ int main(void)
 
     // Let the user know calibration is complete
     SerialOutputString((uint8_t*)"Gyroscope calibration complete\r\n", &USART1_PORT);
+    SerialOutputString((uint8_t*)"Waiting for start signal on PC0...\r\n", &USART1_PORT);
 
     //Initialize arrays for tracking motion
     float gyroData[3] = {0}; // Angular rates (X,Y,Z) in degrees/second
@@ -191,6 +195,10 @@ int main(void)
     // Servo pulse width values
     uint32_t pan_pulse, tilt_pulse;
 
+    // Flag for tracking start signal
+    uint8_t start_signal_received = 0;
+    uint32_t last_status_time = Custom_GetTick();
+
     // Infinite loop
     while (1)
     {
@@ -199,18 +207,29 @@ int main(void)
         lastTime = Custom_GetTick();
         uint32_t currentTime = Custom_GetTick();
 
+        if (!start_signal_received && BoardComm_CheckForStartSignal()){
+            start_signal_received = 1;
+            PTU_EnableMovement();
+            SerialOutputString((uint8_t*)"Start signal received! PTU movement enabled.\r\n", &USART1_PORT);
+        }
+
         // Check LDR for level reset conditions
-        Gyro_HandleLevelRestart();
+        //Gyro_HandleLevelRestart();
 
         // Read gyroscope data
         Gyro_ReadXYZ(gyroData);
 
+        // Process any received commands - fixed function name
+        BoardComm_Update();
+
         // Check button and update movement status
-        PTU_CheckButton();
+        if (start_signal_received){
+            PTU_CheckButton();
+        }
 
         // Process gyro data and control servos only if movement is active and no reset required
-        if (PTU_IsMovementActive()) {
-        	 //&& !LDR_IsResetRequired())
+        if (start_signal_received && PTU_IsMovementActive()) {
+             //&& !LDR_IsResetRequired())
             // Process motion data and update servos
             Gyro_ProcessMotionAndUpdateServos(
                 gyroData, angle, deltaTime, currentTime,
@@ -231,8 +250,14 @@ int main(void)
                     SerialOutputString(string_to_send, &USART1_PORT);
                 }
             }
-
-            if (drink_tray_complete) {
+            else if (!start_signal_received) {
+                // Waiting for start signal message (once per second)
+                if (Custom_ElapsedTicks(last_status_time) >= 1000) {
+                    SerialOutputString((uint8_t*)"Waiting for start signal on PC0...\r\n", &USART1_PORT);
+                    last_status_time = Custom_GetTick();
+                }
+            }
+            else if (drink_tray_complete) {
                 // Periodic status message (once per second)
                 if ((Custom_GetTick() % 1000) == 0) {
                     sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",

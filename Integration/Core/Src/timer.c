@@ -1,10 +1,15 @@
 #include "timer.h"
+#include "for_drinks.h"
 
 /* Movement cycle control variables */
 static volatile uint32_t movement_start_time = 0;
 static volatile uint8_t movement_active = 0;
 static volatile uint8_t cycle_count = 0;
 volatile uint8_t drink_tray_complete = 0;
+
+volatile uint32_t custom_tick_count = 0;
+
+//volatile uint8_t level_restart_flag = 0;
 
 static uint8_t jerk_active = 0;
 static uint32_t jerk_start_time = 0;
@@ -53,7 +58,12 @@ void Custom_SysTick_Init(uint32_t ticks_per_second)
     SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk |
                     SysTick_CTRL_TICKINT_Msk   |
                     SysTick_CTRL_ENABLE_Msk;
+
+    custom_tick_count = 0;
 }
+
+
+
 
 /**
   * @brief  Get current tick count using HAL's uwTick
@@ -128,11 +138,18 @@ uint8_t Timer_UpdateMovementStatus(void)
     if (movement_active) {
         if (Custom_ElapsedTicks(movement_start_time) >= 10000) {  // 10 seconds = 10000 ms
             movement_active = 0;
+
+            //level passed successfully so send message 1 to board 2
+            BoardComm_SendCommand(1);
+
             cycle_count++;
 
             /* Check if we've completed all 3 cycles */
             if (cycle_count >= 3) {
                 drink_tray_complete = 1;
+
+                //all levels completed, send message 3 to board 2
+                BoardComm_SendCommand(3);
             }
         }
     }
@@ -322,6 +339,22 @@ void Timer_StopMovement(void)
     movement_active = 0;
 }
 
+
+
+/**
+  * @brief  Restart the current level/cycle without advancing cycle count
+  * @details Used when level_restart_flag is set to make the user retry the level
+  * @retval None
+  */
+/*void Timer_RestartCurrentLevel(void)
+{
+    // Keep the current cycle count, but deactivate movement
+    movement_active = 0;
+
+    // Reset the start time so it's ready for next activation
+    movement_start_time = 0;
+}
+*/
 
 
 /*LDR
