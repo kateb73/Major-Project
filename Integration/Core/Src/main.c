@@ -26,6 +26,7 @@
 #include "serial.h"
 #include "timer.h"
 #include "ptu_control.h"
+#include "adc.h"
 #include <stdlib.h>  // For abs()
 #include <stdio.h>   // For sprintf()
 
@@ -150,7 +151,7 @@ int main(void)
     MX_TIM2_Init();
 
     // Initialize LDR for level reset detection
-    //LDR_Init();
+    LDR_Init();
     initialiseGPIOC();
     BoardComm_Init();
 
@@ -167,9 +168,8 @@ int main(void)
     // Calibrate gyroscope
     Gyro_Calibrate(200);
 
-    // Let the user know calibration is complete
-    SerialOutputString((uint8_t*)"Gyroscope calibration complete\r\n", &USART1_PORT);
-    SerialOutputString((uint8_t*)"Waiting for start signal on PC0...\r\n", &USART1_PORT);
+    LDR_Update();
+
 
     //Initialize arrays for tracking motion
     float gyroData[3] = {0}; // Angular rates (X,Y,Z) in degrees/second

@@ -7,9 +7,8 @@ static volatile uint8_t movement_active = 0;
 static volatile uint8_t cycle_count = 0;
 volatile uint8_t drink_tray_complete = 0;
 
+/* Custom tick counter - already incremented in the existing SysTick_Handler */
 volatile uint32_t custom_tick_count = 0;
-
-//volatile uint8_t level_restart_flag = 0;
 
 static uint8_t jerk_active = 0;
 static uint32_t jerk_start_time = 0;
@@ -34,44 +33,27 @@ static const CycleGainConfig cycle_gains[3] = {
 };
 
 /**
-  * @brief  Initialize SysTick with given frequency using HAL's SysTick handler
+  * @brief  Initialize SysTick with given frequency
   * @param  ticks_per_second: How many ticks per second
   *         (typically use 1000 for millisecond resolution)
   * @retval None
   */
 void Custom_SysTick_Init(uint32_t ticks_per_second)
 {
-    /* Calculate ticks per system clock tick */
-    uint32_t system_clock = SystemCoreClock;
-    uint32_t ticks = system_clock / ticks_per_second;
+    /* Note: We're not configuring SysTick directly here since it's
+       already configured by HAL. This function is kept for compatibility. */
 
-    /* Set reload register */
-    SysTick->LOAD = ticks - 1;
-
-    /* Set priority for SysTick interrupt */
-    NVIC_SetPriority(SysTick_IRQn, (1<<__NVIC_PRIO_BITS) - 1);
-
-    /* Set the current value to 0 */
-    SysTick->VAL = 0;
-
-    /* Enable SysTick IRQ and SysTick Timer */
-    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk |
-                    SysTick_CTRL_TICKINT_Msk   |
-                    SysTick_CTRL_ENABLE_Msk;
-
+    /* Reset the tick counter */
     custom_tick_count = 0;
 }
 
-
-
-
 /**
-  * @brief  Get current tick count using HAL's uwTick
+  * @brief  Get current tick count using custom counter
   * @retval Current tick value
   */
 uint32_t Custom_GetTick(void)
 {
-    return uwTick;
+    return custom_tick_count;
 }
 
 /**
@@ -212,7 +194,6 @@ float Timer_GetCurrentGain(void)
     return current_gain;
 }
 
-
 /**
   * @brief  Generate a pseudo-random number using Linear Congruential Generator
   * @retval Random number between -1.0 and 1.0
@@ -230,7 +211,6 @@ float Timer_GetRandomNoise(void)
   * @brief  Get noise amplitude based on current gain level
   * @retval Noise amplitude (0.0 to max_noise_amplitude)
   */
-
 float Timer_GetNoiseAmplitude(void)
 {
     /* Maximum noise in degrees/second - increased from 3.0f */
@@ -244,6 +224,11 @@ float Timer_GetNoiseAmplitude(void)
     return max_noise_amplitude * (current_gain * current_gain / 0.36f);
 }
 
+/**
+  * @brief  Get the start gain for a specific cycle
+  * @param  cycle: Cycle number (0-2)
+  * @retval Start gain value for the specified cycle
+  */
 float Timer_GetCycleStartGain(uint8_t cycle)
 {
     /* Make sure cycle is within valid range */
@@ -269,6 +254,11 @@ float Timer_GetCycleEndGain(uint8_t cycle)
     return cycle_gains[cycle].end_gain;
 }
 
+/**
+  * @brief  Update jerk values based on current cycle and state
+  * @param  jerk_values: Array to store calculated jerk values
+  * @retval None
+  */
 void Timer_UpdateJerkValues(float* jerk_values)
 {
     uint32_t current_time = Custom_GetTick();
@@ -334,32 +324,17 @@ void Timer_UpdateJerkValues(float* jerk_values)
     }
 }
 
+/**
+  * @brief  Stop movement immediately
+  * @retval None
+  */
 void Timer_StopMovement(void)
 {
     movement_active = 0;
 }
-
-
-
-/**
-  * @brief  Restart the current level/cycle without advancing cycle count
-  * @details Used when level_restart_flag is set to make the user retry the level
-  * @retval None
-  */
-/*void Timer_RestartCurrentLevel(void)
-{
-    // Keep the current cycle count, but deactivate movement
-    movement_active = 0;
-
-    // Reset the start time so it's ready for next activation
-    movement_start_time = 0;
-}
-*/
-
 
 /*LDR
  * light on - 1.26 kohms
  * light off - 10.8 kohms
  *
  */
-
