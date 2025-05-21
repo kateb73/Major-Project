@@ -1,6 +1,10 @@
 #include "stm32f303xc.h"
 #include "initialise.h"
 
+volatile uint8_t transmitting = 0;
+volatile uint8_t age_check = 0;
+volatile uint8_t last_age = 0;
+
 // enable the clocks for desired peripherals (GPIOA, C and E)
 void enable_clocks() {
 	RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOCEN | RCC_AHBENR_GPIOEEN;
@@ -50,3 +54,47 @@ uint16_t ADC_read(void) {
     return (uint16_t) ADC1->DR;           // Return 12-bit result
 }
 
+
+void enable_interrupt() {
+	// Disable the interrupts while messing around with the settings
+	//  otherwise can lead to strange behaviour
+	__disable_irq();
+
+	// Enable the system configuration controller (SYSCFG in RCC)
+	RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
+
+	// External Interrupts details on large manual page 294)
+	// PA0 is on interrupt EXTI0 large manual - page 250
+	// EXTI0 in  SYSCFG_EXTICR1 needs to be 0x00 (SYSCFG_EXTICR1_EXTI0_PA)
+	SYSCFG->EXTICR[0] = SYSCFG_EXTICR1_EXTI0_PA;
+
+	//  Select EXTI0 interrupt on rising edge
+	EXTI->RTSR |= EXTI_RTSR_TR0; // rising edge of EXTI line 0 (includes PA0)
+
+	// set the interrupt from EXTI line 0 as 'not masked' - as in, enable it.
+	EXTI->IMR |= EXTI_IMR_MR0;
+
+	// Tell the NVIC module that EXTI0 interrupts should be handled
+	NVIC_SetPriority(EXTI0_IRQn, 1);  // Set Priority
+	NVIC_EnableIRQ(EXTI0_IRQn);
+
+	// Re-enable all interrupts (now that we are finished)
+	__enable_irq();
+}
+
+void EXTI0_IRQHandler(void) {
+    // Clear pending interrupt flag
+    EXTI->PR |= EXTI_PR_PR0;
+
+    if ((transmitting == 0) && age_check == 0) {
+        transmitting = 1;  // start transmitting
+    }
+
+    else {
+        transmitting = 0;  // stop transmitting
+
+        if (last_age >= 18) {
+        	age_check = 1;
+        }
+    }
+}
