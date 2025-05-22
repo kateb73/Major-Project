@@ -10,10 +10,10 @@ static volatile uint32_t buffer_index = 0;
 static volatile uint8_t rx_complete = 0;
 
 SerialPort USART4_PORT = {
-    USART4,              // USART peripheral
+    UART4,              // USART peripheral
     GPIOC,               // GPIO port for TX and RX
     0x00,
-	RCC_APB1ENR_USART4EN,// USART4 is on APB1
+	RCC_APB1ENR_UART4EN,// USART4 is on APB1
     RCC_AHBENR_GPIOCEN,  // Enable GPIOC
 	0xA00000,            // Pin mask: PC10 and PC11 (TX = PC10, RX = PC11)
 	0xF00000,              // Mode mask for the same pins
@@ -49,10 +49,10 @@ void SerialInitialise(SerialPort *serial_port) {
 void EnableInterrupt() {
 	__disable_irq();
 
-	NVIC_SetPriority(USART4_IRQn, 1); //set the priority of the interrupt
-	NVIC_EnableIRQ(USART4_IRQn);
+	NVIC_SetPriority(UART4_IRQn, 1); //set the priority of the interrupt
+	NVIC_EnableIRQ(UART4_IRQn);
 
-	USART4->CR1 |= USART_CR1_RXNEIE;
+	UART4->CR1 |= USART_CR1_RXNEIE;
 
 	__enable_irq();
 
@@ -60,8 +60,8 @@ void EnableInterrupt() {
 
 // INTERRUPT
 void USART4_EXTI25_IRQHandler(void) {
-    if (USART4->ISR & USART_ISR_RXNE) {
-        uint8_t data = USART4->RDR;
+    if (UART4->ISR & USART_ISR_RXNE) {
+        uint8_t data = UART4->RDR;
 
         if (data == TERMINATOR) {
             rx_complete = 1;

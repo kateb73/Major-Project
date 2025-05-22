@@ -1,6 +1,6 @@
 #include "ptu_control.h"
 #include "timer.h"
-#include "ldr.h"
+
 
 /* Global variables */
 volatile uint8_t g_ptu_movement_enabled = 0;  // Initially disabled

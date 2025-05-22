@@ -1,0 +1,11 @@
+../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	16	static
+../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	16	static
+../Core/Src/adc.c:19:6:ADC_enable_single	8	static
+../Core/Src/adc.c:49:6:TIM2_init	4	static
+../Core/Src/adc.c:58:6:enableInterrupts	8	static,ignoring_inline_asm
+../Core/Src/adc.c:70:6:TIM2_IRQHandler	4	static
+../Core/Src/adc.c:78:6:ADC1_2_IRQHandler	4	static
+../Core/Src/adc.c:90:6:LDR_Init	4	static
+../Core/Src/adc.c:102:9:LDR_IsResetRequired	4	static
+../Core/Src/adc.c:111:6:LDR_ClearResetFlag	4	static
+../Core/Src/adc.c:121:6:LDR_Update	16	static

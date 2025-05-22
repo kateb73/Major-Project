@@ -18,10 +18,11 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "uart.h"
+#include "serial.h"
 #include "initialise.h"
 #include "stdio.h"
 #include "string.h"
+#include "serialise.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -52,9 +53,7 @@ PCD_HandleTypeDef hpcd_USB_FS;
 
 /* USER CODE BEGIN PV */
 
-#define GRAPH_LENGTH 100  // Length of line graph, as in SparkFun example
-uint16_t adc_value = 0;  // Store ADC reading
-char serial_buffer[100]; // Buffer for serial output
+// uint8_t age_check = 0;  // Flag to indicate button press state (0 or 1)
 
 /* USER CODE END PV */
 
@@ -71,29 +70,17 @@ static void MX_USB_PCD_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-void print_line_graph(uint16_t adc_val) {
-    // Map ADC value (0-4095) to position (0-40)
-    int position = (adc_val * GRAPH_LENGTH) / 4095;
+void softpot_serial(uint16_t adc_val) {
+    Data softpot_data;
+    uint8_t softpot_data_packet_buffer[7] = {0};
+    softpot_data.softpot_value = adc_val;
 
+    uint16_t softpot_data_buffer_length = pack_buffer(softpot_data_packet_buffer, SOFTPOT, &softpot_data);
 
-    // Prepare line graph
-    strcpy(serial_buffer, "<"); // Start of graph
-    for (int i = 0; i < GRAPH_LENGTH; i++) {
-        if (i == position) {
-            strcat(serial_buffer, "|");
-        } else {
-            strcat(serial_buffer, "-");
-        }
-    }
-    strcat(serial_buffer, "> (");
-    char adc_str[10];
-    sprintf(adc_str, "%hu", position);
-    strcat(serial_buffer, adc_str);
-    strcat(serial_buffer, " year(s) old)\r\n");
-
-    // Transmit via UART
-    UART1_SendString(serial_buffer);
+    //HAL_GPIO_TogglePin(GPIOE, LD4_Pin);
+    SerialOutputBuffer(softpot_data_packet_buffer, softpot_data_buffer_length, &USART1_PORT);
 }
+
 
 /* USER CODE END 0 */
 
@@ -125,7 +112,9 @@ int main(void)
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
-  MX_GPIO_Init();
+
+  // ************CHANGE TO NON HAL FUNCTIONS*************//
+  //MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
   MX_USB_PCD_Init();
@@ -133,19 +122,10 @@ int main(void)
 
   enable_clocks();
   initialise_board();
+  enable_interrupt();
   ADC_enable();
-  UART1_Init(NULL);
-
-
-  while(1) {
-	  uint16_t value = ADC_read();
-
-	  print_line_graph(value);
-	  HAL_Delay(250);
-
-
-	  // for (volatile int i = 0; i < 500; i++);
-  }
+  SerialInitialise(BAUD_115200, &USART1_PORT, NULL);
+  //UART1_Init(NULL);
 
 
   /* USER CODE END 2 */
@@ -156,8 +136,21 @@ int main(void)
   {
     /* USER CODE END WHILE */
 
-    /* USER CODE BEGIN 3 */
 
+    /* USER CODE BEGIN 3 */
+	  if (transmitting) {
+		  uint16_t value = ADC_read();
+		  softpot_serial(value);
+
+		  // Map ADC value to age
+		  last_age = (value * 100) / 4095;
+
+		  HAL_Delay(250);  // or better, use your own delay function if no HAL
+	  }
+
+
+
+	  //for(;;);
 
   }
   /* USER CODE END 3 */
