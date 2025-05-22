@@ -1,81 +1,169 @@
+/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * @file           : main.c
+  * @brief          : Main program body
+  ******************************************************************************
+  * @attention
+  *
+  * Copyright (c) 2025 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+/* Includes ------------------------------------------------------------------*/
 #include "main.h"
+
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */
 #include "detection.h"
 #include "display.h"
 #include "timer.h"
 #include "pokies.h"
 #include <stdlib.h>
-#include <math.h>
-#include <string.h>
+/* USER CODE END Includes */
 
+/* Private typedef -----------------------------------------------------------*/
+/* USER CODE BEGIN PTD */
+/* USER CODE END PTD */
+
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
+/* USER CODE END PD */
+
+/* Private macro -------------------------------------------------------------*/
+/* USER CODE BEGIN PM */
+/* USER CODE END PM */
+
+/* Private variables ---------------------------------------------------------*/
 TIM_HandleTypeDef htim2;
+
+/* USER CODE BEGIN PV */
 I2C_HandleTypeDef hi2c1;
-SPI_HandleTypeDef hspi1;
-UART_HandleTypeDef huart2;
-PCD_HandleTypeDef hpcd_USB_FS;
 
-static int flash_state = 0;   // 0 = OFF, 1 = ON
+static int flash_state = 0;               // 0 = OFF, 1 = ON
+static uint8_t internal_flag = 0;         // Arm latch when set
+static uint8_t beam_event_triggered = 0;  // Ensure PC9 is latched only once
+/* USER CODE END PV */
 
-void Toggle_Flash_State(void)
-{
-    if (!Detection_IsBeamDetected()) {
-        flash_state = !flash_state;    // only toggle when beam broken
-    } else {
-        flash_state = 0;               // ensure LED off when beam detected
-    }
-}
-
+/* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_TIM2_Init(void);
+/* USER CODE BEGIN PFP */
+static void Toggle_Flash_State(void);
+/* USER CODE END PFP */
 
+/* Private user code ---------------------------------------------------------*/
+/* USER CODE BEGIN 0 */
+/**
+  * @brief  Toggle flash_state for LED flashing callback
+  * @retval None
+  */
+static void Toggle_Flash_State(void)
+{
+    if (!Detection_IsBeamDetected()) {
+        flash_state = !flash_state;  // Toggle only when beam broken
+    } else {
+        flash_state = 0;             // Ensure LED off when beam detected
+    }
+}
+/* USER CODE END 0 */
+
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
 int main(void)
 {
-  int drinks_check = 1;
-  int id_check = 1;
-  int running = 0;
 
+  /* USER CODE BEGIN 1 */
+  /* USER CODE END 1 */
+
+  /* MCU Configuration--------------------------------------------------------*/
+
+  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
+
+  /* USER CODE BEGIN Init */
+  /* USER CODE END Init */
+
+  /* Configure the system clock */
   SystemClock_Config();
 
+  /* USER CODE BEGIN SysInit */
+  /* USER CODE END SysInit */
+
+  /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_TIM2_Init();
-  MX_I2C1_Init();
-  MX_SPI1_Init();
-  MX_USB_PCD_Init();
-  MX_USART2_UART_Init();
-
-  initialiseGPIO();
-  initialiseChestAndLeds();
-
-  srand(HAL_GetTick());
-
+  /* USER CODE BEGIN 2 */
+  // Initialize beam-detection & display
   Detection_Init();
   Display_Init();
-  Timer_Init(50, Toggle_Flash_State);    // 50 ms tick → 10 Hz toggle
+
+  // Timer for LED flashing (50 ms interval)
+  Timer_Init(50, Toggle_Flash_State);
   Timer_Start();
+
+  // Turn on IR emitter
   Detection_SetIRLedState(GPIO_PIN_SET);
 
-  HAL_UART_Transmit(&huart2, (uint8_t *)"UART Initialized\r\n", strlen("UART Initialized\r\n"), HAL_MAX_DELAY);
+  // Initialize pokies hardware and RNG
+  initialiseGPIO();
+  initialiseChestAndLeds();
+  srand(HAL_GetTick());
 
-  while(1) {
- 	  if (pokies_interrupt_flag == 1)
- 	  {
- 		  if (id_check == 0 || running == 1) {
- 			  pokies_interrupt_flag = 0;
- 		  } else {
- 			  running=1;
- 			  if (runPokies(drinks_check) == 1) {
- 				  runWinner();
- 			  }
- 			  pokies_interrupt_flag = 0;
- 			  running=0;
- 		  }
- 	  }
- 	 int is_beam_detected = Detection_IsBeamDetected();
-	 Display_UpdateLedFlashing(is_beam_detected, flash_state);
+  // Pokies state variables
+  int drinks_check = 1;
+  int id_check     = 1;
+  int running      = 0;
+  /* USER CODE END 2 */
 
-	 HAL_Delay(10);
-   }
+  /* Infinite loop */
+  /* USER CODE BEGIN WHILE */
+  while (1)
+  {
+      // 1) Pokies interrupt-driven logic
+      if (pokies_interrupt_flag)
+      {
+          if (id_check == 0 || running)
+          {
+              pokies_interrupt_flag = 0;
+          }
+          else
+          {
+              running = 1;
+              if (runPokies(drinks_check) == 1)
+                  runWinner();
+              pokies_interrupt_flag = 0;
+              running = 0;
+          }
+      }
+
+      // 2) Beam detection & LED flashing
+      int is_beam_detected = Detection_IsBeamDetected();
+      Display_UpdateLedFlashing(is_beam_detected, flash_state);
+
+      // 3) Latch PC9 high forever once armed and beam broken
+      if (internal_flag && !is_beam_detected && !beam_event_triggered)
+      {
+          HAL_GPIO_WritePin(GPIOC, GPIO_PIN_9, GPIO_PIN_SET);
+          beam_event_triggered = 1;
+      }
+
+      // 4) Small delay
+      HAL_Delay(10);
+  }
+    /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
+  /* USER CODE END 3 */
 }
 
 /**
@@ -199,10 +287,14 @@ static void MX_GPIO_Init(void)
                           |LD7_Pin|LD9_Pin|LD10_Pin|LD8_Pin
                           |LD6_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : DRDY_Pin MEMS_INT3_Pin MEMS_INT4_Pin MEMS_INT1_Pin
-                           MEMS_INT2_Pin */
-  GPIO_InitStruct.Pin = DRDY_Pin|MEMS_INT3_Pin|MEMS_INT4_Pin|MEMS_INT1_Pin
-                          |MEMS_INT2_Pin;
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOC, POKIES_LED1_Pin|POKIES_LED2_Pin|POKIES_LED3_Pin|LED_FEEDBACK_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOA, IDFLAG_Pin|IR_LED_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : DRDY_Pin MEMS_INT1_Pin MEMS_INT2_Pin */
+  GPIO_InitStruct.Pin = DRDY_Pin|MEMS_INT1_Pin|MEMS_INT2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
@@ -218,11 +310,32 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : B1_Pin */
-  GPIO_InitStruct.Pin = B1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  /*Configure GPIO pins : POKIES_LED1_Pin POKIES_LED2_Pin POKIES_LED3_Pin */
+  GPIO_InitStruct.Pin = POKIES_LED1_Pin|POKIES_LED2_Pin|POKIES_LED3_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(B1_GPIO_Port, &GPIO_InitStruct);
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : IDFLAG_Pin */
+  GPIO_InitStruct.Pin = IDFLAG_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(IDFLAG_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : IR_LED_Pin */
+  GPIO_InitStruct.Pin = IR_LED_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(IR_LED_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : IR_SENSOR_Pin */
+  GPIO_InitStruct.Pin = IR_SENSOR_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(IR_SENSOR_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : SPI1_SCK_Pin SPI1_MISO_Pin SPI1_MISOA7_Pin */
   GPIO_InitStruct.Pin = SPI1_SCK_Pin|SPI1_MISO_Pin|SPI1_MISOA7_Pin;
@@ -231,6 +344,25 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : POKIES_BUTTON_Pin DRINKS_FLAG_Pin */
+  GPIO_InitStruct.Pin = POKIES_BUTTON_Pin|DRINKS_FLAG_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : CHECK_MESSAGE1_Pin CHECK_MESSAGE2_Pin */
+  GPIO_InitStruct.Pin = CHECK_MESSAGE1_Pin|CHECK_MESSAGE2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : LED_FEEDBACK_Pin */
+  GPIO_InitStruct.Pin = LED_FEEDBACK_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LED_FEEDBACK_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : DM_Pin DP_Pin */
   GPIO_InitStruct.Pin = DM_Pin|DP_Pin;
