@@ -1,0 +1,4 @@
+../Core/Src/detection.c:4:6:Detection_Init	4	static
+../Core/Src/detection.c:11:6:Detection_SetIRLedState	16	static
+../Core/Src/detection.c:16:15:Detection_GetBeamStatus	8	static
+../Core/Src/detection.c:22:5:Detection_IsBeamDetected	8	static

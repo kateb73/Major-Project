@@ -1,10 +1,28 @@
 #include "main.h"
-#include <stdlib.h>
-
-#include <math.h>
+#include "detection.h"
+#include "display.h"
+#include "timer.h"
 #include "pokies.h"
+#include <stdlib.h>
+#include <math.h>
+#include <string.h>
 
 TIM_HandleTypeDef htim2;
+I2C_HandleTypeDef hi2c1;
+SPI_HandleTypeDef hspi1;
+UART_HandleTypeDef huart2;
+PCD_HandleTypeDef hpcd_USB_FS;
+
+static int flash_state = 0;   // 0 = OFF, 1 = ON
+
+void Toggle_Flash_State(void)
+{
+    if (!Detection_IsBeamDetected()) {
+        flash_state = !flash_state;    // only toggle when beam broken
+    } else {
+        flash_state = 0;               // ensure LED off when beam detected
+    }
+}
 
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
@@ -14,18 +32,31 @@ int main(void)
 {
   int drinks_check = 1;
   int id_check = 1;
+  int running = 0;
 
   HAL_Init();
   SystemClock_Config();
+
   MX_GPIO_Init();
   MX_TIM2_Init();
+  MX_I2C1_Init();
+  MX_SPI1_Init();
+  MX_USB_PCD_Init();
+  MX_USART2_UART_Init();
 
   initialiseGPIO();
   initialiseChestAndLeds();
 
   srand(HAL_GetTick());
 
-  int running = 0;
+  Detection_Init();
+  Display_Init();
+  Timer_Init(50, Toggle_Flash_State);    // 50 ms tick → 10 Hz toggle
+  Timer_Start();
+  Detection_SetIRLedState(GPIO_PIN_SET);
+
+  HAL_UART_Transmit(&huart2, (uint8_t *)"UART Initialized\r\n", strlen("UART Initialized\r\n"), HAL_MAX_DELAY);
+
   while(1) {
  	  if (pokies_interrupt_flag == 1)
  	  {
@@ -40,6 +71,10 @@ int main(void)
  			  running=0;
  		  }
  	  }
+ 	 int is_beam_detected = Detection_IsBeamDetected();
+	 Display_UpdateLedFlashing(is_beam_detected, flash_state);
+
+	 HAL_Delay(10);
    }
 }
 
