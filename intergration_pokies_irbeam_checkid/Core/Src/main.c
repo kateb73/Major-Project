@@ -288,10 +288,10 @@ static void MX_GPIO_Init(void)
                           |LD6_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, POKIES_LED1_Pin|POKIES_LED2_Pin|POKIES_LED3_Pin|LED_FEEDBACK_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, IDFLAG_Pin|IR_LED_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, IDFLAG_Pin|IR_LED_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(LED_FEEDBACK_GPIO_Port, LED_FEEDBACK_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : DRDY_Pin MEMS_INT1_Pin MEMS_INT2_Pin */
   GPIO_InitStruct.Pin = DRDY_Pin|MEMS_INT1_Pin|MEMS_INT2_Pin;
@@ -309,13 +309,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : POKIES_LED1_Pin POKIES_LED2_Pin POKIES_LED3_Pin */
-  GPIO_InitStruct.Pin = POKIES_LED1_Pin|POKIES_LED2_Pin|POKIES_LED3_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
   /*Configure GPIO pin : IDFLAG_Pin */
   GPIO_InitStruct.Pin = IDFLAG_Pin;
@@ -344,12 +337,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : POKIES_BUTTON_Pin DRINKS_FLAG_Pin */
-  GPIO_InitStruct.Pin = POKIES_BUTTON_Pin|DRINKS_FLAG_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
   /*Configure GPIO pins : CHECK_MESSAGE1_Pin CHECK_MESSAGE2_Pin */
   GPIO_InitStruct.Pin = CHECK_MESSAGE1_Pin|CHECK_MESSAGE2_Pin;

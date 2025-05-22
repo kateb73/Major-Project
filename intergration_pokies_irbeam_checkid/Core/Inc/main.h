@@ -71,12 +71,6 @@ void Error_Handler(void);
 #define OSC_IN_GPIO_Port GPIOF
 #define OSC_OUT_Pin GPIO_PIN_1
 #define OSC_OUT_GPIO_Port GPIOF
-#define POKIES_LED1_Pin GPIO_PIN_1
-#define POKIES_LED1_GPIO_Port GPIOC
-#define POKIES_LED2_Pin GPIO_PIN_2
-#define POKIES_LED2_GPIO_Port GPIOC
-#define POKIES_LED3_Pin GPIO_PIN_3
-#define POKIES_LED3_GPIO_Port GPIOC
 #define IDFLAG_Pin GPIO_PIN_0
 #define IDFLAG_GPIO_Port GPIOA
 #define IR_LED_Pin GPIO_PIN_2
@@ -89,10 +83,6 @@ void Error_Handler(void);
 #define SPI1_MISO_GPIO_Port GPIOA
 #define SPI1_MISOA7_Pin GPIO_PIN_7
 #define SPI1_MISOA7_GPIO_Port GPIOA
-#define POKIES_BUTTON_Pin GPIO_PIN_4
-#define POKIES_BUTTON_GPIO_Port GPIOC
-#define DRINKS_FLAG_Pin GPIO_PIN_5
-#define DRINKS_FLAG_GPIO_Port GPIOC
 #define LD4_Pin GPIO_PIN_8
 #define LD4_GPIO_Port GPIOE
 #define LD3_Pin GPIO_PIN_9
