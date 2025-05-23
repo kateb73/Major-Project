@@ -1,0 +1,16 @@
+../Core/Src/timer.c:41:6:Custom_SysTick_Init	16	static
+../Core/Src/timer.c:54:10:Custom_GetTick	4	static
+../Core/Src/timer.c:64:6:Custom_Delay	24	static
+../Core/Src/timer.c:78:10:Custom_ElapsedTicks	24	static
+../Core/Src/timer.c:95:7:Custom_ElapsedTime_s	16	static
+../Core/Src/timer.c:104:6:Timer_StartMovementCycle	8	static
+../Core/Src/timer.c:117:9:Timer_UpdateMovementStatus	8	static
+../Core/Src/timer.c:146:9:Timer_GetCycleCount	4	static
+../Core/Src/timer.c:155:6:Timer_ResetCycles	4	static
+../Core/Src/timer.c:166:7:Timer_GetCurrentGain	24	static
+../Core/Src/timer.c:201:7:Timer_GetRandomNoise	4	static
+../Core/Src/timer.c:214:7:Timer_GetNoiseAmplitude	16	static
+../Core/Src/timer.c:232:7:Timer_GetCycleStartGain	16	static
+../Core/Src/timer.c:247:7:Timer_GetCycleEndGain	16	static
+../Core/Src/timer.c:262:6:Timer_UpdateJerkValues	48	static
+../Core/Src/timer.c:331:6:Timer_StopMovement	4	static

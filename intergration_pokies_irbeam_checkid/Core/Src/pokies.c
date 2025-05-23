@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "main.h"
+#include "timer.h"
 #include "stm32f3xx_hal.h"
 #include "pokies.h"
 #include "gpio.h"
@@ -154,23 +155,23 @@ void initialiseChestAndLeds (void) {
 	//get chest servo to 0 as initial position
 	TIM2->CCR1 = 50;
 	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
-	HAL_Delay(680);
+	Custom_Delay(680);
 	HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_1);
 }
 
 void runWinner(void) {
-	HAL_Delay(500);
+	Custom_Delay(500);
 	//open chest
 	TIM2->CCR1 = 200;
 	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
-	HAL_Delay(680);
+	Custom_Delay(680);
 	HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_1);
 	//infinite loop of flashing LEDs
 	while(1){
 	  shiftOut3Bytes(0xAA,0xAA,0xAA);
-	  HAL_Delay(600);
+	  Custom_Delay(600);
 	  shiftOut3Bytes(0x55,0x55,0x55);
-	  HAL_Delay(600);
+	  Custom_Delay(600);
 	 }
 }
 
@@ -257,7 +258,7 @@ int runPokies(int successOrFail) {
         currentLED2 = (currentLED2 + 1) % 6;
         currentLED3 = (currentLED3 + 1) % 6;
 
-        HAL_Delay(generateDelay(delayTimes[step])); //delay for the current delay time
+        Custom_Delay(generateDelay(delayTimes[step])); //delay for the current delay time
     }
 
     if (successOrFail == 2) {

@@ -9,7 +9,7 @@ TIM_HandleTypeDef htim2;
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_TIM2_Init(void);
-/*
+
 int main(void)
 {
   HAL_Init();
@@ -26,8 +26,8 @@ int main(void)
 
   while (1);  // Skip all interrupt logic
 }
-*/
 
+/*
 int main(void)
 {
 	//initialised as 1 to run pokies
@@ -67,7 +67,7 @@ int main(void)
  	  }
    }
 }
-
+*/
 /**
   * @brief System Clock Configuration
   * @retval None
