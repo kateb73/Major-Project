@@ -120,8 +120,8 @@ int main(void)
   srand(HAL_GetTick());
 
   // Pokies state variables
-  int drinks_check = 1;
-  int id_check     = 1;
+  int drinks_check = 0;
+  int id_check     = 0;
   int running      = 0;
   /* USER CODE END 2 */
 
@@ -146,17 +146,22 @@ int main(void)
           }
       }
 
-      // 2) Beam detection & LED flashing
       int is_beam_detected = Detection_IsBeamDetected();
-      Display_UpdateLedFlashing(is_beam_detected, flash_state);
 
-      // 3) Latch PC9 high forever once armed and beam broken
-      if (internal_flag && !is_beam_detected && !beam_event_triggered)
-      {
-          HAL_GPIO_WritePin(GPIOC, GPIO_PIN_9, GPIO_PIN_SET);
-          beam_event_triggered = 1;
+      if (id_check == 0) {
+          if (!is_beam_detected) {
+              // Flash PC8 according to flash_state (toggled by timer)
+              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_8, flash_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
+          } else {
+              // Beam detected: turn off PC8
+              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_8, GPIO_PIN_RESET);
+          }
+      } else if (id_check == 1) {
+          if (!is_beam_detected && !beam_event_triggered) {
+              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_9, GPIO_PIN_SET);  // Latch PC9 high
+              beam_event_triggered = 1;
+          }
       }
-
       // 4) Small delay
       HAL_Delay(10);
   }
