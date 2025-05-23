@@ -9,7 +9,24 @@ TIM_HandleTypeDef htim2;
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_TIM2_Init(void);
+/*
+{
+  HAL_Init();
+  SystemClock_Config();
+  MX_GPIO_Init();
+  MX_TIM2_Init();
 
+  initialiseGPIO();
+  initialiseChestAndLeds();
+  sendIDFlag(0);
+  srand(HAL_GetTick());
+
+  // Bypass interrupt logic, call runPokies directly
+  runPokies(1);  // try with 1 (can win) and 0 (force loss)
+
+  while (1);
+}
+*/
 
 int main(void)
 {

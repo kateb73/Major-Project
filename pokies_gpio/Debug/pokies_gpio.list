@@ -29,9 +29,9 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   ALLOC
  12 .ARM.attributes 00000030  00000000  00000000  00008068  2**0
                   CONTENTS, READONLY
- 13 .debug_info   0000a8b7  00000000  00000000  00008098  2**0
+ 13 .debug_info   0000a8b8  00000000  00000000  00008098  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 14 .debug_abbrev 00001bf8  00000000  00000000  0001294f  2**0
+ 14 .debug_abbrev 00001bf8  00000000  00000000  00012950  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  15 .debug_aranges 00000b00  00000000  00000000  00014548  2**3
                   CONTENTS, READONLY, DEBUGGING, OCTETS
@@ -39,11 +39,11 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  17 .debug_macro  0001e92c  00000000  00000000  000158ae  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_line   0000d0a7  00000000  00000000  000341da  2**0
+ 18 .debug_line   0000d0a8  00000000  00000000  000341da  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    000b4e32  00000000  00000000  00041281  2**0
+ 19 .debug_str    000b4e32  00000000  00000000  00041282  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000043  00000000  00000000  000f60b3  2**0
+ 20 .comment      00000043  00000000  00000000  000f60b4  2**0
                   CONTENTS, READONLY
  21 .debug_frame  00003b10  00000000  00000000  000f60f8  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
@@ -1093,9 +1093,9 @@ void sendIDFlag(int flag) {
 	...
 
 08000c9c <main>:
-static void MX_GPIO_Init(void);
-static void MX_TIM2_Init(void);
-
+  while (1);
+}
+*/
 
 int main(void)
 {
