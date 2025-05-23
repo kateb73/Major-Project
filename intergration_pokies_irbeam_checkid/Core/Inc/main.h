@@ -71,8 +71,6 @@ void Error_Handler(void);
 #define OSC_IN_GPIO_Port GPIOF
 #define OSC_OUT_Pin GPIO_PIN_1
 #define OSC_OUT_GPIO_Port GPIOF
-#define IDFLAG_Pin GPIO_PIN_0
-#define IDFLAG_GPIO_Port GPIOA
 #define IR_LED_Pin GPIO_PIN_2
 #define IR_LED_GPIO_Port GPIOA
 #define IR_SENSOR_Pin GPIO_PIN_3

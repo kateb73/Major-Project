@@ -18,7 +18,7 @@ def unpack_buffer(buffer):
         return True, message_type, data_length, softpot_value
     return False, None, None, None
 
-ser = serial.Serial('/dev/tty.usbmodem103', 115200, timeout=1)  # Adjust COM port
+ser = serial.Serial('COM4', 115200, timeout=1)  # Adjust COM port
 ser.flushInput()  # Clear input buffer
 time.sleep(1)  # Wait for microcontroller to stabilize
 

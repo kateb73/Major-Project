@@ -24,8 +24,14 @@
 #include "detection.h"
 #include "display.h"
 #include "timer.h"
+#include "initialise.h"
+#include "serialise.h"
+#include "serial.h"
 #include "pokies.h"
 #include <stdlib.h>
+#include "stdio.h"
+#include "string.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,6 +51,8 @@ TIM_HandleTypeDef htim2;
 
 /* USER CODE BEGIN PV */
 I2C_HandleTypeDef hi2c1;
+TIM_HandleTypeDef htim2;
+
 
 static int flash_state = 0;               // 0 = OFF, 1 = ON
 static uint8_t internal_flag = 0;         // Arm latch when set
@@ -72,6 +80,17 @@ static void Toggle_Flash_State(void)
     } else {
         flash_state = 0;             // Ensure LED off when beam detected
     }
+}
+
+void softpot_serial(uint16_t adc_val) {
+    Data softpot_data;
+    uint8_t softpot_data_packet_buffer[7] = {0};
+    softpot_data.softpot_value = adc_val;
+
+    uint16_t softpot_data_buffer_length = pack_buffer(softpot_data_packet_buffer, SOFTPOT, &softpot_data);
+
+    //HAL_GPIO_TogglePin(GPIOE, LD4_Pin);
+    SerialOutputBuffer(softpot_data_packet_buffer, softpot_data_buffer_length, &USART1_PORT);
 }
 /* USER CODE END 0 */
 
@@ -104,6 +123,11 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   // Initialize beam-detection & display
+  enable_clocks();
+  initialise_board();
+  enable_interrupt();
+  ADC_enable();
+
   Detection_Init();
   Display_Init();
 
@@ -121,7 +145,6 @@ int main(void)
 
   // Pokies state variables
   int drinks_check = 0;
-  int id_check     = 0;
   int running      = 0;
   /* USER CODE END 2 */
 
@@ -129,10 +152,16 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-      // 1) Pokies interrupt-driven logic
+	  if (transmitting) {
+			  uint16_t value = ADC_read();
+			  softpot_serial(value);
+			  last_age = (value * 100) / 4095;
+			  HAL_Delay(250);
+		  }
+	  // 1) Pokies interrupt-driven logic
       if (pokies_interrupt_flag)
       {
-          if (id_check == 0 || running)
+          if (age_check == 0 || running)
           {
               pokies_interrupt_flag = 0;
           }
@@ -148,7 +177,7 @@ int main(void)
 
       int is_beam_detected = Detection_IsBeamDetected();
 
-      if (id_check == 0) {
+      if (age_check == 0) {
           if (!is_beam_detected) {
               // Flash PC8 according to flash_state (toggled by timer)
               HAL_GPIO_WritePin(GPIOC, GPIO_PIN_8, flash_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
@@ -156,7 +185,7 @@ int main(void)
               // Beam detected: turn off PC8
               HAL_GPIO_WritePin(GPIOC, GPIO_PIN_8, GPIO_PIN_RESET);
           }
-      } else if (id_check == 1) {
+      } else if (age_check == 1) {
           if (!is_beam_detected && !beam_event_triggered) {
               HAL_GPIO_WritePin(GPIOC, GPIO_PIN_9, GPIO_PIN_SET);  // Latch PC9 high
               beam_event_triggered = 1;
@@ -293,7 +322,7 @@ static void MX_GPIO_Init(void)
                           |LD6_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, IDFLAG_Pin|IR_LED_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(IR_LED_GPIO_Port, IR_LED_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(LED_FEEDBACK_GPIO_Port, LED_FEEDBACK_Pin, GPIO_PIN_RESET);
@@ -315,12 +344,11 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : IDFLAG_Pin */
-  GPIO_InitStruct.Pin = IDFLAG_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  /*Configure GPIO pin : PA0 */
+  GPIO_InitStruct.Pin = GPIO_PIN_0;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  HAL_GPIO_Init(IDFLAG_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : IR_LED_Pin */
   GPIO_InitStruct.Pin = IR_LED_Pin;
