@@ -10,6 +10,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_TIM2_Init(void);
 /*
+int main(void)
 {
   HAL_Init();
   SystemClock_Config();
@@ -21,10 +22,9 @@ static void MX_TIM2_Init(void);
   sendIDFlag(0);
   srand(HAL_GetTick());
 
-  // Bypass interrupt logic, call runPokies directly
-  runPokies(1);  // try with 1 (can win) and 0 (force loss)
+  runPokies(1);  // Test directly
 
-  while (1);
+  while (1);  // Skip all interrupt logic
 }
 */
 
