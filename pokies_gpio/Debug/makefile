@@ -60,8 +60,8 @@ all: main-build
 main-build: pokies_gpio.elf secondary-outputs
 
 # Tool invocations
-pokies_gpio.elf pokies_gpio.map: $(OBJS) $(USER_OBJS) /Users/gbm746/Documents/STMFiles/pokies_gpio/STM32F303VCTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "pokies_gpio.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/Users/gbm746/Documents/STMFiles/pokies_gpio/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="pokies_gpio.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+pokies_gpio.elf pokies_gpio.map: $(OBJS) $(USER_OBJS) C:\Users\61488\OneDrive\Documents\GitHub\Major-Project\pokies_gpio\STM32F303VCTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "pokies_gpio.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\61488\OneDrive\Documents\GitHub\Major-Project\pokies_gpio\STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="pokies_gpio.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

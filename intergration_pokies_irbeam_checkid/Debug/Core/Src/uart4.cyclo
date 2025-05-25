@@ -1,9 +1,0 @@
-../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	2
-../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	2
-../Core/Src/uart4.c:41:6:SerialInitialise	1
-../Core/Src/uart4.c:64:6:EnableUART4Interrupt	1
-../Core/Src/uart4.c:77:6:UART4_IRQHandler	5
-../Core/Src/uart4.c:94:9:UART4_IsReceiveComplete	1
-../Core/Src/uart4.c:98:7:UART4_GetReceivedString	2
-../Core/Src/uart4.c:109:6:SerialOutputChar	2
-../Core/Src/uart4.c:116:6:SerialOutputString	2

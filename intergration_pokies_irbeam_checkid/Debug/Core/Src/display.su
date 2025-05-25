@@ -1,0 +1,2 @@
+../Core/Src/display.c:4:6:Display_Init	4	static
+../Core/Src/display.c:13:6:Display_UpdateLedFlashing	24	static

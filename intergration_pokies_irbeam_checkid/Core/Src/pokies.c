@@ -1,23 +1,33 @@
 #include <stdlib.h>
 #include <math.h>
 #include "main.h"
+#include "timer.h"
 #include "stm32f3xx_hal.h"
 #include "pokies.h"
+#include "gpio.h"
 
 extern TIM_HandleTypeDef htim2; //tim2 definition for pwm for motor
 
 //variables
 volatile int pokies_interrupt_flag = 0;  //flag for interrupt to be checked in while loop
+volatile int drinks_interrupt_flag = 0;  //flag for interrupt to be checked in while loop
 volatile int last_pokies_interrupt_time = 0;  //used for debouncing button press
+volatile int last_drinks_interrupt_time = 0;  //used for debouncing button press
 
-void (*EXTI0_Callback)(void) = 0;
+void (*EXTI4_Callback)(void) = 0;
+void (*EXTI5_Callback)(void) = 0;
 
-//set callback for EXTI0 interrupt
-void EXTI0_RegisterCallback(void (*callback)(void)) {
-    EXTI0_Callback = callback;
+//set callback for EXTI4 interrupt
+void EXTI4_RegisterCallback(void (*callback)(void)) {
+    EXTI4_Callback = callback;
 }
 
-void pushButtonHandler(void) {
+//set callback for EXTI5 interrupt
+void EXTI5_RegisterCallback(void (*callback)(void)) {
+    EXTI5_Callback = callback;
+}
+
+void pokiesButtonHandler(void) {
     int current_time = HAL_GetTick();
     if (current_time - last_pokies_interrupt_time > 200)  // debounce 200ms
     {
@@ -26,48 +36,86 @@ void pushButtonHandler(void) {
     }
 }
 
-void EXTI0_IRQHandler(void) {
-    if (EXTI->PR & EXTI_PR_PR0) {
-        EXTI->PR |= EXTI_PR_PR0;  // Clear the interrupt pending bit
+void drinksButtonHandler(void) {
+    int current_time = HAL_GetTick();
+    if (current_time - last_drinks_interrupt_time > 200)  // debounce 200ms
+    {
+      drinks_interrupt_flag = 1; //set flag
+      last_drinks_interrupt_time = current_time;
+    }
+}
 
-        if (EXTI0_Callback) {
-            EXTI0_Callback();  // Call the user-defined callback
+void EXTI4_IRQHandler(void) {
+    if (EXTI->PR & EXTI_PR_PR4) {
+        EXTI->PR |= EXTI_PR_PR4;  // Clear the interrupt pending bit
+
+        if (EXTI4_Callback) {
+            EXTI4_Callback();  // Call the user-defined callback
         }
     }
 }
 
-//initialise PC0,1,2,3
-void initialiseGPIO(void) {
-	RCC->AHBENR |= RCC_AHBENR_GPIOCEN;    //activating GPIOC clock
-	// Set output mode (01) for PC1, PC2, PC3
-	GPIOC->MODER |=  ((0x1 << 2) | (0x1 << 4) | (0x1 << 6));
-	// Set high speed (11) for PC0, PC1, PC2, PC3
-	GPIOC->OSPEEDR |=  ((0x3 << 0) | (0x3 << 2) | (0x3 << 4) | (0x3 << 6));
+void EXTI9_5_IRQHandler(void) {
+    if (EXTI->PR & EXTI_PR_PR5) {
+        EXTI->PR |= EXTI_PR_PR5;  // Clear the interrupt pending bit
 
-	__disable_irq();  // Temporarily disable global interrupts for safe setup
-
-	RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;  // Enable clock for System Configuration Controller
-
-	SYSCFG->EXTICR[0] = SYSCFG_EXTICR1_EXTI0_PC;  // Set EXTI0 mode to GPIOC pin 0 (PC0)
-
-	EXTI->RTSR |= EXTI_RTSR_TR0;  // Enable rising edge trigger for EXTI0
-	EXTI->IMR  |= EXTI_IMR_MR0;   // Enable EXTI0 line
-
-	NVIC_SetPriority(EXTI0_IRQn, 1);  // Set interrupt priority (1 is medium-high)
-	NVIC_EnableIRQ(EXTI0_IRQn);      // Enable EXTI0 interrupt in the NVIC
-
-	__enable_irq();  // Re-enable global interrupts
-
-	EXTI0_RegisterCallback(pushButtonHandler);
+        if (EXTI5_Callback) {
+            EXTI5_Callback();  // Call the user-defined callback
+        }
+    }
 }
 
-// Write a pin value on GPIOC (pinNumber: 0-15, value: 0 or 1)
-void GPIOC_WritePin(uint8_t pinNumber, uint8_t value) {
-    if (value) {
-        GPIOC->BSRR = (1 << pinNumber);       // Set pin high
-    } else {
-        GPIOC->BSRR = (1 << (pinNumber + 16)); // Set pin low (reset)
-    }
+//initialise PC1,2,3,4,5
+void initialiseGPIO(void) {
+    RCC->AHBENR |= RCC_AHBENR_GPIOCEN;    // Enable GPIOC clock
+
+    // Clear mode bits for PC0, PC1, PC2, and PC3
+    GPIOC->MODER &= ~((0x3 << (0 * 2)) | (0x3 << (1 * 2)) | (0x3 << (2 * 2)) | (0x3 << (3 * 2)));
+
+    // Set PC0, PC1, PC2, and PC3 to output mode (01)
+    GPIOC->MODER |=  ((0x1 << (0 * 2)) | (0x1 << (1 * 2)) | (0x1 << (2 * 2)) | (0x1 << (3 * 2)));
+
+    GPIOC->OSPEEDR |= ((0x3 << 0)  |  // PC0
+    				   (0x3 << 2)   |  // PC1
+                       (0x3 << 4)   |  // PC2
+                       (0x3 << 6)   |  // PC3
+                       (0x3 << 8)   |  // PC4
+                       (0x3 << 10)  |  // PC5
+                       (0x3 << 12)  |  // PC6
+                       (0x3 << 14));   // PC7
+                       // High speed
+
+    // Set PC4, PC5, PC6, and PC7 to input mode
+    GPIOC->MODER &= ~((0x3 << (4 * 2)) | (0x3 << (5 * 2)) | (0x3 << (6 * 2)) | (0x3 << (7 * 2)));
+
+
+
+    __disable_irq();  // Disable interrupts during config
+
+    RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;  // Enable SYSCFG clock
+
+    // Map EXTI4 to PC4
+    SYSCFG->EXTICR[1] &= ~(0xF << 0);
+    SYSCFG->EXTICR[1] |= SYSCFG_EXTICR2_EXTI4_PC;
+
+    // Map EXTI5 to PC1
+    SYSCFG->EXTICR[1] &= ~(0xF << 4);
+    SYSCFG->EXTICR[1] |= SYSCFG_EXTICR2_EXTI5_PC;
+
+    // Configure EXTI4 and EXTI5
+    EXTI->RTSR |= EXTI_RTSR_TR4 | EXTI_RTSR_TR5; // Rising edge
+    EXTI->IMR  |= EXTI_IMR_MR4 | EXTI_IMR_MR5;   // Unmask
+
+    NVIC_SetPriority(EXTI4_IRQn, 1);      // EXTI4 priority
+    NVIC_EnableIRQ(EXTI4_IRQn);          // Enable EXTI4
+
+    NVIC_SetPriority(EXTI9_5_IRQn, 2);    // EXTI5 shared handler
+    NVIC_EnableIRQ(EXTI9_5_IRQn);        // Enable EXTI5
+
+    __enable_irq();  // Re-enable global interrupts
+
+    EXTI4_RegisterCallback(pokiesButtonHandler);
+    EXTI5_RegisterCallback(drinksButtonHandler);
 }
 
 // Pulse pin on GPIOC: set high then immediately low
@@ -107,23 +155,23 @@ void initialiseChestAndLeds (void) {
 	//get chest servo to 0 as initial position
 	TIM2->CCR1 = 50;
 	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
-	HAL_Delay(680);
+	Custom_Delay(680);
 	HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_1);
 }
 
 void runWinner(void) {
-	HAL_Delay(500);
+	Custom_Delay(500);
 	//open chest
 	TIM2->CCR1 = 200;
 	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
-	HAL_Delay(680);
+	Custom_Delay(680);
 	HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_1);
 	//infinite loop of flashing LEDs
 	while(1){
 	  shiftOut3Bytes(0xAA,0xAA,0xAA);
-	  HAL_Delay(600);
+	  Custom_Delay(600);
 	  shiftOut3Bytes(0x55,0x55,0x55);
-	  HAL_Delay(600);
+	  Custom_Delay(600);
 	 }
 }
 
@@ -210,7 +258,7 @@ int runPokies(int successOrFail) {
         currentLED2 = (currentLED2 + 1) % 6;
         currentLED3 = (currentLED3 + 1) % 6;
 
-        HAL_Delay(generateDelay(delayTimes[step])); //delay for the current delay time
+        Custom_Delay(generateDelay(delayTimes[step])); //delay for the current delay time
     }
 
     if (successOrFail == 2) {

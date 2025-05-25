@@ -34,34 +34,34 @@ $(wildcard ../makefile.init) \
 $(wildcard ../makefile.targets) \
 
 
-BUILD_ARTIFACT_NAME := pokies_gpio
+BUILD_ARTIFACT_NAME := intergration_pokies_irbeam_checkid
 BUILD_ARTIFACT_EXTENSION := elf
 BUILD_ARTIFACT_PREFIX :=
 BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ARTIFACT_EXTENSION),.$(BUILD_ARTIFACT_EXTENSION),)
 
 # Add inputs and outputs from these tool invocations to the build variables 
 EXECUTABLES += \
-pokies_gpio.elf \
+intergration_pokies_irbeam_checkid.elf \
 
 MAP_FILES += \
-pokies_gpio.map \
+intergration_pokies_irbeam_checkid.map \
 
 SIZE_OUTPUT += \
 default.size.stdout \
 
 OBJDUMP_LIST += \
-pokies_gpio.list \
+intergration_pokies_irbeam_checkid.list \
 
 
 # All Target
 all: main-build
 
 # Main-build Target
-main-build: pokies_gpio.elf secondary-outputs
+main-build: intergration_pokies_irbeam_checkid.elf secondary-outputs
 
 # Tool invocations
-pokies_gpio.elf pokies_gpio.map: $(OBJS) $(USER_OBJS) C:\Users\61488\OneDrive\Documents\GitHub\Major-Project\pokies_gpio\STM32F303VCTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "pokies_gpio.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\61488\OneDrive\Documents\GitHub\Major-Project\pokies_gpio\STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="pokies_gpio.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+intergration_pokies_irbeam_checkid.elf intergration_pokies_irbeam_checkid.map: $(OBJS) $(USER_OBJS) C:\Users\61488\OneDrive\Documents\GitHub\Major-Project\intergration_pokies_irbeam_checkid\STM32F303VCTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "intergration_pokies_irbeam_checkid.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\61488\OneDrive\Documents\GitHub\Major-Project\intergration_pokies_irbeam_checkid\STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="intergration_pokies_irbeam_checkid.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
@@ -70,14 +70,14 @@ default.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
 	@echo 'Finished building: $@'
 	@echo ' '
 
-pokies_gpio.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "pokies_gpio.list"
+intergration_pokies_irbeam_checkid.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "intergration_pokies_irbeam_checkid.list"
 	@echo 'Finished building: $@'
 	@echo ' '
 
 # Other Targets
 clean:
-	-$(RM) default.size.stdout pokies_gpio.elf pokies_gpio.list pokies_gpio.map
+	-$(RM) default.size.stdout intergration_pokies_irbeam_checkid.elf intergration_pokies_irbeam_checkid.list intergration_pokies_irbeam_checkid.map
 	-@echo ' '
 
 secondary-outputs: $(SIZE_OUTPUT) $(OBJDUMP_LIST)

@@ -1,0 +1,8 @@
+../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	2
+../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	2
+../Core/Src/initialise.c:9:6:enable_clocks	1
+../Core/Src/initialise.c:14:6:initialise_board	1
+../Core/Src/initialise.c:21:6:ADC_enable	3
+../Core/Src/initialise.c:52:10:ADC_read	2
+../Core/Src/initialise.c:58:6:enable_interrupt	1
+../Core/Src/initialise.c:85:6:EXTI0_IRQHandler	4

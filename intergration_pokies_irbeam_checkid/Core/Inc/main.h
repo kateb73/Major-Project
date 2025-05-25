@@ -63,10 +63,6 @@ void Error_Handler(void);
 #define DRDY_GPIO_Port GPIOE
 #define CS_I2C_SPI_Pin GPIO_PIN_3
 #define CS_I2C_SPI_GPIO_Port GPIOE
-#define MEMS_INT3_Pin GPIO_PIN_4
-#define MEMS_INT3_GPIO_Port GPIOE
-#define MEMS_INT4_Pin GPIO_PIN_5
-#define MEMS_INT4_GPIO_Port GPIOE
 #define OSC32_IN_Pin GPIO_PIN_14
 #define OSC32_IN_GPIO_Port GPIOC
 #define OSC32_OUT_Pin GPIO_PIN_15
@@ -75,8 +71,10 @@ void Error_Handler(void);
 #define OSC_IN_GPIO_Port GPIOF
 #define OSC_OUT_Pin GPIO_PIN_1
 #define OSC_OUT_GPIO_Port GPIOF
-#define B1_Pin GPIO_PIN_0
-#define B1_GPIO_Port GPIOA
+#define IR_LED_Pin GPIO_PIN_2
+#define IR_LED_GPIO_Port GPIOA
+#define IR_SENSOR_Pin GPIO_PIN_3
+#define IR_SENSOR_GPIO_Port GPIOA
 #define SPI1_SCK_Pin GPIO_PIN_5
 #define SPI1_SCK_GPIO_Port GPIOA
 #define SPI1_MISO_Pin GPIO_PIN_6
@@ -99,6 +97,12 @@ void Error_Handler(void);
 #define LD8_GPIO_Port GPIOE
 #define LD6_Pin GPIO_PIN_15
 #define LD6_GPIO_Port GPIOE
+#define CHECK_MESSAGE1_Pin GPIO_PIN_6
+#define CHECK_MESSAGE1_GPIO_Port GPIOC
+#define CHECK_MESSAGE2_Pin GPIO_PIN_7
+#define CHECK_MESSAGE2_GPIO_Port GPIOC
+#define LED_FEEDBACK_Pin GPIO_PIN_8
+#define LED_FEEDBACK_GPIO_Port GPIOC
 #define DM_Pin GPIO_PIN_11
 #define DM_GPIO_Port GPIOA
 #define DP_Pin GPIO_PIN_12

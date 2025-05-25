@@ -10,7 +10,24 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_TIM2_Init(void);
 
+int main(void)
+{
+  HAL_Init();
+  SystemClock_Config();
+  MX_GPIO_Init();
+  MX_TIM2_Init();
 
+  initialiseGPIO();
+  initialiseChestAndLeds();
+  sendIDFlag(0);
+  srand(HAL_GetTick());
+
+  runPokies(1);  // Test directly
+
+  while (1);  // Skip all interrupt logic
+}
+
+/*
 int main(void)
 {
 	//initialised as 1 to run pokies
@@ -50,7 +67,7 @@ int main(void)
  	  }
    }
 }
-
+*/
 /**
   * @brief System Clock Configuration
   * @retval None

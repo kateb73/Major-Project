@@ -39,15 +39,15 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  17 .debug_macro  00015acf  00000000  00000000  000033ca  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_line   00000e12  00000000  00000000  00018e99  2**0
+ 18 .debug_line   00000ee0  00000000  00000000  00018e99  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    00076357  00000000  00000000  00019cab  2**0
+ 19 .debug_str    0007635c  00000000  00000000  00019d79  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000043  00000000  00000000  00090002  2**0
+ 20 .comment      00000043  00000000  00000000  000900d5  2**0
                   CONTENTS, READONLY
- 21 .debug_frame  000001b4  00000000  00000000  00090048  2**2
+ 21 .debug_frame  000001b4  00000000  00000000  00090118  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 22 .debug_line_str 00000061  00000000  00000000  000901fc  2**0
+ 22 .debug_line_str 00000066  00000000  00000000  000902cc  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
