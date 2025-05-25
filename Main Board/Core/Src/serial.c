@@ -105,8 +105,24 @@ void SerialInitialise(uint32_t baudRate, SerialPort *serial_port, void (*complet
     RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
     RCC->AHBENR |= serial_port->MaskAHBENR;
 
+    /*
     serial_port->GPIO->MODER = serial_port->SerialPinModeValue;
     serial_port->GPIO->OSPEEDR = serial_port->SerialPinSpeedValue;
+    */
+
+    GPIO_TypeDef *GPIOx = serial_port->GPIO;
+
+    // 1) Clear PC4 & PC5 mode bits
+    GPIOx->MODER   &= ~((0x3 << (4*2)) | (0x3 << (5*2)));
+    // 2) Set PC4 & PC5 to Alternate-Function mode (10)
+    GPIOx->MODER   |=  ((0x2 << (4*2)) | (0x2 << (5*2)));
+
+    // 3) Clear PC4 & PC5 speed bits
+    GPIOx->OSPEEDR &= ~((0x3 << (4*2)) | (0x3 << (5*2)));
+    // 4) Set PC4 & PC5 speed from SerialPinSpeedValue
+    GPIOx->OSPEEDR |=   (serial_port->SerialPinSpeedValue
+                       & ((0x3 << (4*2)) | (0x3 << (5*2))));
+
     serial_port->GPIO->AFR[0] |= serial_port->SerialPinAlternatePinValueLow;
     serial_port->GPIO->AFR[1] |= serial_port->SerialPinAlternatePinValueHigh;
 

@@ -124,16 +124,11 @@ int main(void)
   breakbeam_gpio_init();
   timer_init();
 
-  initialiseGPIOC();
-  BoardComm_Init();
-  BoardComm_SetupStrobeInterrupt();
+  //SerialInitialise(BAUD_115200, &USART1_PORT, NULL);
 
-
+  age_check_comm_init();
   SerialInitialise(BAUD_115200, &USART1_PORT, NULL);
 
-  static uint8_t id_check_sent = 0;
-  static uint8_t previous_age_check = 0;
-  uint8_t string_to_send[64];
 
 
   /* USER CODE END 2 */
@@ -146,68 +141,11 @@ int main(void)
 
 
     /* USER CODE BEGIN 3 */
-
 	  age_check = 1;
 
-	  // Check if age_check has become 1 and we haven't sent the signal yet
-	  if (age_check == 1 && !id_check_sent) {
-	          // ID check is complete - send start signal to Board 1
-	     BoardComm_SendStartSignal();
-	     id_check_sent = 1;
+	  set_age_check_signal(age_check);
 
-	     sprintf((char*)string_to_send, "ID check complete! Start signal sent to Board 1.\r\n");
-	     SerialOutputString(string_to_send, &USART1_PORT);
-	  }
 
-	      // If age_check goes back to 0, reset the flag (for future ID checks)
-	 if (age_check == 0 && previous_age_check == 1) {
-	    id_check_sent = 0;
-	    BoardComm_StopStartSignal();
-        SerialOutputString((uint8_t*)"ID check reset. Start signal stopped.\r\n", &USART1_PORT);
-	 }
-
-	  BoardComm_Update();
-
-	  // Check for specific commands if needed
-	  if (BoardComm_IsNewCommandAvailable()) {
-		  uint8_t cmd = BoardComm_GetLastCommand();
-		  // Handle command...
-		  BoardComm_ClearNewCommandFlag();
-	  }
-
-	    BoardComm_Update();
-
-	    // Check for specific commands and handle them
-	    if (BoardComm_IsNewCommandAvailable()) {
-	        uint8_t cmd = BoardComm_GetLastCommand();
-
-	        switch (cmd) {
-	            case 1: // MSG_START_GAME
-	                SerialOutputString((uint8_t*)"Received START_GAME command from Board 1\r\n", &USART1_PORT);
-	                // Add your game start logic here
-	                break;
-
-	            case 2: // MSG_LEVEL_UP
-	                SerialOutputString((uint8_t*)"Received LEVEL_UP command from Board 1\r\n", &USART1_PORT);
-	                // Add your level up logic here
-	                break;
-
-	            case 3: // MSG_GAME_OVER
-	                SerialOutputString((uint8_t*)"Received GAME_OVER command from Board 1\r\n", &USART1_PORT);
-	                // Game is over - could restart ID check or wait for reset
-	                // Optionally reset for a new game:
-	                // age_check = 0;
-	                // id_check_sent = 0;
-	                break;
-
-	            default:
-	                sprintf((char*)string_to_send, "Received unknown command: %d\r\n", cmd);
-	                SerialOutputString(string_to_send, &USART1_PORT);
-	                break;
-	        }
-
-	        BoardComm_ClearNewCommandFlag();
-	    }
 
 
 	  /*
@@ -218,8 +156,8 @@ int main(void)
 	  else if (transmitting) {
 		  check_age();
 	  }
+	  */
 
-		*/
 
   }
   /* USER CODE END 3 */
