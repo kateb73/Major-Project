@@ -3,7 +3,7 @@
 Guten Morgen kind tron markers. We know this semester has been hard on you, so what other way that to relax is by spending a night at The Rose on Thursday night. To prepare you, we have given you a few games so you can practice, with the potential reward of winning a big prize.
 
 
-## Project Overview.
+## Project Overview
 This is an interactive mechatronic treasure hunt that simulates a night at a local pub through three game-like modules: ID Check, Drink Tray Balancing, and the Pokies. Each module features sensor-based inputs, real-time processing, and physical feedback via actuators and LEDs. Upon successfully completing all modules, the final prize drawer unlocks.
 
 ---
