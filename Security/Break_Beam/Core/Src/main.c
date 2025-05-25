@@ -15,148 +15,57 @@
   *
   ******************************************************************************
   */
-/* USER CODE END Header */
-/* Includes ------------------------------------------------------------------*/
-#include "main.h"
+/* USER CODE BEGIN Includes */
 #include "detection.h"
 #include "display.h"
 #include "timer.h"
 #include <string.h>
 #include <stdio.h>
-/* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */
-
 /* USER CODE END Includes */
 
-/* Private typedef -----------------------------------------------------------*/
-/* USER CODE BEGIN PTD */
-
-/* USER CODE END PTD */
-
-/* Private define ------------------------------------------------------------*/
-/* USER CODE BEGIN PD */
-
-/* USER CODE END PD */
-
-/* Private macro -------------------------------------------------------------*/
-/* USER CODE BEGIN PM */
-
-/* USER CODE END PM */
-
-/* Private variables ---------------------------------------------------------*/
-
-I2C_HandleTypeDef hi2c1;
-SPI_HandleTypeDef hspi1;
-UART_HandleTypeDef huart2;
-PCD_HandleTypeDef hpcd_USB_FS;
-
 /* USER CODE BEGIN PV */
-static int flash_state = 0; // Flashing state (0 = OFF, 1 = ON)  // Modified
+static int flash_state = 0;
+static int age_check = 0;                // Simulated or set elsewhere
+static int beam_event_triggered = 0;
 /* USER CODE END PV */
 
-/* Private function prototypes -----------------------------------------------*/
-void SystemClock_Config(void);
-static void MX_GPIO_Init(void);
-static void MX_I2C1_Init(void);
-static void MX_SPI1_Init(void);
-static void MX_USB_PCD_Init(void);
-static void MX_USART2_UART_Init(void);
-static void Toggle_Flash_State(void);
 /* USER CODE BEGIN PFP */
-
+static void Toggle_Flash_State(void);
 /* USER CODE END PFP */
 
-/* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
-/* USER CODE END 0 */
-/**
-  * @brief  Callback to toggle flash state for LED flashing
-  * @retval None
-  */
 static void Toggle_Flash_State(void) {
     if (!Detection_IsBeamDetected()) {
-        flash_state = !flash_state; // Toggle only if beam is broken
+        flash_state = !flash_state;
     } else {
-        flash_state = 0; // Ensure LED is OFF when beam is detected
+        flash_state = 0;
     }
 }
-/**
-  * @brief  The application entry point.
-  * @retval int
-  */
+/* USER CODE END 0 */
+
 int main(void)
 {
-
-  /* MCU Configuration--------------------------------------------------------*/
-
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
-
-  /* USER CODE BEGIN Init */
-
-  /* USER CODE END Init */
-
-  /* Configure the system clock */
   SystemClock_Config();
 
-  /* USER CODE BEGIN SysInit */
-
-  /* USER CODE END SysInit */
-
-  /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
   MX_USB_PCD_Init();
   MX_USART2_UART_Init();
 
-  /* USER CODE BEGIN 2 */
-  // Test UART immediately after initialization
-  char test_msg[] = "UART Initialized\r\n";
-  HAL_UART_Transmit(&huart2, (uint8_t*)test_msg, strlen(test_msg), HAL_MAX_DELAY);
-
-  // Initialize detection and display modules
   Detection_Init();
   Display_Init();
-
-  // Initialize timer for 50 ms interval (10 Hz flashing)
   Timer_Init(50, Toggle_Flash_State);
   Timer_Start();
-
-  // Turn on IR LED
   Detection_SetIRLedState(GPIO_PIN_SET);
-  /* USER CODE END 2 */
 
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
   while (1)
   {
-    // Check beam status
     int is_beam_detected = Detection_IsBeamDetected();
-
-    // Update feedback LED
-    Display_UpdateLedFlashing(is_beam_detected, flash_state);
-
-    // UART debugging (reduced frequency to avoid flooding)
-    static int uart_counter = 0;
-    if (uart_counter++ % 10 == 0) { // Print every ~100 ms
-        char msg[32];
-        snprintf(msg, sizeof(msg), "Beam: %s, Flash: %d\r\n", is_beam_detected ? "Detected" : "Broken", flash_state);
-        if (HAL_UART_Transmit(&huart2, (uint8_t*)msg, strlen(msg), HAL_MAX_DELAY) != HAL_OK) {
-            // Optional: Indicate UART error (e.g., toggle an LED or halt for debugging)
-            HAL_GPIO_TogglePin(GPIOE, LD4_Pin); // Toggle LD4 (PE8) for visibility
-        }
-    }
-
-    // Short delay for loop responsiveness
-    HAL_Delay(10); // 10 ms
-
-    /* USER CODE END WHILE */
-
-    /* USER CODE BEGIN 3 */
+    Display_Update(age_check, is_beam_detected, flash_state, &beam_event_triggered);
+    HAL_Delay(10);
   }
-  /* USER CODE END 3 */
 }
 
 /**
