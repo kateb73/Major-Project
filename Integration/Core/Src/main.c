@@ -217,7 +217,7 @@ int main(void)
             SerialOutputString((uint8_t*)"Start signal received! PTU movement enabled.\r\n", &USART1_PORT);
         }
 
-        // *** CHANGED: Check fail button interrupt flag instead of polling ***
+        // Check fail button interrupt flag instead of polling ***
         if (Timer_CheckFailButtonInterrupt()) {  // Changed from Timer_CheckFailButton()
             SerialOutputString((uint8_t*)"LEVEL FAILED! Press button to restart current level.\r\n", &USART1_PORT);
 

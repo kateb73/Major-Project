@@ -412,7 +412,6 @@ void EXTI2_TSC_IRQHandler(void)  // Was EXTI2_3_IRQHandler
         }
     }
 }
-// *** NEW: Check and handle fail button press from main loop ***
 /**
   * @brief  Check if fail button was pressed and handle level failure
   * @retval 1 if button was pressed and handled, 0 if not pressed
@@ -427,7 +426,7 @@ uint8_t Timer_CheckFailButtonInterrupt(void)
     return 0;
 }
 
-// *** NEW: Handle level failure - stop current level without advancing cycle count ***
+//Handle level failure - stop current level without advancing cycle count ***
 /**
   * @brief  Handle level failure - stop current level without advancing cycle count
   * @retval None

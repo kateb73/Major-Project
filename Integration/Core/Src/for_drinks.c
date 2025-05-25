@@ -9,7 +9,7 @@
 #define MSG_GAME_OVER   3
 
 // Pin definitions
-#define START_SIGNAL_PIN    0   // PC0 for start signal
+#define START_SIGNAL_PIN    0   // PC0 for start signal (INPUT - receiving)
 #define DATA_PIN_1          6   // PC6 for data bit 1
 #define DATA_PIN_2          7   // PC7 for data bit 2
 #define STROBE_PIN          5   // PC5 for strobe/clock
@@ -97,31 +97,11 @@ void BoardComm_Init(void) {
 }
 
 /**
- * @brief Send start signal to other board (Board 1 -> Board 2)
- * @retval None
- */
-void BoardComm_SendStartSignal(void) {
-    // Set PC0 high to signal other board can start
-    GPIOC_WritePin(START_SIGNAL_PIN, 1);
-    Custom_Delay(10);  // Hold signal for 10ms to ensure detection
-}
-
-/**
- * @brief Stop sending start signal to other board
- * @retval None
- */
-void BoardComm_StopStartSignal(void) {
-    // Set PC0 low to stop signaling
-    GPIOC_WritePin(START_SIGNAL_PIN, 0);
-}
-
-/**
  * @brief Check if start signal is received from other board
  * @retval 1 if start signal received, 0 otherwise
  */
 uint8_t BoardComm_CheckForStartSignal(void) {
-	return 1;
-    //return checkIDFlag();  // Uses existing function to check PC0
+    return checkIDFlag();  // Read PC0 input to check for start signal
 }
 
 /**

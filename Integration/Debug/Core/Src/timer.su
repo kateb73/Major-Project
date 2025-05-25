@@ -18,5 +18,5 @@
 ../Core/Src/timer.c:338:6:Timer_StopMovement	4	static
 ../Core/Src/timer.c:348:6:Timer_InitFailButtonInterrupt	8	static
 ../Core/Src/timer.c:390:6:EXTI2_TSC_IRQHandler	16	static
-../Core/Src/timer.c:420:9:Timer_CheckFailButtonInterrupt	8	static
-../Core/Src/timer.c:435:6:Timer_HandleLevelFailure	8	static
+../Core/Src/timer.c:419:9:Timer_CheckFailButtonInterrupt	8	static
+../Core/Src/timer.c:434:6:Timer_HandleLevelFailure	8	static

@@ -18,5 +18,5 @@
 ../Core/Src/timer.c:338:6:Timer_StopMovement	1
 ../Core/Src/timer.c:348:6:Timer_InitFailButtonInterrupt	1
 ../Core/Src/timer.c:390:6:EXTI2_TSC_IRQHandler	5
-../Core/Src/timer.c:420:9:Timer_CheckFailButtonInterrupt	2
-../Core/Src/timer.c:435:6:Timer_HandleLevelFailure	1
+../Core/Src/timer.c:419:9:Timer_CheckFailButtonInterrupt	2
+../Core/Src/timer.c:434:6:Timer_HandleLevelFailure	1
