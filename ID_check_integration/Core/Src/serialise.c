@@ -26,6 +26,7 @@ uint16_t pack_buffer(uint8_t *buffer, MessageType message_type, Data *data) {
 
     // Copy data to buffer
     memcpy(buffer + buffer_idx, data, data_length);
+    buffer_idx += sizeof(data);
 
     return buffer_idx;
 }

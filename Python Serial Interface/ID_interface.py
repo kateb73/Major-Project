@@ -1,17 +1,14 @@
 import serial
 import struct
 import time
-from enum import Enum
 
 PACKET_SIZE = 7 
 SENTINEL_1 = 0xAA
 SENTINEL_2 = 0x55
 
-
-class MessageType(Enum):
-    SOFTPOT = 0
-    COLOUR_VALUES = 1
-    GENERAL_MSG = 2
+SOFTPOT = 0
+COLOUR_VALUES = 1
+GENERAL_MSG = 2
 
 def receive_and_unpack_buffer(ser):
     # Wait for the sentinel bytes
@@ -33,14 +30,14 @@ def receive_and_unpack_buffer(ser):
 
     # unpack the header
     sentinel1, sentinel2, message_type, data_length = struct.unpack('<BBBH', header_buffer[:5])
-
     # double check the header
     if sentinel1 != SENTINEL_1 or sentinel2 != SENTINEL_2:
         return None, None
-
+    
     # Read the data based on the data length specified in the header
     data_buffer = ser.read(data_length)
-    return MessageType(message_type), data_buffer
+
+    return message_type, data_buffer
 
 ser = serial.Serial('/dev/tty.usbmodem103', 115200, timeout=1)  # Adjust COM port
 ser.flushInput()  # Clear input buffer
@@ -48,12 +45,14 @@ time.sleep(1)  # Wait for microcontroller to stabilize
 
 while True:
     message_type, data_buffer = receive_and_unpack_buffer(ser)
-    if message_type == MessageType.SOFTPOT:
+
+    if message_type == SOFTPOT:
+
         value = struct.unpack('<H', data_buffer)[0]
 
         age = (value * 100) // 4095
         slider_buffer = slider_buffer = [None] * 100
-
+        
         for i in range(len(slider_buffer)):
             if i == age:
                 slider_buffer[i] = "|"
@@ -61,7 +60,8 @@ while True:
                 slider_buffer[i] = "-"
 
         print("<" + "".join(slider_buffer) + ">", f"  Age: {age}")
-    elif message_type == MessageType.GENERAL_MSG:
+
+    elif message_type == GENERAL_MSG:
         value = struct.unpack('<H', data_buffer)[0]
 
         if value == 1:
