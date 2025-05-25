@@ -1,4 +1,4 @@
-Core/Src/display.o: ../Core/Src/display.c ../Core/Inc/display.h \
+Core/Src/softpot.o: ../Core/Src/softpot.c ../Core/Inc/initialise.h \
  ../Drivers/CMSIS/Device/ST/STM32F3xx/Include/stm32f3xx.h \
  ../Drivers/CMSIS/Device/ST/STM32F3xx/Include/stm32f303xc.h \
  ../Core/Inc/core_cm4.h ../Core/Inc/cmsis_version.h \
@@ -27,8 +27,10 @@ Core/Src/display.o: ../Core/Src/display.c ../Core/Inc/display.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_pwr.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_pwr_ex.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi.h \
- ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi_ex.h
-../Core/Inc/display.h:
+ ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi_ex.h \
+ ../Core/Inc/serialise.h ../Core/Inc/timer.h ../Core/Inc/timer.h \
+ ../Core/Inc/serial.h ../Core/Inc/stm32f303xc.h
+../Core/Inc/initialise.h:
 ../Drivers/CMSIS/Device/ST/STM32F3xx/Include/stm32f3xx.h:
 ../Drivers/CMSIS/Device/ST/STM32F3xx/Include/stm32f303xc.h:
 ../Core/Inc/core_cm4.h:
@@ -60,3 +62,8 @@ Core/Src/display.o: ../Core/Src/display.c ../Core/Inc/display.h \
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_pwr_ex.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi_ex.h:
+../Core/Inc/serialise.h:
+../Core/Inc/timer.h:
+../Core/Inc/timer.h:
+../Core/Inc/serial.h:
+../Core/Inc/stm32f303xc.h:
