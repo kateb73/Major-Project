@@ -28,7 +28,7 @@ This is an interactive mechatronic treasure hunt that simulates a night at a loc
 ### Module 2: Drink Tray Balancing (Runs on Separate STM32)
 This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM32 board to simulate balancing a drink tray. The system challenges users to maintain balance through 3 progressive difficulty levels, each lasting 10 seconds. Players use gyroscopic feedback to control servo motors while avoiding sudden movements that could 'spill drinks'. Noise, jerk and shaking motions are introduced throughout each level to increase difficulty.
 
-## Hardware Components
+### Hardware Components
 
 - **STM32F303VC** microcontroller
 - **Gyroscope sensor** (I2C interface) for motion detection
@@ -39,7 +39,7 @@ This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM
 - **USART1** - Serial debugging output (115200 baud)
 - **Board-to-board communication** for game coordination
 
-### Hardware connections
+#### Hardware connections
 - PA15 to PWM1
 - PA1 to PWM2
 - Failure button to PA2
@@ -47,9 +47,9 @@ This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM
 
 The drinks board has been 3D printed, and the wiring has been soldered to the button
 
-## Software Architecture
+### Software Architecture
 
-### Core Modules
+#### Core Modules
 
 | Module | Purpose | Key Features | Hardware Interface |
 |--------|---------|--------------|-------------------|
@@ -59,7 +59,7 @@ The drinks board has been 3D printed, and the wiring has been soldered to the bu
 | **for_drinks.c** | Board communication & GPIO | Inter-board messaging, pin configuration | PC0, SPI1 |
 | **serial.c** | Debug output | Status messages and diagnostics | USART1 |
 
-### System Integration Flow
+#### System Integration Flow
 
 ```
 Main Loop ──> Board Communication Check ──> Button Processing PA0
@@ -76,13 +76,13 @@ Center Servos         Movement Active?            Movement Active?
 PA2 Interrupt ──> Fail Button Handler ──> Set Fail Flag ──> Main Loop Processes Flag ──> Level Restart
 ```
 
-## Module Details
+### Module Details
 
-### Submodule 1: Gyroscope and Servo Control (gyro.c)
+#### Submodule 1: Gyroscope and Servo Control (gyro.c)
 
 This module handles real-time motion sensing using the STM32F303's built-in I3G4250D gyroscope and translates gyroscopic data into servo commands for the pan-tilt unit via PWM. It implements filtering algorithms to reduce noise and provides shake/jerk detection for realistic game mechanics.
 
-### How to Use this Module
+#### How to Use this Module
 
 To use the gyroscope and servo control module, initialize the I2C interface, calibrate the sensor, and configure servo PWM output:
 
@@ -101,7 +101,7 @@ Gyro_ProcessMotionAndUpdateServos( // Process and apply to servos
 
 The module automatically converts angular velocities to servo positions using configurable gain factors and applies safety limits to prevent servo damage.
 
-### How to Test
+#### How to Test
 
 1. **Sensor Verification**: Flash the program and observe serial output at 115200 baud. You should see gyro readings updating at ~50Hz with values near zero when stationary.
 
@@ -177,7 +177,7 @@ The module implements software debouncing and prevents level starts at the wrong
 
 ### Submdule 4: Board Communication (for_drinks.c)
 
-This module handles communication with companion boards and manages the PC0 start signal. It implements the protocol for coordinating game state across multiple modules in the complete system. This is what allows the module to be integrated 
+This module handles communication with the other STM32 boards and manages the PC0 start signal. It implements the protocol for coordinating game state across multiple modules in the complete system. This is what allows the module to be integrated. Depending on what level it is at, it outputs a debugging message through the other STM32. If the level fails, it outputs a different message. It does this via setting different GPIO pins either high or low.
 
 #### How to Use this Module
 
@@ -291,9 +291,9 @@ MAIN_SYSTEM_OPERATION:
 
 6. **Real-time Performance**: Monitor serial output timing to verify 50Hz operation and 20ms main loop consistency.
 
-## Technical Implementation Details
+### Technical Implementation Details
 
-### Critical Timing Specifications
+#### Critical Timing Specifications
 
 - **Main Loop Frequency**: 50Hz (20ms period) for responsive control
 - **Gyro Sample Rate**: ~50Hz via I2C1 at 400kHz
@@ -302,23 +302,16 @@ MAIN_SYSTEM_OPERATION:
 - **Safety Delay**: 500ms post-level delay prevents button conflicts
 - **Button Debouncing**: 50ms minimum interval for both PA0 and PA2
 
-### Memory Management
-
-- **Static Allocation**: All buffers use compile-time allocation for deterministic behavior
-- **Interrupt Safety**: Volatile variables for data shared between ISR and main loop
-- **Stack Usage**: Recursive function calls avoided for predictable stack usage
-- **Gyro Data**: Circular buffers for filtering with configurable depth
-
 ### Communication Protocols
 
 - **I2C1 (Gyroscope)**: 400kHz fast mode, 7-bit addressing, polling-based
 - **SPI1 (Board Comm)**: Mode 0, 8-bit transfers, NSS software management
 - **USART1 (Debug)**: 115200 baud, 8N1, interrupt-driven transmission
-- **GPIO**: Direct register access for maximum speed on critical pins
+- **GPIO**: Direct register access
 
-## Configuration Options
+### Configuration Options
 
-### Gyroscope Settings
+#### Gyroscope Settings
 ```c
 #define GYRO_FILTER_STRENGTH    0.85f   // Low-pass filter coefficient (0.0-1.0)
 #define GYRO_CALIBRATION_SAMPLES 200    // Offset calibration sample count
@@ -326,7 +319,7 @@ MAIN_SYSTEM_OPERATION:
 #define GYRO_MAX_RATE           500.0f   // Saturation limit (deg/s)
 ```
 
-### Servo Control Parameters
+#### Servo Control Parameters
 ```c
 #define SERVO_CENTER_PULSE      1500    // Neutral position (μs)
 #define SERVO_MIN_PULSE         1000    // Minimum pulse width (μs)
@@ -335,7 +328,7 @@ MAIN_SYSTEM_OPERATION:
 #define SERVO_GAIN_TILT         2.5f    // Tilt sensitivity multiplier
 ```
 
-### Timing Configuration
+#### Timing Configuration
 ```c
 #define LEVEL_DURATION_MS       10000   // 10 seconds per level
 #define SAFETY_DELAY_MS         500     // Post-level delay
@@ -343,20 +336,21 @@ MAIN_SYSTEM_OPERATION:
 #define MAIN_LOOP_PERIOD_MS     20      // 50Hz main loop
 ```
 
-### System Limits
+#### System Limits
 ```c
 #define TOTAL_LEVELS            3       // Number of levels to complete
 #define MAX_CYCLE_COUNT         3       // Same as TOTAL_LEVELS
 #define FAIL_BUTTON_TIMEOUT_MS  100     // PA2 interrupt timeout
 ```
 
-## Constraints and Limitations
+### Constraints and Limitations
 
 ### Hardware Constraints
 - **Fixed servo range**: 1000-2000μs pulse width limits physical movement
 - **I2C bus speed**: 400kHz maximum limits gyro sample rate to ~50Hz
 - **Single interrupt priority**: PA2 interrupt may be delayed by other ISRs
 - **GPIO voltage levels**: 3.3V logic only, no 5V tolerance on critical pins
+- **Fixed output messages**: Since transmitting to the other STM, there are only certain messages that can be outputted
 
 ### Software Limitations
 - **Fixed buffer sizes**: Gyro filter depth and serial buffers are compile-time constants
@@ -365,15 +359,9 @@ MAIN_SYSTEM_OPERATION:
 - **No error recovery**: Hardware failures (servo disconnect, gyro failure) not handled
 - **Limited message queue**: Board communication limited to simple command/response
 
-### Performance Constraints
-- **Memory usage**: ~2KB RAM for buffers and state variables
-- **CPU utilization**: ~60% at 50Hz with filtering and servo control
-- **Interrupt latency**: PA2 response time depends on main loop timing
-- **Servo resolution**: PWM timer resolution limits position accuracy to ~1μs
+### Troubleshooting and Debug Features
 
-## Troubleshooting and Debug Features
-
-### Common Issues and Solutions
+#### Common Issues and Solutions
 
 1. **Gyro not responding**
    ```c
@@ -396,7 +384,7 @@ MAIN_SYSTEM_OPERATION:
    NVIC_EnableIRQ(EXTI2_TSC_IRQn);
    ```
 
-### Debug Output Examples
+#### Debug Output Examples
 
 ```
 Gyro initialized successfully
@@ -407,7 +395,7 @@ Cyc:1 G:85% S:1 P P:1650 T:1420
 Level 1 complete! Press PA0 for Level 2
 ```
 
-### Serial Monitoring
+#### Serial Monitoring
 
 The system provides comprehensive debug output at 115200 baud:
 - **Initialization status**: Module startup and calibration results
