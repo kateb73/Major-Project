@@ -25,6 +25,8 @@
 #include "stdio.h"
 #include "string.h"
 #include "stm32f303xc.h"
+#include "timer.h"
+#include "softpot.h"
 
 
 /* Private includes ----------------------------------------------------------*/
@@ -73,16 +75,7 @@ static void MX_USB_PCD_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-void softpot_serial(uint16_t adc_val) {
-    Data softpot_data;
-    uint8_t softpot_data_packet_buffer[7] = {0};
-    softpot_data.softpot_value = adc_val;
 
-    uint16_t softpot_data_buffer_length = pack_buffer(softpot_data_packet_buffer, SOFTPOT, &softpot_data);
-
-    //HAL_GPIO_TogglePin(GPIOE, LD4_Pin);
-    SerialOutputBuffer(softpot_data_packet_buffer, softpot_data_buffer_length, &USART1_PORT);
-}
 
 /* USER CODE END 0 */
 
@@ -117,7 +110,7 @@ int main(void)
 
   // ************CHANGE TO NON HAL FUNCTIONS*************//
 
-  // MX_GPIO_Init();
+  MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
   MX_USB_PCD_Init();
@@ -130,7 +123,6 @@ int main(void)
   breakbeam_gpio_init();
   timer_init();
   SerialInitialise(BAUD_115200, &USART1_PORT, NULL);
-  //UART1_Init(NULL);
 
 
 
@@ -144,23 +136,16 @@ int main(void)
 
 
     /* USER CODE BEGIN 3 */
+
+
 	  if (!transmitting && !age_check) {
 		  breakbeam_check();
 	  }
 
-
 	  else if (transmitting) {
-		  uint16_t value = ADC_read();
-		  softpot_serial(value);
-
-		  // Map ADC value to age
-		  last_age = (value * 100) / 4095;
-
-		  delay_ms(250);
+		  check_age();
 	  }
 
-
-	  //for(;;);
 
   }
   /* USER CODE END 3 */

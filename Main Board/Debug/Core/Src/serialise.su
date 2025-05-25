@@ -1,0 +1,2 @@
+../Core/Src/serialise.c:5:10:pack_buffer	40	static
+../Core/Src/serialise.c:34:6:send_message	32	static

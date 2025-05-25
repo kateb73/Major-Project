@@ -1,5 +1,4 @@
 #ifndef SERIALISE_HEADER
-#define SERIALISE_HEADER
 
 #include <stdint.h>
 #include <string.h>
@@ -23,6 +22,7 @@ typedef struct {
 
 typedef union {
 	uint16_t softpot_value;
+	uint16_t msg_code;
     ColourValues colour_values;
 } Data;
 
@@ -38,5 +38,6 @@ typedef struct {
 
 
 uint16_t pack_buffer(uint8_t *buffer, MessageType message_type, Data *data);
+void send_message(uint16_t msg_code);
 
 #endif

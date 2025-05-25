@@ -1,6 +1,5 @@
 Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/breakbeam.h \
- ../Core/Inc/initialise.h ../Core/Inc/main.h \
- ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal.h \
+ ../Core/Inc/main.h ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal.h \
  ../Core/Inc/stm32f3xx_hal_conf.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_rcc.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_def.h \
@@ -30,9 +29,9 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/breakbeam.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi_ex.h \
  ../Core/Inc/serial.h ../Core/Inc/stm32f303xc.h ../Core/Inc/serialise.h \
- ../Core/Inc/initialise.h ../Core/Inc/stm32f303xc.h
+ ../Core/Inc/initialise.h ../Core/Inc/stm32f303xc.h ../Core/Inc/timer.h \
+ ../Core/Inc/timer.h ../Core/Inc/softpot.h
 ../Core/Inc/breakbeam.h:
-../Core/Inc/initialise.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal.h:
 ../Core/Inc/stm32f3xx_hal_conf.h:
@@ -70,3 +69,6 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/breakbeam.h \
 ../Core/Inc/serialise.h:
 ../Core/Inc/initialise.h:
 ../Core/Inc/stm32f303xc.h:
+../Core/Inc/timer.h:
+../Core/Inc/timer.h:
+../Core/Inc/softpot.h:
