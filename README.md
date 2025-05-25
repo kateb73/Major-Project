@@ -430,7 +430,7 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
 ## Task Delegation
 
 | Name    |  Assigned Tasks                                  |
-|---------|----------------|--------------------------------------------------|
+|---------|------------------------------------------------------------------|
 | Charlie |  Softpot age detection, python GUI |
 | Kate    |  Gyroscope noise and movement         |
 | James   | Drink game design and hardware, ADC            |
@@ -441,37 +441,6 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
 
 ## Testing Plan
 
-### General Strategy
-
-- Each module tested independently prior to integration.
-- Simulated sensor inputs used for unit testing.
-- Edge cases verified for state transitions and error handling.
-
-### Test Cases
-
-| Module       | Test Description                          | Expected Outcome                          |
-|--------------|-------------------------------------------|-------------------------------------------|
-| ID Check     | Invalid token                             | Access denied, buzzer or LED alert        |
-| Tray Balance | Tilt > ±10°                               | Reset balance timer, flash red LEDs       |
-| Pokies       | Button press + cheat switch enabled       | Always win                                |
-| Integration  | Complete all modules                      | Prize drawer unlocks                      |
-
----
-
-## Integration Strategy
-
-### Hardware Integration
-
-- All modules share a **common 5V rail**, except Drink Tray (separate STM).
-- Drink Tray outputs results via **UART or GPIO flag** to master STM.
-- Final state machine resides on main STM (ID + Pokies STM).
-
-### Software Integration
-
-- Central `game_state` variable tracks progression.
-- Each module reports `PASS/FAIL` to main controller.
-- UART used for inter-board communication (if required).
-- Timeout mechanism resets system after inactivity.
 
 
 
