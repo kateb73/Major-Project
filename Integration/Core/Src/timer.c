@@ -32,6 +32,11 @@ static const CycleGainConfig cycle_gains[3] = {
     {0.4f, 0.6f}   // Cycle 3: 40% to 60% gain
 };
 
+// Fail button interrupt variables
+static volatile uint8_t fail_button_pressed = 0;
+static volatile uint32_t fail_button_last_time = 0;
+static const uint32_t FAIL_BUTTON_DEBOUNCE_MS = 50; // 50ms debounce
+
 /**
   * @brief  Initialize SysTick with given frequency
   * @param  ticks_per_second: How many ticks per second
@@ -119,7 +124,9 @@ uint8_t Timer_UpdateMovementStatus(void)
     /* If movement is active, check if 10 seconds have elapsed */
     if (movement_active) {
         if (Custom_ElapsedTicks(movement_start_time) >= 10000) {  // 10 seconds = 10000 ms
-            movement_active = 0;
+
+        	movement_active = 0;
+        	Custom_Delay(400);
 
             //level passed successfully so send message 1 to board 2
             BoardComm_SendCommand(1);
@@ -331,6 +338,112 @@ void Timer_UpdateJerkValues(float* jerk_values)
 void Timer_StopMovement(void)
 {
     movement_active = 0;
+}
+
+// *** NEW: Initialize PA2 as interrupt-driven input using direct register access ***
+/**
+  * @brief  Initialize PA2 as external interrupt (EXTI2) without HAL
+  * @retval None
+  */
+void Timer_InitFailButtonInterrupt(void)
+{
+    // Enable GPIOA clock
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+
+    // Configure PA2 as input with pull-down
+    // Clear mode bits for PA2 (bits 5:4) - input mode (00)
+    GPIOA->MODER &= ~(GPIO_MODER_MODER2);
+
+    // Set pull-down for PA2 (bits 5:4 = 10 for pull-down)
+    GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR2);
+    GPIOA->PUPDR |= GPIO_PUPDR_PUPDR2_1;
+
+    // Configure EXTI2 for PA2
+    // Enable SYSCFG clock for EXTI configuration
+    RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
+
+    // Connect PA2 to EXTI2 (EXTICR[0] bits 11:8 = 0000 for PA)
+    SYSCFG->EXTICR[0] &= ~(SYSCFG_EXTICR1_EXTI2);
+
+    // Configure EXTI2 for rising edge trigger
+    EXTI->RTSR |= EXTI_RTSR_TR2;    // Rising edge trigger
+    EXTI->FTSR &= ~EXTI_FTSR_TR2;   // Disable falling edge trigger
+
+    // Enable EXTI2 interrupt
+    EXTI->IMR |= EXTI_IMR_MR2;
+
+    // *** FIXED: Use correct STM32F3xx interrupt name ***
+    NVIC_SetPriority(EXTI2_TSC_IRQn, 2);  // Set priority (was EXTI2_3_IRQn)
+    NVIC_EnableIRQ(EXTI2_TSC_IRQn);       // Enable interrupt (was EXTI2_3_IRQn)
+
+    // Initialize button state variables
+    fail_button_pressed = 0;
+    fail_button_last_time = 0;
+}
+
+
+// *** NEW: EXTI2 Interrupt Handler ***
+/**
+  * @brief  EXTI2 interrupt handler for PA2 button press
+  * @retval None
+  */
+void EXTI2_TSC_IRQHandler(void)  // Was EXTI2_3_IRQHandler
+{
+    // Check if EXTI2 interrupt occurred
+    if (EXTI->PR & EXTI_PR_PR2) {
+        // Clear the interrupt flag
+        EXTI->PR = EXTI_PR_PR2;
+
+        uint32_t current_time = Custom_GetTick();
+
+        // Debounce check
+        if ((current_time - fail_button_last_time) > FAIL_BUTTON_DEBOUNCE_MS) {
+            // Check the three conditions:
+            // 1. Movement is currently active
+            // 2. We're still within the 10-second level window
+            if (movement_active &&
+                Custom_ElapsedTicks(movement_start_time) < 10000) {
+
+                // Set flag for main loop to handle
+                fail_button_pressed = 1;
+            }
+
+            fail_button_last_time = current_time;
+        }
+    }
+}
+// *** NEW: Check and handle fail button press from main loop ***
+/**
+  * @brief  Check if fail button was pressed and handle level failure
+  * @retval 1 if button was pressed and handled, 0 if not pressed
+  */
+uint8_t Timer_CheckFailButtonInterrupt(void)
+{
+    if (fail_button_pressed) {
+        fail_button_pressed = 0;  // Clear the flag
+        Timer_HandleLevelFailure();
+        return 1;
+    }
+    return 0;
+}
+
+// *** NEW: Handle level failure - stop current level without advancing cycle count ***
+/**
+  * @brief  Handle level failure - stop current level without advancing cycle count
+  * @retval None
+  */
+void Timer_HandleLevelFailure(void)
+{
+    /* Stop current movement immediately */
+    movement_active = 0;
+
+    /* Send failure command to board 2 */
+    BoardComm_SendCommand(2);
+
+    /* Note: We DON'T increment cycle_count here - user will retry the same level */
+
+    /* Reset any jerk effects that might be active */
+    jerk_active = 0;
 }
 
 /*LDR

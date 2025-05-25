@@ -1,0 +1,12 @@
+../Core/Src/main.c:135:5:main	256	static
+../Core/Src/main.c:385:6:SystemClock_Config	128	static
+../Core/Src/main.c:436:13:MX_I2C1_Init	8	static
+../Core/Src/main.c:484:13:MX_SPI1_Init	8	static
+../Core/Src/main.c:524:13:MX_TIM2_Init	48	static
+../Core/Src/main.c:571:13:MX_USB_PCD_Init	8	static
+../Core/Src/main.c:602:13:MX_GPIO_Init	48	static
+../Core/Src/main.c:662:6:processBuffer	24	static
+../Core/Src/main.c:671:6:HAL_SPI_TxCpltCallback	16	static
+../Core/Src/main.c:681:6:HAL_SPI_RxCpltCallback	16	static
+../Core/Src/main.c:691:6:checkResetButton	16	static
+../Core/Src/main.c:711:6:Error_Handler	4	static,ignoring_inline_asm

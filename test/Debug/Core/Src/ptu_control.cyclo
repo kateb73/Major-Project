@@ -1,0 +1,6 @@
+../Core/Src/ptu_control.c:16:6:PTU_Init	1
+../Core/Src/ptu_control.c:33:6:PTU_EnableMovement	1
+../Core/Src/ptu_control.c:42:6:PTU_DisableMovement	1
+../Core/Src/ptu_control.c:52:9:PTU_IsMovementEnabled	1
+../Core/Src/ptu_control.c:61:9:PTU_IsMovementActive	1
+../Core/Src/ptu_control.c:72:6:PTU_CheckButton	6

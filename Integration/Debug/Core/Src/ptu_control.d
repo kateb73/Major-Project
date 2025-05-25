@@ -30,7 +30,8 @@ Core/Src/ptu_control.o: ../Core/Src/ptu_control.c \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi_ex.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_tim.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_tim_ex.h \
- ../Core/Inc/timer.h ../Core/Inc/timer.h
+ ../Core/Inc/timer.h ../Core/Inc/main.h ../Core/Inc/stm32f3xx_hal.h \
+ ../Core/Inc/timer.h
 ../Core/Inc/ptu_control.h:
 ../Drivers/CMSIS/Device/ST/STM32F3xx/Include/stm32f3xx.h:
 ../Drivers/CMSIS/Device/ST/STM32F3xx/Include/stm32f303xc.h:
@@ -66,4 +67,6 @@ Core/Src/ptu_control.o: ../Core/Src/ptu_control.c \
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_tim.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_tim_ex.h:
 ../Core/Inc/timer.h:
+../Core/Inc/main.h:
+../Core/Inc/stm32f3xx_hal.h:
 ../Core/Inc/timer.h:

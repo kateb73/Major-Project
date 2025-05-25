@@ -120,7 +120,8 @@ void BoardComm_StopStartSignal(void) {
  * @retval 1 if start signal received, 0 otherwise
  */
 uint8_t BoardComm_CheckForStartSignal(void) {
-    return checkIDFlag();  // Uses existing function to check PC0
+	return 1;
+    //return checkIDFlag();  // Uses existing function to check PC0
 }
 
 /**

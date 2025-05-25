@@ -84,16 +84,8 @@ void PTU_CheckButton(void)
 
         /* Detect button press (transition from HIGH to LOW) */
         if (currentButtonState == 0 && lastButtonState == 1) {
-            /* Check if we're in LDR reset condition first */
-            if (LDR_IsResetRequired()) {
-                /* Clear the reset flag */
-                LDR_ClearResetFlag();
-
-                /* Start a movement cycle without advancing to next level */
-                Timer_StartMovementCycle();
-            }
             /* Normal operation - only if movement control is enabled and we haven't completed all cycles */
-            else if (g_ptu_movement_enabled && !drink_tray_complete) {
+            if (g_ptu_movement_enabled && !drink_tray_complete) {
                 /* Start a new movement cycle */
                 Timer_StartMovementCycle();
             }

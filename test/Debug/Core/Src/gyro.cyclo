@@ -1,0 +1,5 @@
+../Core/Src/gyro.c:26:9:Gyro_Init	3
+../Core/Src/gyro.c:86:9:Gyro_ReadAxis	1
+../Core/Src/gyro.c:121:6:Gyro_ReadXYZ	6
+../Core/Src/gyro.c:194:6:Gyro_Calibrate	2
+../Core/Src/gyro.c:237:6:Gyro_SetFilterStrength	3

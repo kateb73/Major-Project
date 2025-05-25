@@ -1,4 +1,3 @@
-"./Core/Src/adc.o"
 "./Core/Src/for_drinks.o"
 "./Core/Src/gyro.o"
 "./Core/Src/main.o"

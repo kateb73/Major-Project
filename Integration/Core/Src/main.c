@@ -1,4 +1,6 @@
 /* USER CODE BEGIN Header */
+
+
 /**
   ******************************************************************************
   * @file           : main.c
@@ -26,7 +28,6 @@
 #include "serial.h"
 #include "timer.h"
 #include "ptu_control.h"
-#include "adc.h"
 #include <stdlib.h>  // For abs()
 #include <stdio.h>   // For sprintf()
 
@@ -136,6 +137,7 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
   */
 
 
+
 int main(void)
 {
     //MCU Configuration--------------------------------------------------------
@@ -150,10 +152,12 @@ int main(void)
     MX_USB_PCD_Init();
     MX_TIM2_Init();
 
-    // Initialize LDR for level reset detection
-    LDR_Init();
+
     initialiseGPIOC();
     BoardComm_Init();
+
+    // *** CHANGED: Initialize fail button as interrupt instead of polling ***
+    Timer_InitFailButtonInterrupt();  // Changed from Timer_InitFailButton()
 
     // Initialize PTU and enable movement
     PTU_Init();
@@ -168,7 +172,7 @@ int main(void)
     // Calibrate gyroscope
     Gyro_Calibrate(200);
 
-    LDR_Update();
+
 
 
     //Initialize arrays for tracking motion
@@ -213,6 +217,16 @@ int main(void)
             SerialOutputString((uint8_t*)"Start signal received! PTU movement enabled.\r\n", &USART1_PORT);
         }
 
+        // *** CHANGED: Check fail button interrupt flag instead of polling ***
+        if (Timer_CheckFailButtonInterrupt()) {  // Changed from Timer_CheckFailButton()
+            SerialOutputString((uint8_t*)"LEVEL FAILED! Press button to restart current level.\r\n", &USART1_PORT);
+
+            // Reset gyro angles and effects immediately
+            Gyro_ResetAngles(angle);
+            Gyro_ResetShakeAndJerk();
+            Gyro_CenterServos();
+        }
+
         // Check LDR for level reset conditions
         //Gyro_HandleLevelRestart();
 
@@ -241,16 +255,7 @@ int main(void)
             Gyro_ResetAngles(angle);
             Gyro_ResetShakeAndJerk();
 
-            // Display appropriate status message
-            if (LDR_IsResetRequired()) {
-                //Reset required message (once per second)
-                if ((Custom_GetTick() % 1000) == 0) {
-                    sprintf((char*)string_to_send, "RESET REQUIRED! Press button to restart level %d.\r\n",
-                            Timer_GetCycleCount() + 1);
-                    SerialOutputString(string_to_send, &USART1_PORT);
-                }
-            }
-            else if (!start_signal_received) {
+            if (!start_signal_received) {
                 // Waiting for start signal message (once per second)
                 if (Custom_ElapsedTicks(last_status_time) >= 1000) {
                     SerialOutputString((uint8_t*)"Waiting for start signal on PC0...\r\n", &USART1_PORT);
@@ -278,6 +283,7 @@ int main(void)
         Custom_Delay(20);
     }
 }
+
 
 /**
   * @brief System Clock Configuration

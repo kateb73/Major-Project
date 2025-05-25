@@ -29,7 +29,8 @@ Core/Src/for_drinks.o: ../Core/Src/for_drinks.c \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_spi_ex.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_tim.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_tim_ex.h \
- ../Core/Inc/for_drinks.h ../Core/Inc/stm32f3xx_hal.h ../Core/Inc/timer.h
+ ../Core/Inc/for_drinks.h ../Core/Inc/stm32f3xx_hal.h ../Core/Inc/timer.h \
+ ../Core/Inc/main.h
 ../Core/Inc/stm32f3xx_hal.h:
 ../Core/Inc/stm32f3xx_hal_conf.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_rcc.h:
@@ -66,3 +67,4 @@ Core/Src/for_drinks.o: ../Core/Src/for_drinks.c \
 ../Core/Inc/for_drinks.h:
 ../Core/Inc/stm32f3xx_hal.h:
 ../Core/Inc/timer.h:
+../Core/Inc/main.h:

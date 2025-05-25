@@ -78,7 +78,7 @@ uint8_t Gyro_Init(void)
     uint8_t ctrl4 = 0x10;    // 0001 0000: 500 dps full scale, continuous update, little endian
 
     /* Read WHO_AM_I register to verify device identity */
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_RESET); // Select device by pulling CS low
+    GPIOE->BSRR = (CS_I2C_SPI_Pin << 16); // Select device by pulling CS low (direct register access)
 
     /* Send register address with read bit set */
     txData[0] = GYRO_WHO_AM_I_ADDR | 0x80; // Set MSB (read bit) to 1 for read operation
@@ -91,7 +91,7 @@ uint8_t Gyro_Init(void)
     gyro_who_am_i_value = rxData;
 
     /* Deselect device by pulling CS high */
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_SET);
+    GPIOE->BSRR = CS_I2C_SPI_Pin; // Set pin HIGH (direct register access)
 
     /* Check if WHO_AM_I value matches expected device ID */
     if (gyro_who_am_i_value != L3GD20_WHO_AM_I_VALUE &&
@@ -101,18 +101,18 @@ uint8_t Gyro_Init(void)
     }
 
     /* Configure CTRL_REG1 (data rate, power mode, axes enable) */
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_RESET); // Select device
+    GPIOE->BSRR = (CS_I2C_SPI_Pin << 16); // Select device (direct register access)
     txData[0] = GYRO_CTRL_REG1_ADDR;  // Register address (no read bit)
     txData[1] = ctrl1;                // Register value to write
     HAL_SPI_Transmit(&hspi1, txData, 2, 100);
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_SET); // Deselect device
+    GPIOE->BSRR = CS_I2C_SPI_Pin; // Deselect device (direct register access)
 
     /* Configure CTRL_REG4 (full scale, update mode, endianness) */
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_RESET); // Select device
+    GPIOE->BSRR = (CS_I2C_SPI_Pin << 16); // Select device (direct register access)
     txData[0] = GYRO_CTRL_REG4_ADDR;  // Register address
     txData[1] = ctrl4;                // Register value
     HAL_SPI_Transmit(&hspi1, txData, 2, 100);
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_SET); // Deselect device
+    GPIOE->BSRR = CS_I2C_SPI_Pin; // Deselect device (direct register access)
 
     /* Reset filter variables for clean start */
     filtered_x = 0.0f;
@@ -137,22 +137,22 @@ int16_t Gyro_ReadAxis(uint8_t reg_addr_l, uint8_t reg_addr_h)
     int16_t raw_value;     // Combined 16-bit value
 
     // Reading low byte
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_RESET); // Select device
+    GPIOE->BSRR = (CS_I2C_SPI_Pin << 16); // Select device (direct register access)
 
     txData = reg_addr_l | 0x80;  // Set read bit (MSB to 1)
     HAL_SPI_Transmit(&hspi1, &txData, 1, 100);
     HAL_SPI_Receive(&hspi1, &rxData[0], 1, 100);
 
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_SET); // Deselect device
+    GPIOE->BSRR = CS_I2C_SPI_Pin; // Deselect device (direct register access)
 
     // Reading high byte
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_RESET); // Select device
+    GPIOE->BSRR = (CS_I2C_SPI_Pin << 16); // Select device (direct register access)
 
     txData = reg_addr_h | 0x80;  // Set read bit (MSB to 1)
     HAL_SPI_Transmit(&hspi1, &txData, 1, 100);
     HAL_SPI_Receive(&hspi1, &rxData[1], 1, 100);
 
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_SET); // Deselect device
+    GPIOE->BSRR = CS_I2C_SPI_Pin; // Deselect device (direct register access)
 
     /* Combine high and low bytes into 16-bit value */
     raw_value = (int16_t)((rxData[1] << 8) | rxData[0]);
@@ -180,13 +180,13 @@ void Gyro_ReadXYZ(float* pGyroXYZ)
     /* Check CTRL_REG4 to determine the sensitivity based on full scale selection */
     uint8_t txData, rxData, full_scale;
 
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_RESET); // Select device
+    GPIOE->BSRR = (CS_I2C_SPI_Pin << 16); // Select device (direct register access)
 
     txData = GYRO_CTRL_REG4_ADDR | 0x80;  // Read CTRL_REG4
     HAL_SPI_Transmit(&hspi1, &txData, 1, 100);
     HAL_SPI_Receive(&hspi1, &rxData, 1, 100);
 
-    HAL_GPIO_WritePin(GPIOE, CS_I2C_SPI_Pin, GPIO_PIN_SET); // Deselect device
+    GPIOE->BSRR = CS_I2C_SPI_Pin; // Deselect device (direct register access)
 
     /* Extract full scale bits (4-5) from CTRL_REG4 */
     full_scale = (rxData >> 4) & 0x03;
