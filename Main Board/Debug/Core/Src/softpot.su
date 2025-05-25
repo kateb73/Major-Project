@@ -1,0 +1,2 @@
+../Core/Src/softpot.c:8:6:softpot_serial	32	static
+../Core/Src/softpot.c:19:6:check_age	16	static
