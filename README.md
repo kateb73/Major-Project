@@ -434,7 +434,7 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
 | Charlie |  Softpot age detection, python GUI |
 | Kate    |  Gyroscope noise and movement         |
 | James   | Drink game design and hardware, ADC            |
-| Connor  | Breakbeam, set design              |
+| Connor  | Breakbeam, arts and crafts manager              |
 | George  | Pokies and servo chest opening    |
 
 ---
