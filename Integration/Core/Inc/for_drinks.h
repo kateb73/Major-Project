@@ -3,31 +3,12 @@
 
 #include "stm32f3xx_hal.h"
 
-// Message types
-#define MSG_NONE        0
-#define MSG_START_GAME  1
-#define MSG_LEVEL_UP    2
-#define MSG_GAME_OVER   3
 
-// GPIO Functions
-void GPIOC_WritePin(uint8_t pinNumber, uint8_t value);
-uint8_t GPIOC_ReadPin(uint16_t pinNumber);
-void initialiseGPIOC(void);
-uint8_t checkIDFlag(void);
-void sendMessage(int message_number);
+void age_check_comm_init(void);
+void set_age_check_signal(uint8_t state);
+void EXTI3_IRQHandler(void);
 
-// Board Communication Functions
-void BoardComm_Init(void);
-void BoardComm_SendStartSignal(void);
-void BoardComm_StopStartSignal(void);
-uint8_t BoardComm_CheckForStartSignal(void);
-void BoardComm_SendCommand(uint8_t command);
-uint8_t BoardComm_ReadCommand(void);
-void BoardComm_ProcessReceivedCommand(uint8_t command);
-void BoardComm_SetupStrobeInterrupt(void);
-void BoardComm_Update(void);
-uint8_t BoardComm_GetLastCommand(void);
-void BoardComm_ClearNewCommandFlag(void);
-uint8_t BoardComm_IsNewCommandAvailable(void);
+void age_check_comm_init(void);
+void send_message_to_other_board(uint8_t message);
 
-#endif // FOR_DRINKS_H
+#endif /* TALKTOBOARDS_H */

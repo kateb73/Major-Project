@@ -153,8 +153,10 @@ int main(void)
     MX_TIM2_Init();
 
 
-    initialiseGPIOC();
+
     BoardComm_Init();
+
+    age_check_comm_init();
 
     // *** CHANGED: Initialize fail button as interrupt instead of polling ***
     Timer_InitFailButtonInterrupt();  // Changed from Timer_InitFailButton()
@@ -203,6 +205,8 @@ int main(void)
     uint8_t start_signal_received = 0;
     uint32_t last_status_time = Custom_GetTick();
 
+
+
     // Infinite loop
     while (1)
     {
@@ -217,7 +221,7 @@ int main(void)
             SerialOutputString((uint8_t*)"Start signal received! PTU movement enabled.\r\n", &USART1_PORT);
         }
 
-        // Check fail button interrupt flag instead of polling ***
+        // *** CHANGED: Check fail button interrupt flag instead of polling ***
         if (Timer_CheckFailButtonInterrupt()) {  // Changed from Timer_CheckFailButton()
             SerialOutputString((uint8_t*)"LEVEL FAILED! Press button to restart current level.\r\n", &USART1_PORT);
 

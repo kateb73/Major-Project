@@ -2,244 +2,164 @@
 #include "for_drinks.h"
 #include "timer.h"
 
-// Message types
-#define MSG_NONE        0
-#define MSG_START_GAME  1
-#define MSG_LEVEL_UP    2
-#define MSG_GAME_OVER   3
-
-// Pin definitions
-#define START_SIGNAL_PIN    0   // PC0 for start signal (INPUT - receiving)
-#define DATA_PIN_1          6   // PC6 for data bit 1
-#define DATA_PIN_2          7   // PC7 for data bit 2
-#define STROBE_PIN          5   // PC5 for strobe/clock
-
-// Last received command
-static volatile uint8_t last_received_command = MSG_NONE;
-static volatile uint8_t new_command_available = 0;
-
-// Write a pin value on GPIOC (pinNumber: 0-15, value: 0 or 1)
-void GPIOC_WritePin(uint8_t pinNumber, uint8_t value) {
-    if (value) {
-        GPIOC->BSRR = (1 << pinNumber);       // Set pin high
-    } else {
-        GPIOC->BSRR = (1 << (pinNumber + 16)); // Set pin low (reset)
-    }
-}
-
-uint8_t GPIOC_ReadPin(uint16_t pinNumber) {
-    if (pinNumber > 15) return 0;  // Simple bounds check
-    return (GPIOC->IDR & (1 << pinNumber)) ? 1 : 0;
-}
-
-void initialiseGPIOC(void) {
-    RCC->AHBENR |= RCC_AHBENR_GPIOCEN;    // Enable GPIOC clock
-
-    // Clear mode bits for PC5, PC6, and PC7
-    GPIOC->MODER &= ~((0x3 << (5 * 2)) | (0x3 << (6 * 2)) | (0x3 << (7 * 2)));
-
-    // Set PC5, PC6, PC7 to output mode (01)
-    GPIOC->MODER |= ((0x1 << (5 * 2)) | (0x1 << (6 * 2)) | (0x1 << (7 * 2)));
-
-    GPIOC->OSPEEDR |= ((0x3 << 0)   |  // PC0
-                       (0x3 << 10)  |  // PC5
-                       (0x3 << 12)  |  // PC6
-                       (0x3 << 14));   // PC7
-                       // High speed
-
-    // Set PC0 to input mode
-    GPIOC->MODER &= ~(0x3 << (0 * 2));
-
-    // Enable pull-down on PC0 input
-    GPIOC->PUPDR &= ~(0x3 << (0 * 2));  // Clear pull-up/down setting
-    GPIOC->PUPDR |= (0x2 << (0 * 2));   // Set pull-down (10)
-
-    // Initialize output pins to low
-    GPIOC_WritePin(5, 0);
-    GPIOC_WritePin(6, 0);
-    GPIOC_WritePin(7, 0);
-}
-
-uint8_t checkIDFlag(void) {
-    return GPIOC_ReadPin(0);
-}
-
-void sendMessage(int message_number) {
-    if (message_number == 1) {
-        GPIOC_WritePin(6, 0);
-        GPIOC_WritePin(7, 1);
-    } else if (message_number == 2) {
-        GPIOC_WritePin(6, 1);
-        GPIOC_WritePin(7, 0);
-    } else if (message_number == 3) {
-        GPIOC_WritePin(6, 1);
-        GPIOC_WritePin(7, 1);
-    } else {
-        GPIOC_WritePin(6, 0);
-        GPIOC_WritePin(7, 0);
-    }
-    GPIOC_WritePin(5, 1);
-    Custom_Delay(1);
-    GPIOC_WritePin(5, 0);
-}
+// Static variable for PC0 interrupt flag
+static volatile uint8_t pc0_start_signal_received = 0;
 
 /**
- * @brief Initialize board communication
- * @retval None
+ * @brief Initialize GPIO pins for board communication
+ * PC0: INPUT with interrupt (receives start signal from other board)
+ * PC5: OUTPUT (sends trigger to other board)
+ * PC6, PC7: OUTPUTS (sends data to other board)
+ * PA5: OUTPUT (LED for PC0 debug)
  */
-void BoardComm_Init(void) {
-    // GPIO initialization should be handled by initialiseGPIOC()
-    // Make sure initialiseGPIOC() is called before this function
+void age_check_comm_init(void) {
+    // Enable GPIOC and GPIOA clocks
+    RCC->AHBENR |= RCC_AHBENR_GPIOCEN;
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
 
-    // Reset command state
-    last_received_command = MSG_NONE;
-    new_command_available = 0;
-}
+    // Configure PC0 as INPUT with pull-down (receives signals from other board)
+    GPIOC->MODER &= ~GPIO_MODER_MODER0;     // Input mode (00 - default)
+    GPIOC->PUPDR &= ~GPIO_PUPDR_PUPDR0;     // Clear pull-up/down bits
+    GPIOC->PUPDR |= GPIO_PUPDR_PUPDR0_1;    // Pull-down (10)
 
-/**
- * @brief Check if start signal is received from other board
- * @retval 1 if start signal received, 0 otherwise
- */
-uint8_t BoardComm_CheckForStartSignal(void) {
-    return checkIDFlag();  // Read PC0 input to check for start signal
-}
+    // Configure PC5 as OUTPUT (sends trigger to other board)
+    GPIOC->MODER &= ~GPIO_MODER_MODER5;     // Clear mode bits
+    GPIOC->MODER |= GPIO_MODER_MODER5_0;    // Set to output mode (01)
+    GPIOC->OTYPER &= ~GPIO_OTYPER_OT_5;     // Push-pull output
+    GPIOC->OSPEEDR &= ~GPIO_OSPEEDER_OSPEEDR5; // Low speed
+    GPIOC->BSRR = GPIO_BSRR_BR_5;           // Start with PC5 low
 
-/**
- * @brief Send a command to the other board using PC6/PC7 with PC5 strobe
- * @param command: Command to send (1-3)
- * @retval None
- */
-void BoardComm_SendCommand(uint8_t command) {
-    sendMessage(command);  // Use the existing sendMessage function
-}
+    // Configure PC6 and PC7 as OUTPUTS with push-pull
+    GPIOC->MODER &= ~(GPIO_MODER_MODER6 | GPIO_MODER_MODER7); // Clear mode bits
+    GPIOC->MODER |= (GPIO_MODER_MODER6_0 | GPIO_MODER_MODER7_0); // Output mode (01)
+    GPIOC->OTYPER &= ~(GPIO_OTYPER_OT_6 | GPIO_OTYPER_OT_7);     // Push-pull output
+    GPIOC->OSPEEDR &= ~(GPIO_OSPEEDER_OSPEEDR6 | GPIO_OSPEEDER_OSPEEDR7); // Low speed
+    GPIOC->BSRR = GPIO_BSRR_BR_6 | GPIO_BSRR_BR_7;              // Start with PC6, PC7 low
 
-/**
- * @brief Read incoming command from other board
- * @details Should be called when strobe is detected
- * @retval Command value (1-3) or 0 if no valid command
- */
-uint8_t BoardComm_ReadCommand(void) {
-    // Check if strobe is high
-    if (GPIOC_ReadPin(STROBE_PIN)) {
-        // Read data pins
-        uint8_t bit1 = GPIOC_ReadPin(DATA_PIN_1);
-        uint8_t bit2 = GPIOC_ReadPin(DATA_PIN_2);
+    // Configure PA5 as OUTPUT for LED debug
+    GPIOA->MODER &= ~GPIO_MODER_MODER5;     // Clear mode bits
+    GPIOA->MODER |= GPIO_MODER_MODER5_0;    // Set to output mode (01)
+    GPIOA->OTYPER &= ~GPIO_OTYPER_OT_5;     // Push-pull output
+    GPIOA->BSRR = GPIO_BSRR_BR_5;           // Start with LED off
 
-        // Decode command
-        if (!bit1 && bit2) return MSG_START_GAME;      // 01
-        else if (bit1 && !bit2) return MSG_LEVEL_UP;   // 10
-        else if (bit1 && bit2) return MSG_GAME_OVER;   // 11
-    }
+    // Setup interrupt for PC0
+    __disable_irq();
 
-    return MSG_NONE;  // No command or invalid
-}
-
-/**
- * @brief Process a received command
- * @param command: Command to process
- * @retval None
- */
-void BoardComm_ProcessReceivedCommand(uint8_t command) {
-    switch (command) {
-        case MSG_START_GAME:
-            // Reset game and start first level
-            Timer_ResetCycles();
-            Timer_StartMovementCycle();
-            break;
-
-        case MSG_LEVEL_UP:
-            // Start next level
-            Timer_StartMovementCycle();
-            break;
-
-        case MSG_GAME_OVER:
-            // End game
-            Timer_StopMovement();
-            drink_tray_complete = 1;
-            break;
-
-        default:
-            // Invalid command
-            break;
-    }
-}
-
-/**
- * @brief Setup EXTI interrupt for strobe detection
- * @retval None
- */
-void BoardComm_SetupStrobeInterrupt(void) {
-    // Enable system configuration controller clock
+    // Enable SYSCFG clock (may already be enabled)
     RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
 
-    // Connect EXTI Line5 to PC5
-    SYSCFG->EXTICR[1] &= ~SYSCFG_EXTICR2_EXTI5; // Clear EXTI5 bits
-    SYSCFG->EXTICR[1] |= SYSCFG_EXTICR2_EXTI5_PC; // Set PC for EXTI5
+    // Configure EXTI0 to use PC0 (GPIOC = 0x02)
+    SYSCFG->EXTICR[0] &= ~SYSCFG_EXTICR1_EXTI0; // Clear EXTI0 config
+    SYSCFG->EXTICR[0] |= SYSCFG_EXTICR1_EXTI0_PC; // Set EXTI0 to PC
 
-    // Configure EXTI Line5 to trigger on rising edge
-    EXTI->RTSR |= EXTI_RTSR_TR5;  // Enable rising trigger
-    EXTI->FTSR &= ~EXTI_FTSR_TR5; // Disable falling trigger
+    // Configure EXTI0 for rising edge trigger
+    EXTI->RTSR |= EXTI_RTSR_TR0;  // Rising edge trigger
+    EXTI->FTSR &= ~EXTI_FTSR_TR0; // Disable falling edge trigger
 
-    // Enable EXTI Line5 interrupt
-    EXTI->IMR |= EXTI_IMR_MR5;
+    // Enable EXTI0 interrupt
+    EXTI->IMR |= EXTI_IMR_MR0;
 
-    // Set EXTI priority and enable in NVIC
-    NVIC_SetPriority(EXTI9_5_IRQn, 3);
-    NVIC_EnableIRQ(EXTI9_5_IRQn);
+    // Configure NVIC for EXTI0
+    NVIC_SetPriority(EXTI0_IRQn, 2);  // Set priority
+    NVIC_EnableIRQ(EXTI0_IRQn);
+
+    __enable_irq();
 }
 
 /**
- * @brief EXTI interrupt handler for strobe detection
- * @note This should be defined in your stm32f3xx_it.c file
- * @retval None
+ * @brief Send message to other board using PC5/6/7 pins
+ * @param message: Message number (1-3) to send
  */
-void EXTI9_5_IRQHandler(void) {
-    // Check if this is our pin
-    if ((EXTI->PR & EXTI_PR_PR5) != 0) {
-        // Clear interrupt flag by writing 1 to it
-        EXTI->PR = EXTI_PR_PR5;
+void send_message_to_other_board(uint8_t message) {
+    uint8_t pc6_state = 0;
+    uint8_t pc7_state = 0;
 
-        // Read and store the command
-        uint8_t command = BoardComm_ReadCommand();
-        if (command != MSG_NONE) {
-            last_received_command = command;
-            new_command_available = 1;
-        }
+    // Map commands to desired bit patterns:
+    switch(message) {
+        case 1: // Level achieved: 01 (PC7=0, PC6=1)
+            pc6_state = 1;
+            pc7_state = 0;
+            break;
+        case 2: // Level failed: 10 (PC7=1, PC6=0)
+            pc6_state = 0;
+            pc7_state = 1;
+            break;
+        case 3: // Game complete: 11 (PC7=1, PC6=1)
+            pc6_state = 1;
+            pc7_state = 1;
+            break;
+        default: // Invalid command: 00 (PC7=0, PC6=0)
+            pc6_state = 0;
+            pc7_state = 0;
+            break;
     }
+
+    // Clear PC6, PC7 first
+    GPIOC->BSRR = GPIO_BSRR_BR_6 | GPIO_BSRR_BR_7;
+
+    // Set PC6, PC7 based on desired states
+    if (pc6_state) GPIOC->BSRR = GPIO_BSRR_BS_6; // PC6
+    if (pc7_state) GPIOC->BSRR = GPIO_BSRR_BS_7; // PC7
+
+    // Small delay to ensure pins are stable
+    for (volatile int i = 0; i < 1000; i++); // ~10us delay at 48MHz
+
+    // Send trigger pulse on PC5
+    GPIOC->BSRR = GPIO_BSRR_BS_5;  // Set PC5 high
+    for (volatile int i = 0; i < 500; i++);  // Keep high briefly
+    GPIOC->BSRR = GPIO_BSRR_BR_5;  // Set PC5 low
 }
 
 /**
- * @brief Check and process new commands
- * @details Call this regularly in the main loop
- * @retval None
+ * @brief EXTI0 interrupt handler for PC0 start signal
+ * Triggered when PC0 receives a rising edge signal from other board
+ */
+void EXTI0_IRQHandler(void) {
+    // Clear the interrupt flag
+    EXTI->PR |= EXTI_PR_PR0;
+
+    // Small delay for signal stability
+    for (volatile int i = 0; i < 1000; i++); // ~10us delay at 48MHz
+
+    // LED DEBUG: Turn on LED when PC0 interrupt occurs
+    GPIOA->BSRR = GPIO_BSRR_BS_5;  // Turn LED ON (PA5 high)
+
+    // Set the flag that BoardComm_CheckForStartSignal() reads
+    pc0_start_signal_received = 1;
+}
+
+/**
+ * @brief Initialize board communication system
+ */
+void BoardComm_Init(void) {
+    // Initialize the communication pins and interrupts
+    age_check_comm_init();
+}
+
+/**
+ * @brief Check if start signal was received from other board
+ * @retval 1 if start signal received, 0 if not
+ */
+uint8_t BoardComm_CheckForStartSignal(void) {
+    if (pc0_start_signal_received) {
+        pc0_start_signal_received = 0;  // Clear flag after reading
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @brief Send command to other board
+ * @param command: Command number to send (1-4)
+ */
+void BoardComm_SendCommand(uint8_t command) {
+    send_message_to_other_board(command);
+}
+
+/**
+ * @brief Update board communication (placeholder for any periodic tasks)
  */
 void BoardComm_Update(void) {
-    if (new_command_available) {
-        BoardComm_ProcessReceivedCommand(last_received_command);
-        new_command_available = 0;
-    }
-}
-
-/**
- * @brief Get the last received command
- * @retval Last received command value
- */
-uint8_t BoardComm_GetLastCommand(void) {
-    return last_received_command;
-}
-
-/**
- * @brief Clear the new command flag
- * @retval None
- */
-void BoardComm_ClearNewCommandFlag(void) {
-    new_command_available = 0;
-}
-
-/**
- * @brief Check if a new command is available
- * @retval 1 if new command available, 0 otherwise
- */
-uint8_t BoardComm_IsNewCommandAvailable(void) {
-    return new_command_available;
+    // Add any periodic communication tasks here if needed
+    // Currently no periodic tasks required
 }
