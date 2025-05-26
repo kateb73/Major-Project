@@ -318,7 +318,7 @@ PC3 interrupt: PC6=1, PC7=0, message 2 sent
 - **Non-blocking Delays**: Replace `delay_ms` with timer-based non-blocking delays
 - **Multiple Sensors**: Support additional inputs (e.g., RFID) for ID verification
 
-### Module 2: Drink Tray Balancing (Runs on Separate STM32)
+## Module 2: Drink Tray Balancing (Runs on Separate STM32)
 This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM32 board to simulate balancing a drink tray. The system challenges users to maintain balance through 3 progressive difficulty levels, each lasting 10 seconds. Players use gyroscopic feedback to control servo motors while avoiding sudden movements that could 'spill drinks'. Noise, jerk and shaking motions are introduced throughout each level to increase difficulty.
 
 ### Hardware Components
@@ -710,15 +710,25 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
 
 - **Purpose**: Simulates a slot machine.
 - **Hardware**:
-  - 7-segment display
+  - 18 LEDs (3 rows of 6 colours)
+  - 3 595 Shift Registers to drive all LEDs
   - Button input (with debouncing)
-  - LED jackpot indicator
-- **Software**:
-  - Symbol cycling logic
-  - Cheat switch override for deterministic win
-- **Outcome**: Stops on win symbol if button is pressed correctly (or if cheat switch is active).
+  - Micro servo to open jackpot chest
+- **Hardware Connections**
+ - **PC1, PC2, PC3**: Used to drive LEDs through shift registers. Respectively serial, clock, and latch
+ - **PC4**: Button input (interrupt based)
+ - **PC5, PC6**: Win or fail signal, sent to GUI STM. Respectively signal value and interrupt trigger
+ - **PC7, PC8**: Input from other modules to determine status of pokies. Respectively age_check and drinks_check
+ - **PD3**: Servo motor
 
----
+## Software Architecture
+
+### Core Modules
+| Module         | Purpose                              | Key Features                                              | Hardware Interface                   |
+|----------------|--------------------------------------|-----------------------------------------------------------|--------------------------------------|
+| **pokies.c**   | Core functions for running pokies    | Running the pokies, initialising                          | PC1, 2, 3, PD3 (output), PC4 (input) |
+| **gpio.c**     | Functions for interfacing with GPIO  | Allow input and output from GPIO, and to other STMs       | PC5, 6 (output), PC7, 8 (input)      |
+| **timer.c**    | Timer functions                      | Timer functions to allow for functioning of other modules | None                                 |
 
 ## Task Delegation
 
