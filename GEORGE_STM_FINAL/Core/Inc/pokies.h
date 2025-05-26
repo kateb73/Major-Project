@@ -19,6 +19,5 @@ void initialiseChestAndLeds (void);
 //initilise GPIO for PC1,2,3,4,5,6,7
 void initialiseGPIO(void);
 
-void shiftOut3Bytes(uint8_t byte1, uint8_t byte2, uint8_t byte3);
 
 #endif
