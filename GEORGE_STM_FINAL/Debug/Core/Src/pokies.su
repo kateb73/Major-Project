@@ -1,0 +1,13 @@
+../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	16	static
+../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	16	static
+../Core/Src/pokies.c:20:6:EXTI4_RegisterCallback	16	static
+../Core/Src/pokies.c:24:6:pokiesButtonHandler	16	static
+../Core/Src/pokies.c:34:6:EXTI4_IRQHandler	8	static
+../Core/Src/pokies.c:46:6:initialiseGPIO	8	static,ignoring_inline_asm
+../Core/Src/pokies.c:89:6:pulsePin	16	static
+../Core/Src/pokies.c:94:6:shiftOut3Bytes	32	static
+../Core/Src/pokies.c:119:6:initialiseChestAndLeds	8	static
+../Core/Src/pokies.c:130:6:runWinner	8	static
+../Core/Src/pokies.c:147:6:generateDelayTimes	24	static
+../Core/Src/pokies.c:154:5:generateDelay	16	static
+../Core/Src/pokies.c:159:5:runPokies	88	dynamic

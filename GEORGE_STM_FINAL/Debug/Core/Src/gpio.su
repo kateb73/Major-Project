@@ -1,0 +1,5 @@
+../Core/Src/gpio.c:6:6:GPIOC_WritePin	16	static
+../Core/Src/gpio.c:15:9:GPIOC_ReadPin	16	static
+../Core/Src/gpio.c:21:9:age_check	8	static
+../Core/Src/gpio.c:26:9:drinks_check	8	static
+../Core/Src/gpio.c:30:6:send_win_or_fail	16	static
