@@ -780,7 +780,9 @@ For Shift Registers. Refer to datasheet for pinout
 * For the first 2 registers, QH' is connected to the SER of the register after it, the third is not connected.
 * QB-QG is connected to the LEDs, in the order mentioned above.
 * QH is not connected.
+  
 <img width="165" alt="Screenshot 2025-05-26 at 7 02 31 pm" src="https://github.com/user-attachments/assets/09ffd077-863b-4baa-bbf9-2114c39d4a87" />
+
 * The LED red wire is connected to the Q output of the shift registers
 * The LED black wire is connected to ground via a resistor.
 * For red, white, green, blue, I use a 900-1000ohm resistor. For purple, I use a 90ohm resistor. For yellow, I use a 330ohm reistor.
