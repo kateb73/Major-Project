@@ -129,7 +129,7 @@ int main(void)
 
 	SerialInitialise(BAUD_115200, &USART1_PORT, '$',NULL);
 	ADC_enable_single();
-	TIM2_init();
+	TIM4_init();
 	enableInterrupts();
 
   /* USER CODE END 2 */
@@ -154,7 +154,7 @@ int main(void)
 //			scale = 7;
 //		}
 
-	  if (adc_value < 400) {
+	  if (adc_value < 250) {
 		  LDR_result = 1;
 	  } else {
 		  LDR_result = 0;

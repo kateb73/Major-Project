@@ -46,18 +46,18 @@ void ADC_enable_single(void) {
 }
 
 // —————— Timer2 setup for 1 kHz update ——————
-void TIM2_init(void) {
+void TIM4_init(void) {
     // assume 72 MHz APB1 timer clock
-    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN_Msk;
+	RCC->APB1ENR |= RCC_APB1ENR_TIM4EN;
 
-    TIM2->PSC = 48000 - 1;  // 48 MHz/48000 = 1000 Hz
-    TIM2->ARR = 0x01;
-	TIM2->CNT = 0x00;
+    TIM4->PSC = 48000 - 1;  // 48 MHz/48000 = 1000 Hz
+    TIM4->ARR = 0x01;
+	TIM4->CNT = 0x00;
 	asm("NOP");
 	asm("NOP");
 	asm("NOP");
-	TIM2->PSC = 48000 - 1;  // 48 MHz/48000 = 1000 Hz
-    TIM2->CR1  |= TIM_CR1_CEN;  // start timer
+	TIM4->PSC = 48000 - 1;  // 48 MHz/48000 = 1000 Hz
+    TIM4->CR1  |= TIM_CR1_CEN;  // start timer
 }
 
 // —————— Enable Timer2 interrupts ——————
@@ -66,20 +66,20 @@ void enableInterrupts()
 	__disable_irq();
 
 	// Request an interrupt upon successful output compare
-	TIM2->DIER |= TIM_DIER_UIE;
+	TIM4->DIER |= TIM_DIER_UIE;
 
 	// Set priority and enable interrupts
-	NVIC_SetPriority(TIM2_IRQn, 2);
-	NVIC_EnableIRQ(TIM2_IRQn);
+	NVIC_SetPriority(TIM4_IRQn, 2);
+	NVIC_EnableIRQ(TIM4_IRQn);
 
 	__enable_irq();
 }
 
 // —————— Timer2 IRQ: start one ADC conversion ——————
-void TIM2_IRQHandler(void) {
-    if (TIM2->SR & TIM_SR_UIF) {
+void TIM4_IRQHandler(void) {
+    if (TIM4->SR & TIM_SR_UIF) {
 
-        TIM2->SR &= ~TIM_SR_UIF;         // clear interrupt flag, TIM_SR_UIF: SR = TIM stat register, UIF = Update Interrupt Flag bit
+        TIM4->SR &= ~TIM_SR_UIF;         // clear interrupt flag, TIM_SR_UIF: SR = TIM stat register, UIF = Update Interrupt Flag bit
         ADC1->CR |= ADC_CR_ADSTART;      // trigger a single ADC conversion to occur
 
     }
