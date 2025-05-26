@@ -25,6 +25,7 @@
 #include "gyro.h"
 #include "serial.h"
 #include "timer.h"
+#include "ADC.h"
 #include "ptu_control.h"
 #include <stdlib.h>  // For abs()
 #include <stdio.h>   // For sprintf()
@@ -77,6 +78,14 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim); // Added missing prototype
 /* USER CODE BEGIN 0 */
 uint8_t txData[] = {0x01, 0x02, 0x03}; // Example data to transmit
 uint8_t rxData[3]; // Buffer for received data
+volatile int buf[4];
+extern volatile uint16_t adc_value;
+extern volatile uint8_t scale;
+volatile uint8_t led_scale;
+volatile int8_t LDR_result;
+extern uint8_t *led_register;
+
+
 /* USER CODE END 0 */
 
 /**
@@ -153,6 +162,11 @@ int main(void)
   PTU_Init();
   PTU_EnableMovement();
 
+  // Initialise ADC and TIM4 for LDR
+  ADC_enable_single();
+  TIM4_init();
+  enableInterrupts();
+
   send_message_init();
 
   /* Initialize gyroscope */
@@ -191,6 +205,19 @@ int main(void)
       lastTime = Custom_GetTick();
       uint32_t currentTime = Custom_GetTick();
 
+      if (adc_value < 500) {
+     		  LDR_result = 1;
+     	  } else {
+     		  LDR_result = 0;
+     	  }
+
+	  // update LEDs
+	  // *led_register = 1 << led_scale ;
+
+      // convert to ASCII and send
+	  int len = snprintf(buf, sizeof(buf), "%u\r\n", LDR_result);
+	  SerialOutputString((uint8_t*)buf, &USART1_PORT);
+
       /* CHECK SYSTEM ENABLE - If this returns 0, nothing works */
       if (!IsSystemEnabled()) {
           /* System disabled - do absolutely nothing, just wait */
@@ -200,12 +227,15 @@ int main(void)
 
       /* System enabled - normal operation */
 
+
+
+
       /* Check PA2 for fail condition every 10ms */
       if (Custom_ElapsedTicks(lastPA2CheckTime) > 10) {
           uint8_t currentPA2State = (GPIOA->IDR & GPIO_IDR_2) ? 1 : 0;
 
           /* Detect PA2 going HIGH (fail condition triggered) */
-          if (currentPA2State == 1 && lastPA2State == 0) {
+          if (LDR_result) {
               /* Trigger fail condition */
               Timer_TriggerFail();
               SerialOutputString((uint8_t*)"FAIL CONDITION TRIGGERED! Press button to restart level.\r\n", &USART1_PORT);
@@ -214,6 +244,9 @@ int main(void)
           lastPA2State = currentPA2State;
           lastPA2CheckTime = currentTime;
       }
+
+
+
 
       /* Check button and update movement status */
       PTU_CheckButton();
@@ -243,7 +276,7 @@ int main(void)
           sprintf((char*)string_to_send, "Cyc:%d G:%d%% %c P:%lu T:%lu\r\n",
                   current_cycle + 1, gain_pct, jerk_status, pan_pulse, tilt_pulse);
 
-          SerialOutputString(string_to_send, &USART1_PORT);
+          //SerialOutputString(string_to_send, &USART1_PORT);
       }
       else {
           /* When movement is not active or in fail state, keep servos centered */
