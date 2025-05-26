@@ -730,6 +730,41 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
 | **gpio.c**     | Functions for interfacing with GPIO  | Allow input and output from GPIO, and to other STMs       | PC5, 6 (output), PC7, 8 (input)      |
 | **timer.c**    | Timer functions                      | Timer functions to allow for functioning of other modules | None                                 |
 
+### System Integration Flow
+```
+Initialise ──> Interrupt flag set?
+                |       |        ▲                
+                |       |        |                 
+               Yes      No       Reset Interrupt Flag
+                |       |        |
+                |       |------->|←------------| 
+                ▼                              |
+  ID Checked or not already running? -----No-->|
+                |                              |
+               Yes                             |
+                |                        Send Fail Signal
+                |                              ▲
+                ▼                              |
+            Run pokies                       Loss
+                |                              |
+                |                              |
+                ▼                              |
+          Drinks Completed?---------------No-->|
+                |                              |
+                ▼                              |
+               Yes                             |
+                |                              |
+        1/3 Chance to Win                      |
+                |                              |
+                |                              |
+               Win?-----------------------No-->|
+                |
+                |
+               Yes
+                |
+                ▼
+          Output winner
+
 ## Task Delegation
 
 | Name    |  Assigned Tasks                                  |
