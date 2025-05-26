@@ -10,20 +10,312 @@ This is an interactive mechatronic treasure hunt that simulates a night at a loc
 
 ## System Architecture
 
-### Module 1: ID Check
+# Module 1: ID Check
 
-- **Purpose**: Simulates checking ID at the pub entrance.
-- **Hardware**:
-  - RFID or capacitive touch sensor
-  - LED indicator or servo-controlled gate
-- **Software**:
-  - Validates presented ID/token
-  - Rejects invalid entries with feedback
-- **Outcome**: Grants access to Module 2 if valid.
+## Purpose
+The ID Check module simulates the age verification process at the entrance of a pub, ensuring only users meeting the age requirement (18 or older) can proceed to the next game module (Drink Tray Balancing). It uses a breakbeam sensor to detect presence, a softpot for age input, and board-to-board communication to signal success or failure to the companion STM32 board. A red LED provides visual feedback for invalid entries, and a signal is sent to enable the next module upon successful validation.
 
-- put in how to test, pseudocode, how it is integrated etc.
+## Hardware Components
+- **STM32F303VC** microcontroller
+- **Breakbeam sensor** connected to PA2 (input with pull-up) for detecting presence
+- **Softpot sensor** connected to PA1 (ADC channel 2) for age input
+- **Red LED** connected to PA3 (output) for visual feedback
+- **PC0 pin** (output) for signaling success to the companion board
+- **PC3, PC6, PC7 pins** (inputs with pull-down) for receiving game state signals
+- **USART1** (serial interface, 115200 baud) for debugging output
+- **SPI1** for board-to-board communication
 
----
+### Hardware Connections
+- **PA2**: Breakbeam sensor input (pull-up)
+- **PA1**: Softpot sensor (ADC input)
+- **PA3**: Red LED output (push-pull)
+- **PC0**: Output signal to companion board (push-pull)
+- **PC3, PC6, PC7**: Input pins for board communication (pull-down)
+- **USART1 (PC4, PC5)**: Serial communication for debugging
+- **SPI1**: Configured for board-to-board communication
+
+The softpot and breakbeam sensors are connected to the STM32 board, with wiring soldered as needed for robust connections.
+
+## Software Architecture
+
+### Core Modules
+| Module         | Purpose                              | Key Features                              | Hardware Interface         |
+|----------------|--------------------------------------|-------------------------------------------|----------------------------|
+| **breakbeam.c** | Detects presence via breakbeam       | Beam break detection, LED feedback        | PA2 (input), PA3 (output)  |
+| **softpot.c**   | Reads and processes age input        | ADC reading, age mapping, serial output   | PA1 (ADC), USART1         |
+| **serial.c**    | Serial communication for debugging   | Interrupt-driven TX/RX, buffer management | USART1 (PC4, PC5)         |
+| **serialise.c** | Packs data for transmission          | Message formatting, sentinel handling     | USART1                    |
+| **initialise.c**| Initializes peripherals and GPIO     | Clock, ADC, interrupt setup               | PA1, PA2, PA3, PC0, PC3   |
+| **talktoboards.c** | Manages board-to-board communication | Signal sending/receiving, interrupt handling | PC0 (output), PC3, PC6, PC7 (inputs) |
+| **timer.c**     | Provides timing and delays           | Millisecond delays for LED blinking       | TIM2                      |
+
+### System Integration Flow
+```
+Main Loop ──> Check Breakbeam (PA2) ──> Beam Broken?
+    ▲                                   │
+    │                                   ▼
+    │                               [Yes] Read Softpot (PA1)
+    │                                   │
+    │                                   ▼
+    │                               Map ADC to Age
+    │                                   │
+    │                                   ▼
+    │                               Age >= 18?
+    │                                   │
+    │                                   ▼
+    │                               [Yes] Set PC0 High
+    │                                   Send Message (3)
+    │                                   │
+    │                                   ▼
+    │                               [No] Send Message (2)
+    │                                   Blink LED (PA3)
+    │                                   │
+    │                                   ▼
+    └─────────────────────────────── Process PC3 Interrupt
+                                        Read PC6, PC7
+                                        Send Message (1-4)
+```
+
+## Module Details
+
+### Submodule 1: Breakbeam Detection (breakbeam.c)
+This submodule monitors the breakbeam sensor on PA2 to detect user presence. When the beam is broken, it triggers age checking via the softpot and provides visual feedback by blinking the red LED on PA3 if the age check fails.
+
+#### How to Use this Module
+Initialize GPIO for the breakbeam sensor and LED, then call the detection function in the main loop:
+```c
+void breakbeam_gpio_init(void);  // Configure PA2 (input) and PA3 (output)
+void breakbeam_check(void);      // Check PA2 state and handle LED blinking
+```
+The module sends a message (code 1) when the beam is broken and the age check is not yet complete, and blinks the LED for 20 cycles (100ms on, 100ms off) if the age check fails.
+
+#### How to Test
+1. **Breakbeam Detection**: Block the breakbeam sensor (PA2 should go low). Verify the serial output shows message code 1 being sent.
+2. **LED Feedback**: If age check is not complete, verify the red LED (PA3) blinks 20 times (100ms on/off cycles).
+3. **No Break**: Ensure the LED remains off when the beam is not broken.
+4. **Serial Output**: Monitor USART1 at 115200 baud to confirm message transmission.
+
+### Submodule 2: Softpot Age Detection (softpot.c)
+This submodule reads the softpot sensor via ADC on PA1, maps the 12-bit ADC value to an age (0-100), and transmits the data via USART1 for debugging or external processing (e.g., Python GUI).
+
+#### How to Use this Module
+Initialize the ADC and call the age-checking function:
+```c
+void ADC_enable(void);          // Configure ADC for PA1 (channel 2)
+uint16_t ADC_read(void);        // Read 12-bit ADC value
+void softpot_serial(uint16_t adc_val); // Pack and send ADC value
+void check_age(void);           // Read ADC, map to age, send via serial
+```
+The age is calculated as `(ADC_value * 100) / 4095`, and a 250ms delay prevents excessive ADC reads.
+
+#### How to Test
+1. **ADC Reading**: Vary the softpot position and verify ADC values (0-4095) via serial output.
+2. **Age Mapping**: Confirm the mapped age (0-100) corresponds to the ADC input (e.g., 2048 ≈ 50).
+3. **Serial Transmission**: Check that packed data (with sentinels) is sent via USART1.
+4. **Timing**: Ensure a 250ms delay between consecutive age checks.
+
+### Submodule 3: Serial Communication (serial.c)
+This submodule handles serial communication for debugging and data transmission, using interrupt-driven TX/RX with circular buffers. It supports sending age data and status messages to a Python GUI or terminal.
+
+#### How to Use this Module
+Initialize the serial port and send data:
+```c
+void SerialInitialise(uint32_t baudRate, SerialPort *serial_port, void (*completion_function)(uint32_t));
+void SerialOutputBuffer(uint8_t *buffer, uint16_t buffer_length, SerialPort *serial_port);
+```
+The module uses a 115200 baud rate and a custom terminator (`#`) for message delimitation.
+
+#### How to Test
+1. **Initialization**: Verify USART1 initializes without errors (check RCC and GPIO settings).
+2. **Data Transmission**: Send a test buffer and confirm it appears correctly on a serial terminal.
+3. **Interrupt Handling**: Monitor `usart1_irq_count` to ensure interrupts are triggered for TX/RX.
+4. **Terminator**: Confirm messages are terminated with `#` and correctly parsed by the receiver.
+
+### Submodule 4: Board Communication (talktoboards.c)
+This submodule manages communication with the companion STM32 board, using PC0 to signal successful age verification and PC3 (with PC6, PC7) to receive game state signals. An EXTI3 interrupt handles incoming signals.
+
+#### How to Use this Module
+Initialize communication and manage signals:
+```c
+void age_check_comm_init(void); // Configure PC0 (output), PC3, PC6, PC7 (inputs)
+void set_age_check_signal(uint8_t state); // Set PC0 high/low
+void EXTI3_IRQHandler(void); // Handle PC3 interrupt and send messages (1-4)
+```
+Messages are sent based on the 2-bit combination of PC6 and PC7 states (00=1, 01=2, 10=3, 11=4).
+
+#### How to Test
+1. **PC0 Signal**: Set `age_check = 1` and verify PC0 goes high.
+2. **PC3 Interrupt**: Apply a rising edge to PC3 and check that the correct message (1-4) is sent based on PC6/PC7 states.
+3. **Message Sending**: Confirm messages are transmitted via `send_message()` and appear on the serial terminal.
+4. **Override Mode**: Set PC0 high manually to test standalone operation.
+
+## Integration Task
+The ID Check module integrates with the overall system by detecting user presence, validating age, and signaling the companion board to enable the Drink Tray Balancing module. It uses interrupt-driven communication and ADC for real-time processing.
+
+## Complete System Flow
+```
+MAIN_SYSTEM_OPERATION:
+    INITIALIZATION:
+        - Enable clocks (GPIOA, GPIOC, GPIOE, ADC, USART1, SPI1)
+        - Configure PA2 (breakbeam input), PA3 (LED output), PA1 (ADC)
+        - Configure PC0 (output), PC3, PC6, PC7 (inputs)
+        - Initialize ADC for softpot (channel 2)
+        - Setup EXTI0 (PA0) and EXTI3 (PC3) interrupts
+        - Initialize USART1 (115200 baud) and SPI1
+        - Set initial state: age_check = 0, transmitting = 0
+    
+    WHILE(forever):
+        // Check breakbeam sensor
+        IF PA2_low AND age_check == 0:
+            Send message (1) via serial
+            Blink PA3 LED (20 cycles, 100ms on/off)
+        
+        // Process age check when transmitting
+        IF transmitting:
+            Read ADC (PA1)
+            Map ADC to age (last_age = (ADC_value * 100) / 4095)
+            Send ADC value via serial
+            Delay 250ms
+        
+        // Handle EXTI0 interrupt (PA0 press)
+        IF PA0_pressed AND transmitting == 0 AND age_check == 0:
+            Set transmitting = 1
+        ELSE IF PA0_pressed:
+            Set transmitting = 0
+            IF last_age >= 18:
+                Set age_check = 1
+                Set PC0 high
+                Send message (3)
+            ELSE:
+                Send message (2)
+                Blink PA3 LED
+        
+        // Handle EXTI3 interrupt (PC3 rising edge)
+        IF PC3_triggered:
+            Read PC6, PC7 states
+            Send message (1-4) based on PC6/PC7 combination
+```
+
+## How to Test the Complete System
+1. **System Startup**: Power on and verify initialization messages via serial terminal (115200 baud).
+2. **Breakbeam Trigger**: Block the breakbeam (PA2) and confirm message code 1 is sent and LED blinks.
+3. **Age Check**:
+   - Vary the softpot (PA1) and verify age values (0-100) are sent via serial.
+   - Set softpot to simulate age >= 18, press PA0, and confirm PC0 goes high and message 3 is sent.
+   - Set softpot to age < 18, press PA0, and confirm message 2 is sent with LED blinking.
+4. **Board Communication**: Apply a rising edge to PC3 with different PC6/PC7 combinations and verify messages 1-4 are sent.
+5. **Real-time Performance**: Confirm ADC reads occur every 250ms and serial output is consistent.
+6. **Integration**: Ensure setting `age_check = 1` enables the next module (check PC0 signal).
+
+## Technical Implementation Details
+
+### Critical Timing Specifications
+- **Main Loop**: Polling-based, no fixed frequency, but ADC reads every 250ms
+- **ADC Sampling**: Continuous mode, triggered by `ADC_CR_ADSTART`
+- **LED Blinking**: 20 cycles of 100ms on/off (2 seconds total)
+- **Serial Baud Rate**: 115200 baud, interrupt-driven
+- **Interrupt Latency**: EXTI0 and EXTI3 prioritized (NVIC priorities 1 and 2)
+- **Delay**: 250ms between ADC reads, 10us delay in EXTI3 handler
+
+### Communication Protocols
+- **USART1 (Debug)**: 115200 baud, 8N1, interrupt-driven
+- **SPI1 (Board Comm)**: Mode 0, 4-bit data, software NSS
+- **GPIO**: Direct register access for PA2, PA3, PC0, PC3, PC6, PC7
+- **ADC**: 12-bit resolution, continuous mode, channel 2 (PA1)
+
+### Configuration Options
+#### ADC Settings
+```c
+#define ADC_CHANNEL             2       // PA1 for softpot
+#define ADC_MAX_VALUE          4095    // 12-bit resolution
+#define AGE_MAX                100     // Maximum mapped age
+```
+
+#### Serial Settings
+```c
+#define BAUD_RATE              115200  // USART1 baud rate
+#define RX_TERMINATOR          '#'     // Message terminator
+#define RX_BUFFER_SIZE         64      // RX buffer size
+#define TX_BUFFER_SIZE         128     // TX buffer size
+```
+
+#### GPIO Settings
+```c
+#define BREAKBEAM_PIN          GPIO_PIN_2  // PA2
+#define LED_PIN                GPIO_PIN_3  // PA3
+#define SIGNAL_PIN             GPIO_PIN_0  // PC0
+#define COMM_INPUT_PINS        (GPIO_PIN_3 | GPIO_PIN_6 | GPIO_PIN_7) // PC3, PC6, PC7
+#define LED_BLINK_CYCLES       20      // Number of blink cycles
+#define LED_BLINK_DURATION_MS  100     // On/off duration
+```
+
+#### System Limits
+```c
+#define AGE_THRESHOLD          18      // Minimum age for pass
+#define MESSAGE_CODES          4       // Valid message codes (1-4)
+#define ADC_READ_INTERVAL_MS   250     // ADC sampling interval
+```
+
+## Constraints and Limitations
+
+### Hardware Constraints
+- **ADC Resolution**: 12-bit limits age mapping precision
+- **GPIO Voltage**: 3.3V logic only, no 5V tolerance
+- **Breakbeam Sensitivity**: Assumes low signal when broken, requires pull-up
+- **Single Interrupt Priority**: EXTI0 and EXTI3 may compete, with EXTI0 prioritized
+
+### Software Limitations
+- **Blocking Delays**: `delay_ms(100)` in `breakbeam_check` blocks the main loop
+- **Fixed Message Codes**: Limited to codes 1-4 for board communication
+- **No Error Recovery**: ADC or communication failures not handled
+- **Single ADC Channel**: Only one softpot supported
+
+## Troubleshooting and Debug Features
+
+### Common Issues and Solutions
+1. **Breakbeam Not Detecting**:
+   ```c
+   // Verify PA2 configuration
+   if (!(GPIOA->IDR & GPIO_PIN_2)) {
+       SerialOutputString("Breakbeam triggered", &USART1_PORT);
+   }
+   ```
+2. **ADC Not Reading**:
+   ```c
+   // Check ADC initialization
+   if (!(ADC1->ISR & ADC_ISR_ADRDY)) {
+       SerialOutputString("ADC not ready", &USART1_PORT);
+   }
+   ```
+3. **Serial Output Missing**:
+   ```c
+   // Verify USART1 configuration
+   if (!(USART1->CR1 & USART_CR1_UE)) {
+       SerialInitialise(BAUD_115200, &USART1_PORT, NULL);
+   }
+   ```
+
+### Debug Output Examples
+```
+System initialized
+Breakbeam triggered, sending message 1
+Softpot value: 2048, Age: 50
+Age check failed, message 2 sent
+Age check passed, PC0 high, message 3 sent
+PC3 interrupt: PC6=1, PC7=0, message 2 sent
+```
+
+### Serial Monitoring
+- **Initialization**: Confirms clocks, GPIO, ADC, and USART setup
+- **Real-time Data**: ADC values, mapped ages, and message codes
+- **Event Logging**: Breakbeam triggers, interrupt events, and communication status
+- **Error Reporting**: ADC failures, interrupt issues, or buffer overflows
+
+## Future Improvements
+- **Error Handling**: Add recovery for ADC or communication failures
+- **Enhanced Feedback**: Use additional LEDs or a display for user feedback
+- **Non-blocking Delays**: Replace `delay_ms` with timer-based non-blocking delays
+- **Multiple Sensors**: Support additional inputs (e.g., RFID) for ID verification
 
 ### Module 2: Drink Tray Balancing (Runs on Separate STM32)
 This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM32 board to simulate balancing a drink tray. The system challenges users to maintain balance through 3 progressive difficulty levels, each lasting 10 seconds. Players use gyroscopic feedback to control servo motors while avoiding sudden movements that could 'spill drinks'. Noise, jerk and shaking motions are introduced throughout each level to increase difficulty.
