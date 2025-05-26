@@ -764,7 +764,15 @@ Initialise ──> Interrupt flag set?
                 |
                 ▼
           Output winner
+```
 
+### Module Details
+#### Pokies.c
+This module is focused on the core functions for running the pokies.
+
+* runPokies - this is the function that actually runs the pokies. It takes the argument of drinks_check, to determine whether it can win or must lose. It outputs a lot to the three shift register pins, PC1, 2, 3, in order to drive the shift registers which drive the LEDs. It uses calculated delay times to simulate a 'slowing down'. If the argument is 0 it will always fail, if it is 1 then there is a 1/3 chance of winning.
+* runWinner - this runs once you have won. It opens the chest, outputs winner to the GUI STM, and then flashes the LEDs.
+* initialiseChestandLEDs - this initialises 
 ## Task Delegation
 
 | Name    |  Assigned Tasks                                  |
