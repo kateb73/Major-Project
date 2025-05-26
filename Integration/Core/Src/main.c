@@ -235,11 +235,13 @@ int main(void)
           uint8_t currentPA2State = (GPIOA->IDR & GPIO_IDR_2) ? 1 : 0;
 
           /* Detect PA2 going HIGH (fail condition triggered) */
+          /*
           if (LDR_result) {
-              /* Trigger fail condition */
+              // Trigger fail condition
               Timer_TriggerFail();
               SerialOutputString((uint8_t*)"FAIL CONDITION TRIGGERED! Press button to restart level.\r\n", &USART1_PORT);
           }
+      	  */
 
           lastPA2State = currentPA2State;
           lastPA2CheckTime = currentTime;

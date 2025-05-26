@@ -1,6 +1,18 @@
 #include "talk_to_board.h"
 #include "timer.h"  // For Custom_Delay function
 
+
+/*CHARLIES BOARD
+ * GND to GND
+ * PC0 to PC0
+ * PC3 to PC3
+ * PC6 to PC6
+ * PC7 to PC7
+ *
+ * GEORGE BOARD
+ * PC8 to PC8
+ */
+
 uint8_t IsSystemEnabled(void)
 {
     static uint8_t ID_check = 0; // ID check is initially false
@@ -9,8 +21,6 @@ uint8_t IsSystemEnabled(void)
     if (GPIOC->IDR & GPIO_IDR_0) {
         ID_check = 1; // Latch the enable state
     }
-    // NO ELSE CLAUSE - this allows latching behavior
-
     return ID_check; // Once latched, always returns 1
 }
 
@@ -54,6 +64,11 @@ void send_message(uint8_t message_type)
     GPIOC->BSRR = GPIO_BSRR_BS_3;   // Set PC3 high
     Custom_Delay(1);                // Hold high for 1ms
     GPIOC->BSRR = GPIO_BSRR_BR_3;   // Set PC3 low
+}
+
+void pokies_flag(void)
+{
+    GPIOC->BSRR = GPIO_BSRR_BS_8;  // Set PC8 high
 }
 
 /**

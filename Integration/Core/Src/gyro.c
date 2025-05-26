@@ -238,10 +238,10 @@ void Gyro_ProcessCompleteMovement(float deltaTime, uint32_t currentTime, uint8_t
     /* ===== SHAKE LOGIC - LEVELS MADE HARDER ===== */
 
     /* Difficulty parameters based on cycle */
-    int16_t shake_intensities[3] = {30, 45, 65};  // Increased shake for all levels
-    int16_t jerk_strengths[3] = {150, 300, 450};  // Stronger jerks for all levels
-    uint32_t jerk_chances[3] = {40, 25, 15};      // More frequent jerks (lower = more frequent)
-    uint32_t jerk_durations[3] = {500, 350, 250}; // Quicker jerks (shorter duration)
+    int16_t shake_intensities[3] = {30, 45, 55};  // Increased shake for all levels
+    int16_t jerk_strengths[3] = {150, 300, 350};  // Stronger jerks for all levels
+    uint32_t jerk_chances[3] = {40, 35, 30};      // More frequent jerks (lower = more frequent)
+    uint32_t jerk_durations[3] = {500, 450, 400}; // Quicker jerks (shorter duration)
 
     /* Get settings for current cycle */
     int16_t shake_intensity = shake_intensities[current_cycle];

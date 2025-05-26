@@ -1,0 +1,7 @@
+../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	2
+../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	2
+../Core/Src/ADC.c:10:6:ADC_enable_single	3
+../Core/Src/ADC.c:49:6:TIM4_init	1
+../Core/Src/ADC.c:64:6:enableInterrupts	1
+../Core/Src/ADC.c:79:6:TIM4_IRQHandler	2
+../Core/Src/ADC.c:89:6:ADC1_2_IRQHandler	2
