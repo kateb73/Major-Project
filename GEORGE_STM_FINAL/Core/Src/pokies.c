@@ -119,7 +119,6 @@ void shiftOut3Bytes(uint8_t byte1, uint8_t byte2, uint8_t byte3)
 void initialiseChestAndLeds (void) {
 	//no Leds on
 	shiftOut3Bytes(0,0,0);
-	send_win_or_fail(0);
 	//get chest servo to 0 as initial position
 	TIM2->CCR1 = 50;
 	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
