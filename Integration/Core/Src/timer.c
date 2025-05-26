@@ -1,5 +1,6 @@
 #include "timer.h"
 #include "stm32f3xx.h"
+#include "talk_to_board.h"
 
 
 /* Movement cycle control variables */
@@ -107,6 +108,8 @@ void Timer_TriggerFail(void)
     /* Stop current movement and enter fail state */
     movement_active = 0;
     fail_state = 1;
+
+    send_message(2);
 }
 
 /**
@@ -131,20 +134,22 @@ uint8_t Timer_UpdateMovementStatus(void)
 
     /* If movement is active, check if 10 seconds have elapsed */
     if (movement_active) {
-        if (Custom_ElapsedTicks(movement_start_time) >= 10000) {  // 10 seconds = 10000 ms
+        if (Custom_ElapsedTicks(movement_start_time) >= 10000) { // 10 seconds = 10000 ms
             movement_active = 0;
             cycle_count++;
 
             /* Check if we've completed all 3 cycles */
-            if (cycle_count >= 3) {
+            if (cycle_count == 3) {
                 drink_tray_complete = 1;
+                send_message(3);  // Game passed
+            } else {
+                send_message(1);  // Level passed (only if not game complete)
             }
         }
     }
 
     return movement_active;
 }
-
 /**
   * @brief  Get the current cycle count
   * @retval Number of completed cycles (0-3)

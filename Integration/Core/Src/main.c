@@ -28,6 +28,7 @@
 #include "ptu_control.h"
 #include <stdlib.h>  // For abs()
 #include <stdio.h>   // For sprintf()
+#include "talk_to_board.h"
 
 /* USER CODE END Includes */
 
@@ -152,6 +153,8 @@ int main(void)
   PTU_Init();
   PTU_EnableMovement();
 
+  send_message_init();
+
   /* Initialize gyroscope */
   uint8_t gyro_status = Gyro_Init();
 
@@ -187,6 +190,15 @@ int main(void)
       deltaTime = Custom_ElapsedTime_s(lastTime);
       lastTime = Custom_GetTick();
       uint32_t currentTime = Custom_GetTick();
+
+      /* CHECK SYSTEM ENABLE - If this returns 0, nothing works */
+      if (!IsSystemEnabled()) {
+          /* System disabled - do absolutely nothing, just wait */
+          Custom_Delay(20);
+          continue;  /* Skip everything else and restart loop */
+      }
+
+      /* System enabled - normal operation */
 
       /* Check PA2 for fail condition every 10ms */
       if (Custom_ElapsedTicks(lastPA2CheckTime) > 10) {
@@ -275,6 +287,8 @@ int main(void)
       Custom_Delay(20);
   }
 }
+
+
 /**
   * @brief System Clock Configuration
   * @retval None

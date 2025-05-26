@@ -227,6 +227,10 @@ void Gyro_ProcessCompleteMovement(float deltaTime, uint32_t currentTime, uint8_t
     if (fabsf(accumulated_angle[1]) < 0.5f) accumulated_angle[1] = 0.0f;
     if (fabsf(accumulated_angle[2]) < 0.5f) accumulated_angle[2] = 0.0f;
 
+    /* Clamp tilt angle to +/- 15 degrees */
+    if (accumulated_angle[1] > 15.0f) accumulated_angle[1] = 15.0f;
+    if (accumulated_angle[1] < -15.0f) accumulated_angle[1] = -15.0f;
+
     /* Map gyro angles to servo positions with variable gain */
     *pan_pulse = 1500 + (int)(accumulated_angle[2] * 10.0f * gain_multiplier);
     *tilt_pulse = 1500 - (int)(accumulated_angle[1] * 10.0f * gain_multiplier);

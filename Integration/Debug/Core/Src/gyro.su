@@ -2,10 +2,10 @@
 ../Core/Src/gyro.c:102:9:Gyro_ReadAxis	24	static
 ../Core/Src/gyro.c:137:6:Gyro_ReadXYZ	48	static
 ../Core/Src/gyro.c:215:6:Gyro_ProcessCompleteMovement	112	static
-../Core/Src/gyro.c:345:6:Gyro_ProcessMovement	24	static
-../Core/Src/gyro.c:368:6:Gyro_ResetAngles	4	static
-../Core/Src/gyro.c:385:9:Gyro_IsJerkActive	4	static
-../Core/Src/gyro.c:395:6:Gyro_GetAngles	16	static
-../Core/Src/gyro.c:407:6:Gyro_GetRates	16	static
-../Core/Src/gyro.c:419:6:Gyro_Calibrate	48	static
-../Core/Src/gyro.c:465:6:Gyro_SetFilterStrength	16	static
+../Core/Src/gyro.c:349:6:Gyro_ProcessMovement	24	static
+../Core/Src/gyro.c:372:6:Gyro_ResetAngles	4	static
+../Core/Src/gyro.c:389:9:Gyro_IsJerkActive	4	static
+../Core/Src/gyro.c:399:6:Gyro_GetAngles	16	static
+../Core/Src/gyro.c:411:6:Gyro_GetRates	16	static
+../Core/Src/gyro.c:423:6:Gyro_Calibrate	48	static
+../Core/Src/gyro.c:469:6:Gyro_SetFilterStrength	16	static
