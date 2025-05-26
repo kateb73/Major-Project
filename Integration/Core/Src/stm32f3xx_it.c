@@ -57,7 +57,6 @@
 /* External variables --------------------------------------------------------*/
 
 /* USER CODE BEGIN EV */
-extern volatile uint32_t custom_tick_count;
 
 /* USER CODE END EV */
 
@@ -184,7 +183,6 @@ void PendSV_Handler(void)
 void SysTick_Handler(void)
 {
   /* USER CODE BEGIN SysTick_IRQn 0 */
-	custom_tick_count++;
 
   /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();

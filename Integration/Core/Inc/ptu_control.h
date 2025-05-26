@@ -1,31 +1,54 @@
-#ifndef __PTU_CONTROL_H
-#define __PTU_CONTROL_H
+#ifndef PTU_CONTROL_H
+#define PTU_CONTROL_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include "stm32f3xx_hal.h"
+#include <stdint.h>
 
-#include "stm32f3xx.h"
-#include "timer.h" // For Custom_GetTick and Custom_ElapsedTicks
+/* External variable declarations */
+extern volatile uint8_t drink_tray_complete;
 
-/* Global flag that controls whether PTU movement is allowed */
+/* Global variable declarations */
 extern volatile uint8_t g_ptu_movement_enabled;
-
-/* Movement state tracking */
 extern volatile uint8_t g_ptu_movement_active;
 
 /* Function prototypes */
+
+/**
+ * @brief Initialize PTU control system
+ * @retval None
+ */
+void PTU_Init(void);
+
+/**
+ * @brief Enable PTU movement control
+ * @retval None
+ */
 void PTU_EnableMovement(void);
+
+/**
+ * @brief Disable PTU movement control
+ * @retval None
+ */
 void PTU_DisableMovement(void);
+
+/**
+ * @brief Check if PTU movement is enabled
+ * @retval 1 if enabled, 0 if disabled
+ */
 uint8_t PTU_IsMovementEnabled(void);
+
+/**
+ * @brief Check if PTU movement is currently active
+ * @retval 1 if active, 0 if inactive
+ */
 uint8_t PTU_IsMovementActive(void);
 
-/* Button handling */
-void PTU_Init(void);
-void PTU_CheckButton(void); // Process button input
+/**
+ * @brief Check button state and update movement status with fail condition support
+ * @note This should be called regularly in the main loop
+ * @note Handles both normal cycle starts and fail condition restarts
+ * @retval None
+ */
+void PTU_CheckButton(void);
 
-#ifdef __cplusplus
-}
-#endif
-
-#endif /* __PTU_CONTROL_H */
+#endif /* PTU_CONTROL_H */

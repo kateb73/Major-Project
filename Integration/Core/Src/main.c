@@ -1,6 +1,4 @@
 /* USER CODE BEGIN Header */
-
-
 /**
   ******************************************************************************
   * @file           : main.c
@@ -87,7 +85,6 @@ uint8_t rxData[3]; // Buffer for received data
 /* USER CODE BEGIN Includes */
 #include "gyro.h"
 #include "serial.h"
-#include "for_drinks.h"
 #include <math.h>
 /* USER CODE END Includes */
 
@@ -135,160 +132,149 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
   * @brief  The application entry point.
   * @retval int
   */
-
-
-
 int main(void)
 {
-    //MCU Configuration--------------------------------------------------------
-    HAL_Init();
-    SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
-    SystemClock_Config();
+  /* MCU Configuration--------------------------------------------------------*/
+  HAL_Init();
+  //Timer_Init();
 
-    // Initialize all peripherals
-    MX_GPIO_Init();
-    MX_I2C1_Init();
-    MX_SPI1_Init();
-    MX_USB_PCD_Init();
-    MX_TIM2_Init();
+  SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
+  SystemClock_Config();
 
+  /* Initialize all peripherals */
+  MX_GPIO_Init();
+  MX_I2C1_Init();
+  MX_SPI1_Init();
+  MX_USB_PCD_Init();
+  MX_TIM2_Init();
 
+  /* Initialize PTU and enable movement */
+  PTU_Init();
+  PTU_EnableMovement();
 
-    BoardComm_Init();
+  /* Initialize gyroscope */
+  uint8_t gyro_status = Gyro_Init();
 
-    age_check_comm_init();
+  /* Set filter strength - higher value = smoother but more lag */
+  Gyro_SetFilterStrength(0.85f);
 
-    // *** CHANGED: Initialize fail button as interrupt instead of polling ***
-    Timer_InitFailButtonInterrupt();  // Changed from Timer_InitFailButton()
+  /* Calibrate gyroscope */
+  Gyro_Calibrate(200);
 
-    // Initialize PTU and enable movement
-    PTU_Init();
-    PTU_DisableMovement();
+  /* Let the user know calibration is complete */
+  SerialOutputString((uint8_t*)"Gyroscope calibration complete\r\n", &USART1_PORT);
 
-    // Initialize gyroscope
-    uint8_t gyro_status = Gyro_Init();
+  /* Time management */
+  uint32_t lastTime = Custom_GetTick();
+  float deltaTime;
 
-    // Set filter strength - higher value = smoother but more lag
-    Gyro_SetFilterStrength(0.85f);
+  /* Fail condition variables */
+  uint8_t lastPA2State = 0;
+  uint32_t lastPA2CheckTime = 0;
 
-    // Calibrate gyroscope
-    Gyro_Calibrate(200);
+  /* Start the PWM channels for servos */
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // Pan
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // Tilt
 
+  /* Center the servos initially */
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
 
+  /* Infinite loop */
+  while (1)
+  {
+      /* Calculate time elapsed since last loop */
+      deltaTime = Custom_ElapsedTime_s(lastTime);
+      lastTime = Custom_GetTick();
+      uint32_t currentTime = Custom_GetTick();
 
+      /* Check PA2 for fail condition every 10ms */
+      if (Custom_ElapsedTicks(lastPA2CheckTime) > 10) {
+          uint8_t currentPA2State = (GPIOA->IDR & GPIO_IDR_2) ? 1 : 0;
 
-    //Initialize arrays for tracking motion
-    float gyroData[3] = {0}; // Angular rates (X,Y,Z) in degrees/second
-    float angle[3] = {0};    // Accumulated angles (X,Y,Z) in degrees
+          /* Detect PA2 going HIGH (fail condition triggered) */
+          if (currentPA2State == 1 && lastPA2State == 0) {
+              /* Trigger fail condition */
+              Timer_TriggerFail();
+              SerialOutputString((uint8_t*)"FAIL CONDITION TRIGGERED! Press button to restart level.\r\n", &USART1_PORT);
+          }
 
-    // Time management
-    uint32_t lastTime = Custom_GetTick();
-    float deltaTime;
+          lastPA2State = currentPA2State;
+          lastPA2CheckTime = currentTime;
+      }
 
-    // Initialize shake and jerk module
-    Gyro_InitShakeAndJerk();
+      /* Check button and update movement status */
+      PTU_CheckButton();
 
-    // Start the PWM channels for servos
-    HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // Pan
-    HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // Tilt
+      /* Process movement if active and not in fail state */
+      if (PTU_IsMovementActive() && !Timer_IsInFailState()) {
 
-    // Center the servos initially
-    Gyro_CenterServos();
+          /* Get current cycle and dynamic gain */
+          uint8_t current_cycle = Timer_GetCycleCount();
+          float current_gain = Timer_GetCurrentGain();
+          float gain_multiplier = 1.0f + current_gain;
 
-    // Buffer for debug strings
-    uint8_t string_to_send[64];
+          /* Process complete movement including gyro, shake, and jerk effects */
+          uint32_t pan_pulse, tilt_pulse;
+          Gyro_ProcessCompleteMovement(deltaTime, currentTime, current_cycle,
+                                       gain_multiplier, &pan_pulse, &tilt_pulse);
 
-    // Servo pulse width values
-    uint32_t pan_pulse, tilt_pulse;
+          /* Update PWM values */
+          __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, pan_pulse);
+          __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, tilt_pulse);
 
-    // Flag for tracking start signal
-    uint8_t start_signal_received = 0;
-    uint32_t last_status_time = Custom_GetTick();
+          /* Output data via serial for debugging */
+          uint8_t string_to_send[64];
+          int16_t gain_pct = (int16_t)(current_gain * 100);
+          char jerk_status = Gyro_IsJerkActive() ? 'J' : '-';
 
+          sprintf((char*)string_to_send, "Cyc:%d G:%d%% %c P:%lu T:%lu\r\n",
+                  current_cycle + 1, gain_pct, jerk_status, pan_pulse, tilt_pulse);
 
+          SerialOutputString(string_to_send, &USART1_PORT);
+      }
+      else {
+          /* When movement is not active or in fail state, keep servos centered */
+          __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
+          __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
 
-    // Infinite loop
-    while (1)
-    {
-        // Calculate time elapsed since last loop
-        deltaTime = Custom_ElapsedTime_s(lastTime);
-        lastTime = Custom_GetTick();
-        uint32_t currentTime = Custom_GetTick();
+          /* Reset gyro angles and movement effects when inactive */
+          Gyro_ResetAngles();
 
-        if (!start_signal_received && BoardComm_CheckForStartSignal()){
-            start_signal_received = 1;
-            PTU_EnableMovement();
-            SerialOutputString((uint8_t*)"Start signal received! PTU movement enabled.\r\n", &USART1_PORT);
-        }
+          /* Check for completion and output status message */
+          if (drink_tray_complete) {
+              /* Periodic status message (once per second) */
+              if ((Custom_GetTick() % 1000) == 0) {
+                  uint8_t string_to_send[64];
+                  sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
+                          Timer_GetCycleCount());
+                  SerialOutputString(string_to_send, &USART1_PORT);
+              }
+          }
+          else if (Timer_IsInFailState()) {
+              /* Status message during fail state */
+              if ((Custom_GetTick() % 1000) == 0) {
+                  uint8_t string_to_send[64];
+                  uint8_t current_cycle = Timer_GetCycleCount();
+                  sprintf((char*)string_to_send, "FAILED - Cycle %d. Press button to restart this level.\r\n",
+                          current_cycle + 1);
+                  SerialOutputString(string_to_send, &USART1_PORT);
+              }
+          }
+          else if ((Custom_GetTick() % 1000) == 0) {
+              /* Status message during inactive periods */
+              uint8_t string_to_send[64];
+              uint8_t next_cycle = Timer_GetCycleCount();
+              sprintf((char*)string_to_send, "Ready for cycle %d. Press button to start.\r\n",
+                      next_cycle + 1);
+              SerialOutputString(string_to_send, &USART1_PORT);
+          }
+      }
 
-        // *** CHANGED: Check fail button interrupt flag instead of polling ***
-        if (Timer_CheckFailButtonInterrupt()) {  // Changed from Timer_CheckFailButton()
-            SerialOutputString((uint8_t*)"LEVEL FAILED! Press button to restart current level.\r\n", &USART1_PORT);
-
-            // Reset gyro angles and effects immediately
-            Gyro_ResetAngles(angle);
-            Gyro_ResetShakeAndJerk();
-            Gyro_CenterServos();
-        }
-
-        // Check LDR for level reset conditions
-        //Gyro_HandleLevelRestart();
-
-        // Read gyroscope data
-        Gyro_ReadXYZ(gyroData);
-
-        // Process any received commands - fixed function name
-        BoardComm_Update();
-
-        // Check button and update movement status
-        if (start_signal_received){
-            PTU_CheckButton();
-        }
-
-        // Process gyro data and control servos only if movement is active and no reset required
-        if (start_signal_received && PTU_IsMovementActive()) {
-             //&& !LDR_IsResetRequired())
-            // Process motion data and update servos
-            Gyro_ProcessMotionAndUpdateServos(
-                gyroData, angle, deltaTime, currentTime,
-                &pan_pulse, &tilt_pulse, string_to_send);
-        }
-        else {
-            // When movement is not active or reset required, keep servos centered and reset values
-            Gyro_CenterServos();
-            Gyro_ResetAngles(angle);
-            Gyro_ResetShakeAndJerk();
-
-            if (!start_signal_received) {
-                // Waiting for start signal message (once per second)
-                if (Custom_ElapsedTicks(last_status_time) >= 1000) {
-                    SerialOutputString((uint8_t*)"Waiting for start signal on PC0...\r\n", &USART1_PORT);
-                    last_status_time = Custom_GetTick();
-                }
-            }
-            else if (drink_tray_complete) {
-                // Periodic status message (once per second)
-                if ((Custom_GetTick() % 1000) == 0) {
-                    sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
-                            Timer_GetCycleCount());
-                    SerialOutputString(string_to_send, &USART1_PORT);
-                }
-            }
-            else if ((Custom_GetTick() % 1000) == 0) {
-                // Status message during inactive periods
-                uint8_t next_cycle = Timer_GetCycleCount();
-                sprintf((char*)string_to_send, "Ready for cycle %d. Press button to start.\r\n",
-                        next_cycle + 1);
-                SerialOutputString(string_to_send, &USART1_PORT);
-            }
-        }
-
-        // Small delay for loop timing
-        Custom_Delay(20);
-    }
+      /* Small delay for loop timing */
+      Custom_Delay(20);
+  }
 }
-
-
 /**
   * @brief System Clock Configuration
   * @retval None

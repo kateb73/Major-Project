@@ -1,9 +1,0 @@
-../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	2
-../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	2
-../Core/Src/for_drinks.c:15:6:age_check_comm_init	1
-../Core/Src/for_drinks.c:73:6:send_message_to_other_board	9
-../Core/Src/for_drinks.c:117:6:EXTI0_IRQHandler	2
-../Core/Src/for_drinks.c:134:6:BoardComm_Init	1
-../Core/Src/for_drinks.c:143:9:BoardComm_CheckForStartSignal	2
-../Core/Src/for_drinks.c:155:6:BoardComm_SendCommand	1
-../Core/Src/for_drinks.c:162:6:BoardComm_Update	1
