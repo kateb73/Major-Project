@@ -319,7 +319,7 @@ PC3 interrupt: PC6=1, PC7=0, message 2 sent
 - **Multiple Sensors**: Support additional inputs (e.g., RFID) for ID verification
 
 ## Module 2: Drink Tray Balancing (Runs on Separate STM32)
-This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM32 board to simulate balancing a drink tray. The system challenges users to maintain balance through 3 progressive difficulty levels, each lasting 10 seconds. Players use gyroscopic feedback to control servo motors while avoiding sudden movements that could 'spill drinks'. Noise, jerk and shaking motions are introduced throughout each level to increase difficulty.
+This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM32 board to simulate balancing a drink tray. The system challenges users to maintain balance through 3 progressive difficulty levels, each lasting 10 seconds. Players use gyroscopic feedback to control servo motors while avoiding sudden movements that could 'spill drinks'. Noise, jerk and shaking motions are introduced throughout each level to increase difficulty. A level is failed if the 'drink' (a ball) rolls off the board into the hopper, where it will cover an LDR which sets the end level condition.
 
 ### Hardware Components
 
@@ -327,7 +327,7 @@ This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM
 - **Gyroscope sensor** (I2C interface) for motion detection
 - **2x Servo motors** (Pan & Tilt) controlled via PWM (TIM2)
 - **PA0 Button** - Start new level/cycle
-- **PA2 Button** - Fail condition button (interrupt-driven)
+- **PA2 LDR** - Fail condition LDR (interrupt-driven)
 - **PC0 Pin** - Start signal from companion board
 - **USART1** - Serial debugging output (115200 baud)
 - **Board-to-board communication** for game coordination
@@ -335,10 +335,10 @@ This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM
 #### Hardware connections
 - PA15 to PWM1
 - PA1 to PWM2
-- Failure button to PA2
+- Failure LDR to PC2
 - PTU grounds both connected to grounds on STM
 
-The drinks board has been 3D printed, and the wiring has been soldered to the button
+The drinks board has been 3D printed, and the wiring has been soldered to the LDR
 
 ### Software Architecture
 
@@ -351,6 +351,7 @@ The drinks board has been 3D printed, and the wiring has been soldered to the bu
 | **ptu_control.c** | Movement enabling & button logic | Start button debouncing, movement states | PA0 (GPIO polling) |
 | **for_drinks.c** | Board communication & GPIO | Inter-board messaging, pin configuration | PC0, SPI1 |
 | **serial.c** | Debug output | Status messages and diagnostics | USART1 |
+| **ADC.c** | Analouge to digital conversion | Timer overflow interrupt driven ADC | PC2 |
 
 #### System Integration Flow
 
