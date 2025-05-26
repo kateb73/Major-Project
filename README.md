@@ -719,7 +719,7 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
  - **PC4**: Button input (interrupt based)
  - **PC5, PC6**: Win or fail signal, sent to GUI STM. Respectively signal value and interrupt trigger
  - **PC7, PC8**: Input from other modules to determine status of pokies. Respectively age_check and drinks_check
- - **PD3**: Servo motor
+ - **PD3**: Servo motor. This must be configured in HAL, where TIM2_CH1 is configured as PWM output with prescaler 479 and ARR 1999
 
 ## Software Architecture
 
@@ -768,7 +768,7 @@ Initialise ──> Interrupt flag set?
 ### Hardware Set Up
 Uses 3 cascading 595 shift registers to run 18 LEDs in 3 lines of 6. Colours are red, yellow, white, green, blue, purple. Also has position servo motor linked to PWM.
 
-For motor, ground is black, 5V is red, PWM Pin (PA15) is white. Connect and it will work.
+For motor, ground is brown, 5V is red, PWM Pin (PD3) is yellow. Connect and it will work.
 
 For Shift Registers. Refer to datasheet for pinout
 * VCC is 5V, GND is ground. Qa is not connected.
@@ -799,7 +799,27 @@ This module is focused on the core functions for running the pokies.
 * This module also contains helper functions for runPokies, and the interrupt handling for EXTI4 interrupt.
 
 **Testing and Debugging**
-To test these functions, a multimeter can be used to confirm pin settings. However, as many of these have rapidly changing pin values, it is recommended to test with the hardware already installed.
+To test these functions, a multimeter can be used to confirm pin settings. However, as many of these have rapidly changing pin values, it is recommended to test with the hardware already installed. Wiring issues are common with the LEDs, and also the shift registers, these should be your first port of call. To test the interrupt, set it to perform some visual cue whenever the interrupt flag is triggered, so you can see and confirm.
+
+#### Gpio.c
+This module includes GPIO functions for reading and writing pins, as well as sending and receiving data with other STMs
+
+* GPIOC_WritePin - this functions writes a value HIGH or LOW to any pin 1-15 on GPIOC. It is not generalisable to other GPIOs, as only GPIOC is manually cofnigured (GPIOD is configured and used by HAL)
+* GPIOC_ReadPin - this function returns the value 0 or 1 from any GPIOC pin 1-15. It only works for GPIOC for the same reason.
+* age_check - this returns the age_check variable sent from the ID module. It encapsulates the complexity
+* drinks_check - this returns the drinks_checlk variable sent from the Drinks Tray module. It encapsulates complexity
+* send_win_or_fail - this sends an interrupt-based win or fail signal to the GUI STM
+
+**Testing and Debugging**
+This module is a lot easier to debug. Test read and write functionality by powering an LED or reading from VCC/GND. age_check and drinks_check just encapsulate complexity, and can be done in the same method. send_win_or_fail uses an interrupt, and so a rapidly changing pulse, thus to test it use the precofnigured interrupt on PC4 and test if that recieves, then see if the data is done right
+
+#### Timer.c
+
+* Custom_Delay - this function inputs a delay in ms, before continueing
+* Custom_GetTick - this function gets the ticks in ms since the start of the program
+
+**Testing and Debugging**
+To test the delay function, turn an LED on or off for a given amount of time, and see if it works. To test the get tick function, compare it's value to HAL_GetTick and see if they are the same.
 
 
 ## Task Delegation
