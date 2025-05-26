@@ -83,6 +83,7 @@ volatile int buf[4];
 extern volatile int adc_value;
 extern volatile uint8_t scale;
 volatile uint8_t led_scale;
+volatile int8_t LDR_result;
 extern uint8_t *led_register;
 
 /* USER CODE END 0 */
@@ -153,11 +154,17 @@ int main(void)
 //			scale = 7;
 //		}
 
+	  if (adc_value < 400) {
+		  LDR_result = 1;
+	  } else {
+		  LDR_result = 0;
+	  }
+
 		// update LEDs
 		*led_register = 1 << led_scale ;
 
 		// convert to ASCII and send
-		int len = snprintf(buf, sizeof(buf), "%u\r\n", adc_value);
+		int len = snprintf(buf, sizeof(buf), "%u\r\n", LDR_result);
 		SerialOutputString((uint8_t*)buf, &USART1_PORT);
   }
   /* USER CODE END 3 */
