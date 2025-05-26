@@ -1,6 +1,6 @@
-# Night out at The Rose...
+# Night out at The Tulip...
 
-Guten Morgen kind tron markers. We know this semester has been hard on you, so what other way that to relax is by spending a night at The Rose on Thursday night. To prepare you, we have given you a few games so you can practice, with the potential reward of winning a big prize.
+Guten Morgen kind tron markers. We know this semester has been hard on you, so what other way that to relax is by spending a night at The Rose on Thursday night. To prepare you, we have given you a few games so you can practice at 'The Tulip', with the potential reward of winning a big prize.
 
 
 ## Project Overview
