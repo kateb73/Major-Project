@@ -13,26 +13,27 @@ This is an interactive mechatronic treasure hunt that simulates a night at a loc
 # Module 1: ID Check
 
 ## Purpose
-The ID Check module simulates the age verification process at the entrance of a pub, ensuring only users meeting the age requirement (18 or older) can proceed to the next game module (Drink Tray Balancing). It uses a breakbeam sensor to detect presence, a softpot for age input, and board-to-board communication to signal success or failure to the companion STM32 board. A red LED provides visual feedback for invalid entries, and a signal is sent to enable the next module upon successful validation.
+The ID Check module simulates the 'age verification' process at the entrance of a pub, ensuring only users meeting the age requirement (18 or older) can proceed to the next 'game' (pokies and drink carrying). It uses a breakbeam sensor to detect presence and sets off an 'alarm', if your ID is not checks, a softpot for age input for the ID check, and board-to-board communication to signal success or failure to the companion STM32 board (you may proceed). A red LED provides visual feedback for invalid entries, greed LED for a valid entry, and a signal is sent to enable the next module upon successful validation.
 
 ## Hardware Components
-- **STM32F303VC** microcontroller
+- **STM32F3** microcontroller
 - **Breakbeam sensor** connected to PA2 (input with pull-up) for detecting presence
 - **Softpot sensor** connected to PA1 (ADC channel 2) for age input
 - **Red LED** connected to PA3 (output) for visual feedback
+- **Green LED** connected to PA4 (output) for visual feedback
 - **PC0 pin** (output) for signaling success to the companion board
-- **PC3, PC6, PC7 pins** (inputs with pull-down) for receiving game state signals
+- **PC3 pin** (inputs with pull-down) interupt for using state signals
+- **PC6, PC7 pins** (inputs with pull-down) for receiving game state signals
 - **USART1** (serial interface, 115200 baud) for debugging output
-- **SPI1** for board-to-board communication
 
 ### Hardware Connections
 - **PA2**: Breakbeam sensor input (pull-up)
 - **PA1**: Softpot sensor (ADC input)
 - **PA3**: Red LED output (push-pull)
+- **PA4**: Green LED output (push-pull)
 - **PC0**: Output signal to companion board (push-pull)
 - **PC3, PC6, PC7**: Input pins for board communication (pull-down)
 - **USART1 (PC4, PC5)**: Serial communication for debugging
-- **SPI1**: Configured for board-to-board communication
 
 The softpot and breakbeam sensors are connected to the STM32 board, with wiring soldered as needed for robust connections.
 
