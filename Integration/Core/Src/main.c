@@ -136,7 +136,7 @@ int main(void)
 {
   /* MCU Configuration--------------------------------------------------------*/
   HAL_Init();
-  //Timer_Init();
+  Custom_Timer_Init();
 
   SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
   SystemClock_Config();

@@ -1,4 +1,6 @@
 #include "timer.h"
+#include "stm32f3xx.h"
+
 
 /* Movement cycle control variables */
 static volatile uint32_t movement_start_time = 0;
@@ -31,66 +33,32 @@ static const CycleGainConfig cycle_gains[3] = {
     {0.4f, 0.6f}   // Cycle 3: 40% to 60% gain
 };
 
-/**
-  * @brief  Initialize SysTick with given frequency using HAL's SysTick handler
-  * @param  ticks_per_second: How many ticks per second
-  *         (typically use 1000 for millisecond resolution)
-  * @retval None
-  */
-void Custom_SysTick_Init(uint32_t ticks_per_second)
+/* Timer for polling based tick simulation */
+static TIM_TypeDef *custom_timer = TIM3;
+
+void Custom_Timer_Init(void)
 {
-    /* Calculate ticks per system clock tick */
-    uint32_t system_clock = SystemCoreClock;
-    uint32_t ticks = system_clock / ticks_per_second;
-
-    /* Set reload register */
-    SysTick->LOAD = ticks - 1;
-
-    /* Set priority for SysTick interrupt */
-    NVIC_SetPriority(SysTick_IRQn, (1<<__NVIC_PRIO_BITS) - 1);
-
-    /* Set the current value to 0 */
-    SysTick->VAL = 0;
-
-    /* Enable SysTick IRQ and SysTick Timer */
-    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk |
-                    SysTick_CTRL_TICKINT_Msk   |
-                    SysTick_CTRL_ENABLE_Msk;
+    RCC->APB1ENR |= RCC_APB1ENR_TIM3EN;
+    custom_timer->PSC = 48000 - 1;   // 48 MHz / 48000 = 1 kHz -> 1 ms tick
+    custom_timer->ARR = 0xFFFF;      // Max ARR for free-running
+    custom_timer->CNT = 0;
+    custom_timer->CR1 = TIM_CR1_CEN;
 }
 
-/**
-  * @brief  Get current tick count using HAL's uwTick
-  * @retval Current tick value
-  */
 uint32_t Custom_GetTick(void)
 {
-    return uwTick;
+    return custom_timer->CNT;
 }
 
-/**
-  * @brief  Delay for specified number of milliseconds
-  * @param  ms: Number of milliseconds to delay
-  * @retval None
-  */
 void Custom_Delay(uint32_t ms)
 {
     uint32_t start = Custom_GetTick();
-
-    while (Custom_ElapsedTicks(start) < ms) {
-        /* Wait */
-    }
+    while (Custom_ElapsedTicks(start) < ms) {}
 }
 
-/**
-  * @brief  Calculate elapsed ticks since a starting tick
-  * @param  start_tick: The starting tick value
-  * @retval Number of elapsed ticks
-  */
 uint32_t Custom_ElapsedTicks(uint32_t start_tick)
 {
     uint32_t current = Custom_GetTick();
-
-    /* Handle counter overflow */
     if (current >= start_tick) {
         return current - start_tick;
     } else {
@@ -98,16 +66,10 @@ uint32_t Custom_ElapsedTicks(uint32_t start_tick)
     }
 }
 
-/**
-  * @brief  Calculate elapsed time in seconds since a starting tick
-  * @param  start_tick: The starting tick value
-  * @retval Elapsed time in seconds (as float)
-  */
 float Custom_ElapsedTime_s(uint32_t start_tick)
 {
     return (float)Custom_ElapsedTicks(start_tick) / 1000.0f;
 }
-
 /**
   * @brief  Start a new movement cycle
   * @retval None
