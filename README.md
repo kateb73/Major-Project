@@ -318,7 +318,7 @@ PC3 interrupt: PC6=1, PC7=0, message 2 sent
 - **Non-blocking Delays**: Replace `delay_ms` with timer-based non-blocking delays
 - **Multiple Sensors**: Support additional inputs (e.g., RFID) for ID verification
 
-### Module 2: Drink Tray Balancing (Runs on Separate STM32)
+## Module 2: Drink Tray Balancing (Runs on Separate STM32)
 This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM32 board to simulate balancing a drink tray. The system challenges users to maintain balance through 3 progressive difficulty levels, each lasting 10 seconds. Players use gyroscopic feedback to control servo motors while avoiding sudden movements that could 'spill drinks'. Noise, jerk and shaking motions are introduced throughout each level to increase difficulty.
 
 ### Hardware Components
