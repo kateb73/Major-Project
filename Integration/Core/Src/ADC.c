@@ -28,7 +28,7 @@ void ADC_enable_single(void) {
 
 	// select the channel, only one conversion so it goes in
 	ADC1->SQR1 = 0;
-	ADC1->SQR1 |= 0x03 << ADC_SQR1_SQ2_Pos; // set the request for channel 3, connected to PA2
+	ADC1->SQR1 |= 0x03 << ADC_SQR1_SQ1_Pos; // set the request for channel 3, connected to PA2
 	ADC1->SQR1 |= 0x00 << ADC_SQR1_L_Pos; // set the number of channels to read, 1 so L=0
 
     ADC1->CFGR &= ~ADC_CFGR_CONT;            // single-shot mode
@@ -50,8 +50,13 @@ void TIM2_init(void) {
     // assume 72 MHz APB1 timer clock
     RCC->APB1ENR |= RCC_APB1ENR_TIM2EN_Msk;
 
-    TIM2->PSC = 4800  - 1;  // 48 MHz/4800 = 10 kHz
-    TIM2->ARR = 10    - 1;  // 10 kHz/10 = 1 kHz
+    TIM2->PSC = 48000 - 1;  // 48 MHz/48000 = 1000 Hz
+    TIM2->ARR = 0x01;
+	TIM2->CNT = 0x00;
+	asm("NOP");
+	asm("NOP");
+	asm("NOP");
+	TIM2->PSC = 48000 - 1;  // 48 MHz/48000 = 1000 Hz
     TIM2->CR1  |= TIM_CR1_CEN;  // start timer
 }
 

@@ -52,7 +52,6 @@ I2C_HandleTypeDef hi2c1;
 SPI_HandleTypeDef hspi1;
 
 TIM_HandleTypeDef htim1;
-TIM_HandleTypeDef htim2;
 
 PCD_HandleTypeDef hpcd_USB_FS;
 
@@ -67,7 +66,6 @@ static void MX_I2C1_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_USB_PCD_Init(void);
 static void MX_TIM1_Init(void);
-static void MX_TIM2_Init(void);
 /* USER CODE BEGIN PFP */
 
 
@@ -84,6 +82,7 @@ uint8_t rxData[3]; // Buffer for received data
 volatile int buf[4];
 extern volatile int adc_value;
 extern volatile uint8_t scale;
+volatile uint8_t led_scale;
 extern uint8_t *led_register;
 
 /* USER CODE END 0 */
@@ -108,10 +107,7 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-	SerialInitialise(BAUD_115200, &USART1_PORT, '$',NULL);
-	ADC_enable_single();
-	TIM2_init();
-	enableInterrupts();
+
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -127,8 +123,13 @@ int main(void)
   MX_SPI1_Init();
   MX_USB_PCD_Init();
   MX_TIM1_Init();
-  MX_TIM2_Init();
+
   /* USER CODE BEGIN 2 */
+
+	SerialInitialise(BAUD_115200, &USART1_PORT, '$',NULL);
+	ADC_enable_single();
+	TIM2_init();
+	enableInterrupts();
 
   /* USER CODE END 2 */
 
@@ -138,19 +139,26 @@ int main(void)
 
   for (;;) {
 
-	  scale = adc_value / (0xfff / 8);
+	  //scale = adc_value / (0xfff / 200);
 
-	  	// determine scaled version of ADC output
-		if (scale > 7) {
-			scale = 7;
-		}
+		// determine scaled version of ADC output
+//		if (scale > 49) {
+//			scale = 49;
+//		}
+
+//	  led_scale = adc_value / (0xfff / 8);
+//
+//		// determine scaled version of ADC output
+//		if (scale > 7) {
+//			scale = 7;
+//		}
 
 		// update LEDs
-		*led_register = 1 << scale ;
+		*led_register = 1 << led_scale ;
 
-	    // convert to ASCII and send
-	    int len = snprintf(buf, sizeof(buf), "%u\r\n", scale);
-	    SerialOutputString((uint8_t*)buf, &USART1_PORT);
+		// convert to ASCII and send
+		int len = snprintf(buf, sizeof(buf), "%u\r\n", adc_value);
+		SerialOutputString((uint8_t*)buf, &USART1_PORT);
   }
   /* USER CODE END 3 */
 }
@@ -364,59 +372,6 @@ static void MX_TIM1_Init(void)
 
   /* USER CODE END TIM1_Init 2 */
   HAL_TIM_MspPostInit(&htim1);
-
-}
-
-/**
-  * @brief TIM2 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_TIM2_Init(void)
-{
-
-  /* USER CODE BEGIN TIM2_Init 0 */
-
-  /* USER CODE END TIM2_Init 0 */
-
-  TIM_MasterConfigTypeDef sMasterConfig = {0};
-  TIM_OC_InitTypeDef sConfigOC = {0};
-
-  /* USER CODE BEGIN TIM2_Init 1 */
-
-  /* USER CODE END TIM2_Init 1 */
-  htim2.Instance = TIM2;
-  htim2.Init.Prescaler = 48-1;
-  htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 4294967295;
-  htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-  htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
-  if (HAL_TIM_PWM_Init(&htim2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
-  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
-  if (HAL_TIMEx_MasterConfigSynchronization(&htim2, &sMasterConfig) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  sConfigOC.OCMode = TIM_OCMODE_PWM1;
-  sConfigOC.Pulse = 0;
-  sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
-  sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
-  if (HAL_TIM_PWM_ConfigChannel(&htim2, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_TIM_PWM_ConfigChannel(&htim2, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN TIM2_Init 2 */
-
-  /* USER CODE END TIM2_Init 2 */
-  HAL_TIM_MspPostInit(&htim2);
 
 }
 
