@@ -119,7 +119,9 @@ void Error_Handler(void);
 #define MEMS_INT2_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
-
+extern volatile int      buf[4];
+extern volatile uint16_t adc_value;
+extern volatile int8_t   LDR_result;
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

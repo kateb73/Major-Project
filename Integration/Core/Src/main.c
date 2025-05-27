@@ -76,14 +76,10 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim); // Added missing prototype
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-uint8_t txData[] = {0x01, 0x02, 0x03}; // Example data to transmit
-uint8_t rxData[3]; // Buffer for received data
-volatile int buf[4];
-extern volatile uint16_t adc_value;
-extern volatile uint8_t scale;
-volatile uint8_t led_scale;
-volatile int8_t LDR_result;
-extern uint8_t *led_register;
+
+volatile int    buf[4]             = {0};
+extern volatile uint16_t adc_value = 0;
+volatile int8_t LDR_result         = 0;
 
 
 /* USER CODE END 0 */
@@ -93,9 +89,7 @@ extern uint8_t *led_register;
   * @retval int
   */
 /* USER CODE BEGIN Includes */
-#include "gyro.h"
-#include "serial.h"
-#include <math.h>
+
 /* USER CODE END Includes */
 
 /* Private variables ---------------------------------------------------------*/
