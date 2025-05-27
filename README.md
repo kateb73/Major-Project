@@ -87,17 +87,16 @@ This submodule monitors the breakbeam sensor on PA2 to detect user presence. Whe
 #### How to Use this Module
 Initialize GPIO for the breakbeam sensor and LED, then call the detection function in the main loop:
 ```c
-void breakbeam_gpio_init(void);  // Configure PA2 (input) and PA3 (output)
-void breakbeam_check(void);      // Check PA2 state and handle LED blinking
+void breakbeam_gpio_init(void);  // Configure PA2 (input), PA3 and PA4 (outputs)
+void breakbeam_check(void);      // Check PA2 state and handle LED blinking 
 ```
 The module sends a message (code 1) when the beam is broken and the age check is not yet complete, and blinks the LED for 20 cycles (100ms on, 100ms off) if the age check fails.
 
 #### How to Test
 1. **Breakbeam Detection**: Block the breakbeam sensor (PA2 should go low). Verify the serial output shows message code 1 being sent.
-2. **LED Feedback**: If age check is not complete, verify the red LED (PA3) blinks 20 times (100ms on/off cycles).
+2. **LED Feedback**: If age check is not complete, verify the red LED (PA3) blinks 20 times (100ms on/off cycles). If age check is complete, verify green LED (PA4) remains on.
 3. **No Break**: Ensure the LED remains off when the beam is not broken.
 4. **Serial Output**: Monitor USART1 at 115200 baud to confirm message transmission.
-5. **Green LED Feedback**: When age_check is 1 and beam is broken. The LED should display green (PA4) and remain green for ever.
 
 ### Submodule 2: Softpot Age Detection (softpot.c)
 This submodule reads the softpot sensor via ADC on PA1, maps the 12-bit ADC value to an age (0-100), and transmits the data via USART1 for debugging or external processing (e.g., Python GUI).
@@ -149,9 +148,10 @@ Messages are sent based on the 2-bit combination of PC6 and PC7 states (00=1, 01
 
 #### How to Test
 1. **PC0 Signal**: Set `age_check = 1` and verify PC0 goes high.
-2. **PC3 Interrupt**: Apply a rising edge to PC3 and check that the correct message (1-4) is sent based on PC6/PC7 states.
-3. **Message Sending**: Confirm messages are transmitted via `send_message()` and appear on the serial terminal.
-4. **Override Mode**: Set PC0 high manually to test standalone operation.
+2. **PC3 Interrupt**: Apply a rising edge to PC3 and check that the correct message (4-7) is sent based on PC6/PC7 states.
+3. **PC2 Interrupt**: Apply a rising edge to PC2 and check that the correct message (8-9) is sent based on PA5 state.
+4. **Message Sending**: Confirm messages are transmitted via `send_message()` and appear on the serial terminal.
+5. **Override Mode**: Set PC0 high manually to test standalone operation.
 
 ## Integration Task
 The ID Check module integrates with the overall system by detecting user presence, validating age, and signaling the companion board to enable the Drink Tray Balancing module. It uses interrupt-driven communication and ADC for real-time processing.
@@ -879,7 +879,6 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
 ---
 
 ## Testing Plan
-
 
 
 
