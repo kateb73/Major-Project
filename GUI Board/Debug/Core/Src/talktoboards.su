@@ -1,0 +1,6 @@
+../Core/Inc/core_cm4.h:1688:22:__NVIC_EnableIRQ	16	static
+../Core/Inc/core_cm4.h:1816:22:__NVIC_SetPriority	16	static
+../Core/Src/talktoboards.c:9:6:age_check_comm_init	8	static,ignoring_inline_asm
+../Core/Src/talktoboards.c:70:6:set_age_check_signal	16	static
+../Core/Src/talktoboards.c:82:6:EXTI2_TSC_IRQHandler	24	static
+../Core/Src/talktoboards.c:111:6:EXTI3_IRQHandler	24	static

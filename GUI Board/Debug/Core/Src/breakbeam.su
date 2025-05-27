@@ -1,0 +1,2 @@
+../Core/Src/breakbeam.c:6:6:breakbeam_gpio_init	4	static
+../Core/Src/breakbeam.c:29:6:breakbeam_check	16	static
