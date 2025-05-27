@@ -32,6 +32,7 @@ The ID Check module simulates the 'age verification' process at the entrance of 
 - **PA3**: Red LED output (push-pull)
 - **PA4**: Green LED output (push-pull)
 - **PC0**: Output signal to companion board (push-pull)
+- **PC2**: Voltage level from LDR
 - **PC3**: Interrupt pin for communication with other boards
 - **PA5**: Receives input signal from pokies module (pull down)
 - **PC6, PC7**: Receives input from drink tray module (pull-down)
