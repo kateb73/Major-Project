@@ -612,6 +612,37 @@ The module supports both PC0 polling and automatic message sending for seamless 
 
 3. **Override Mode**: Test with PC0 permanently high (override mode) for standalone operation.
 
+#### Submodule 5: Analogue to Digital Conversion (ADC.c)
+
+This module configures ADC1 on the STM32F303 to perform single‐conversion captures on channel 3 (PA2) at a 1 kHz rate, using Timer 4 update events to trigger each conversion. End-of-sequence (EOS) interrupts hand off the 12-bit sample into a shared volatile variable for use elsewhere in your application
+
+#### How to Use this Module
+
+The LDR must be connected to power and ground through a resistor, with the PC2 pin connected to the circuit between the LDR and ground. 
+```c
+ADC_Enable_Single()                //Initialise the single-shot ADC conversion
+TIM4_init()                        // Initialise Timer 4 at a 1 kHz rate, and auto-reload register set to 1
+enableINterrupts()                 // Globally disable IRQs, enable TIM4 and ADC1_2 NVIC interrupts, re-enable IRQs
+
+// In main loop: Process incomming values from ADC
+while (1) {
+    uint16_t sample = adc_value;    // Latest 12-bit ADC result ready from the ISR
+    // e.g., send sample over serial:
+    Serial_Print(sample);
+    delay_ms(100);
+}
+```
+
+#### How to Test
+
+1. **Signal Source**: Apply a known analog voltage (e.g. from a potentiometer) to PA2 (ADC_IN3).
+2. **Build & Flash**: Compile and flash your firmware to the STM32F3 Discovery (F303) board.
+3. **Observe Conversion Triggers**: Verify that TIM4 update events occur at 1 kHz by toggling an LED or toggling a spare GPIO in TIM4_IRQHandler.
+4. **Validate ADC Samples**: Use the debugger or serial printout (SerialOutputString) to confirm that adc_value reflects the applied voltage (0–4095).
+5. **Interrupt Handling**: Confirm that the ADC EOS interrupt fires on each conversion and clears its flag properly (no missed samples).
+6. **Stress Test**: Sweep the input voltage slowly and observe a smooth monotonic change in adc_value. Try abrupt voltage changes to ensure the system keeps up without overruns.
+
+
 ### Integration Task
 
 The final integration demonstrates modular embedded design by combining all four submodules into the drink tray game.
