@@ -721,6 +721,7 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
  - **PC5, PC6**: Win or fail signal, sent to GUI STM. Respectively signal value and interrupt trigger
  - **PC7, PC8**: Input from other modules to determine status of pokies. Respectively age_check and drinks_check
  - **PD3**: Servo motor. This must be configured in HAL, where TIM2_CH1 is configured as PWM output with prescaler 479 and ARR 1999
+ - **GND**: Common with both other STMs
 
 ## Software Architecture
 
