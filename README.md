@@ -527,17 +527,15 @@ The module automatically converts angular velocities to servo positions using co
 
 ### Submodule 2: Timer and Interrupt Management (timer.c)
 
-This module provides precise timing for the 10-second level cycles and handles the PA2 fail button interrupt. It ensures accurate level progression and prevents timing conflicts between different system events. It also has custom delay functions and includes the gain for each level.
+This module provides precise timing for the 10-second level cycles. It ensures accurate level progression and prevents timing conflicts between different system events. It also has custom delay functions and includes the gain for each level.
 
 #### How to Use this Module
 
 Initialise the timer system and fail button interrupt handling:
 
 ```c
-Timer_InitFailButtonInterrupt()    // Configure PA2 as EXTI2_TSC interrupt
 Timer_StartMovementCycle()         // Begin a new 10-second level
 Timer_UpdateMovementStatus()       // Check if current level is active (call in main loop)
-Timer_CheckFailButtonInterrupt()  // Process fail button flag (call in main loop)
 
 // Query functions:
 Timer_GetCycleCount()              // Returns completed level count (0-3)
@@ -549,13 +547,7 @@ The module uses the STM32's system tick for timing and implements proper interru
 
 1. **Level Timing**: Start a level and verify it automatically ends after exactly 10 seconds using serial timestamps.
 
-2. **Fail Button**: Press PA2 during an active level. The level should immediately restart, and the cycle count should not increment.
-
-3. **Button Debouncing**: Rapidly press PA2 multiple times. Only one fail event should register per press.
-
-4. **Timing Conflicts**: Press PA2 immediately after a level completes. Verify the 500ms safety delay prevents interference.
-
-5. **Cycle Progression**: Complete 3 full levels and verify the system sets the completion flag and sends the final message.
+2. **Cycle Progression**: Complete 3 full levels and verify the system sets the completion flag and sends the final message.
 
 ### Submodule 3: PTU Control and Button Management (ptu_control.c)
 
@@ -587,7 +579,7 @@ The module implements software debouncing and prevents level starts at the wrong
 
 4. **Completion Handling**: After 3 levels, verify PA0 no longer starts new levels.
 
-### Submdule 4: Board Communication (for_drinks.c)
+### Submodule 4: Board Communication (for_drinks.c)
 
 This module handles communication with the other STM32 boards and manages the PC0 start signal. It implements the protocol for coordinating game state across multiple modules in the complete system. This is what allows the module to be integrated. Depending on what level it is at, it outputs a debugging message through the other STM32. If the level fails, it outputs a different message. It does this via setting different GPIO pins either high or low.
 
@@ -612,9 +604,9 @@ The module supports both PC0 polling and automatic message sending for seamless 
 
 3. **Override Mode**: Test with PC0 permanently high (override mode) for standalone operation.
 
-#### Submodule 5: Analogue to Digital Conversion (ADC.c)
+### Submodule 5: Analogue to Digital Conversion (ADC.c)
 
-This module configures ADC1 on the STM32F303 to perform single‐conversion captures on channel 3 (PA2) at a 1 kHz rate, using Timer 4 update events to trigger each conversion. End-of-sequence (EOS) interrupts hand off the 12-bit sample into a shared volatile variable for use elsewhere in your application
+This module configures ADC1 on the STM32F303 to perform single‐conversion captures on channel 3 (PC2) at a 1 kHz rate, using Timer 4 update events to trigger each conversion. End-of-sequence (EOS) interrupts hand off the 12-bit sample into a shared volatile variable for use elsewhere in your application
 
 #### How to Use this Module
 
@@ -628,14 +620,14 @@ enableINterrupts()                 // Globally disable IRQs, enable TIM4 and ADC
 while (1) {
     uint16_t sample = adc_value;    // Latest 12-bit ADC result ready from the ISR
     // e.g., send sample over serial:
-    Serial_Print(sample);
+    Serial;
     delay_ms(100);
 }
 ```
 
 #### How to Test
 
-1. **Signal Source**: Apply a known analog voltage (e.g. from a potentiometer) to PA2 (ADC_IN3).
+1. **Signal Source**: Apply a known analog voltage (e.g. from a potentiometer) to PC2 (ADC_IN3).
 2. **Build & Flash**: Compile and flash your firmware to the STM32F3 Discovery (F303) board.
 3. **Observe Conversion Triggers**: Verify that TIM4 update events occur at 1 kHz by toggling an LED or toggling a spare GPIO in TIM4_IRQHandler.
 4. **Validate ADC Samples**: Use the debugger or serial printout (SerialOutputString) to confirm that adc_value reflects the applied voltage (0–4095).
@@ -652,10 +644,10 @@ The final integration demonstrates modular embedded design by combining all four
 ```
 MAIN_SYSTEM_OPERATION:
     INITIALIZATION:
-        - Configure all GPIO pins (PA0, PA2, PC0)
+        - Configure all GPIO pins (PA0, PC2, PC0)
         - Initialize I2C1 for gyroscope communication
         - Setup TIM2 PWM for servo control (CH1=Pan, CH2=Tilt)
-        - Enable PA2 interrupt (EXTI2_TSC) for fail button
+        - Enable TIM4 Interrupt (TIM4_IRQHandler)
         - Calibrate gyroscope with 200 samples
         - Center servos to neutral position (1500μs pulse width)
         - Initialize board communication (SPI1)
@@ -696,9 +688,20 @@ MAIN_SYSTEM_OPERATION:
                 SerialOutputString("ALL LEVELS COMPLETE!")
             ELSE:
                 SerialOutputString("Level complete! Press PA0 for next level")
-        
-        // Process fail button interrupt flag
-        IF Timer_CheckFailButtonInterrupt():
+
+        // Scale ADC value from original 12-bit output to 'high' or 'low'
+        if (adc_value < 500) {
+                  LDR_result = 1;
+              } else {
+                  LDR_result = 0;
+              }
+
+        // Convert ADC value to ASCII and send via serial
+        int len = snprintf(buf, sizeof(buf), "%u\r\n", LDR_result);
+        SerialOutputString((uint8_t*)buf, &USART1_PORT);
+
+        // Reset level if ball falls off tray
+        IF adc_value():
             SerialOutputString("LEVEL FAILED! Press PA0 to retry")
             Gyro_ResetAngles()          // Reset accumulated motion
             Gyro_CenterServos()         // Return to neutral
