@@ -15,6 +15,8 @@ void send_message(uint8_t message_type);
 
 void send_message_init(void);
 
+void pokies_flag(void);
+
 
 #ifdef __cplusplus
 }

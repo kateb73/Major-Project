@@ -15,7 +15,7 @@
 
 uint8_t IsSystemEnabled(void)
 {
-    static uint8_t ID_check = 0; // ID check is initially false
+    static uint8_t ID_check = 1; // ID check is initially false
 
     /* Check if PC0 is high */
     if (GPIOC->IDR & GPIO_IDR_0) {
@@ -85,9 +85,11 @@ void send_message_init(void)
     GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR0);      // No pull-up/pull-down
 
     /* FIRST: Set all pins to low BEFORE configuring them as outputs */
-    GPIOC->BSRR = (GPIO_BSRR_BR_3 | GPIO_BSRR_BR_6 | GPIO_BSRR_BR_7);
+    GPIOC->BSRR = (GPIO_BSRR_BR_3 | GPIO_BSRR_BR_6 | GPIO_BSRR_BR_7 | GPIO_BSRR_BR_8);
 
     /* Configure PC3, PC6, PC7 as output pins */
+
+
 
     /* PC3 - Interrupt signal (push-pull output) */
     GPIOC->MODER &= ~(GPIO_MODER_MODER3);      // Clear mode bits
@@ -110,8 +112,14 @@ void send_message_init(void)
     GPIOC->OSPEEDR |= GPIO_OSPEEDER_OSPEEDR7;  // High speed
     GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR7);      // No pull-up/pull-down
 
-    /* Ensure all pins are definitely low after configuration */
-    GPIOC->BSRR = (GPIO_BSRR_BR_3 | GPIO_BSRR_BR_6 | GPIO_BSRR_BR_7);
+    /* PC8 - Pokies flag (push-pull output) */
+    GPIOC->MODER &= ~(GPIO_MODER_MODER8); // Clear mode bits
+    GPIOC->MODER |= GPIO_MODER_MODER8_0; // Set as output
+    GPIOC->OTYPER &= ~GPIO_OTYPER_OT_8; // Push-pull
+    GPIOC->OSPEEDR |= GPIO_OSPEEDER_OSPEEDR8; // High speed
+    GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR8); // No pull-up/pull-down
+
+
 
     /* Add a small delay to let the pins settle */
     Custom_Delay(10);

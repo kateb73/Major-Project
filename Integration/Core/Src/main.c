@@ -193,6 +193,8 @@ int main(void)
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // Pan
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // Tilt
 
+
+
   /* Center the servos initially */
   __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
   __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);

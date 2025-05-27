@@ -1,3 +1,4 @@
-../Core/Src/talk_to_board.c:4:9:IsSystemEnabled	4	static
-../Core/Src/talk_to_board.c:25:6:send_message	16	static
-../Core/Src/talk_to_board.c:63:6:send_message_init	8	static
+../Core/Src/talk_to_board.c:16:9:IsSystemEnabled	4	static
+../Core/Src/talk_to_board.c:35:6:send_message	16	static
+../Core/Src/talk_to_board.c:69:6:pokies_flag	4	static
+../Core/Src/talk_to_board.c:78:6:send_message_init	8	static

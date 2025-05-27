@@ -1,3 +1,4 @@
-../Core/Src/talk_to_board.c:4:9:IsSystemEnabled	2
-../Core/Src/talk_to_board.c:25:6:send_message	5
-../Core/Src/talk_to_board.c:63:6:send_message_init	1
+../Core/Src/talk_to_board.c:16:9:IsSystemEnabled	2
+../Core/Src/talk_to_board.c:35:6:send_message	5
+../Core/Src/talk_to_board.c:69:6:pokies_flag	1
+../Core/Src/talk_to_board.c:78:6:send_message_init	1

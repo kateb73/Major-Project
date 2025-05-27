@@ -141,6 +141,8 @@ uint8_t Timer_UpdateMovementStatus(void)
             /* Check if we've completed all 3 cycles */
             if (cycle_count == 3) {
                 drink_tray_complete = 1;
+                pokies_flag();
+
                 send_message(3);  // Game passed
             } else {
                 send_message(1);  // Level passed (only if not game complete)
@@ -330,8 +332,4 @@ void Timer_UpdateJerkValues(float* jerk_values)
 
 
 
-/*LDR
- * light on - 1.26 kohms
- * light off - 10.8 kohms
- *
- */
+
