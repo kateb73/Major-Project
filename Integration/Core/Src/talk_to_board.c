@@ -2,14 +2,14 @@
 #include "timer.h"  // For Custom_Delay function
 
 
-/*CHARLIES BOARD
+/* Hardware Connections to GUI Board
  * GND to GND
  * PC0 to PC0
  * PC3 to PC3
  * PC6 to PC6
  * PC7 to PC7
  *
- * GEORGE BOARD
+ * Hardware connections to Pokies Board
  * PC8 to PC8
  */
 
