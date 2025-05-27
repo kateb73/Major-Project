@@ -50,7 +50,7 @@ The softpot and breakbeam sensors are connected to the STM32 board, with wiring 
 | **serial.c**    | Serial communication for debugging   | Interrupt-driven TX/RX, buffer management | USART1 (PC4, PC5)         |
 | **serialise.c** | Packs data for transmission          | Message formatting and sending     | USART1                    |
 | **initialise.c**| Initializes peripherals and GPIO     | Clock, ADC, interrupt setup               | PA1, PA2, PA3, PC0, PC3   |
-| **talktoboards.c** | Manages board-to-board communication | Signal sending/receiving, interrupt handling | PC0 (output), PC3 (interrupt), PA5, PC6, PC7 (inputs) |
+| **talktoboards.c** | Manages board-to-board communication | Signal sending/receiving, interrupt handling | PC0 (output), PC2 (interrupt), PA5 (input), PC3 (interrupt), PC6, PC7 (inputs) |
 | **timer.c**     | Provides timing and delays           | Millisecond delays for LED blinking       | TIM2                      |
 
 ### System Integration Flow
@@ -58,26 +58,43 @@ The softpot and breakbeam sensors are connected to the STM32 board, with wiring 
 Main Loop ──> Check Breakbeam (PA2) ──> Beam Broken?
     ▲                                   │
     │                                   ▼
-    │                               [Yes] Read Softpot (PA1)
+    │                               [Yes] age_check = 0? ──> [No] Do Nothing
     │                                   │
     │                                   ▼
-    │                               Map ADC to Age
+    │                               [Yes] Flash Red Light (PA3)
+    │                                   (send message 1)
     │                                   │
     │                                   ▼
-    │                               Age >= 18?
+    │                               Process User Button Interrupt (PA0)
     │                                   │
     │                                   ▼
-    │                               [Yes] Set PC0 High
-    │                                   Send Message (3)
+    │                               First Button Press?
     │                                   │
     │                                   ▼
-    │                               [No] Send Message (2)
-    │                                   Blink LED (PA3)
+    │                                [Yes] Read Softpot (PA1)
+    │                                   (Map ADC to Age)
     │                                   │
     │                                   ▼
-    └─────────────────────────────── Process PC3 Interrupt
-                                        Read PC6, PC7
-                                        Send Message (1-4)
+    └─────── [No] age_check = 0 <── Second button press.
+              (send message 2)          Is age >= 18?
+                                        │
+                                        ▼
+                                    [YES] Set age_check = 1
+                                        (send message 3)
+                                        │
+                                        ▼
+                                    [Yes] Set PC0 and PA4 to High
+                                          Send Message (3)
+                                        │
+                                        ▼
+                                    When PC2 interrupt 
+                                    Read PA5
+                                    Send messages (4-7)
+                                        │
+                                        ▼
+                                    When PC3 interrupt 
+                                    Read PC6, PC7
+                                    Send Message (8-9)
 ```
 
 ## Module Details
@@ -879,7 +896,6 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
 
 ---
 
-## Testing Plan
 
 
 
