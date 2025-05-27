@@ -136,7 +136,7 @@ The module uses a 115200 baud rate and a custom terminator (`#`) for message del
 4. **Terminator**: Confirm messages are terminated with `#` and correctly parsed by the receiver.
 
 ### Submodule 4: Board Communication (talktoboards.c)
-This submodule manages communication with the companion STM32 board, using PC0 to signal successful age verification and PC3 (with PC6, PC7) to receive game state signals. An EXTI3 interrupt handles incoming signals.
+This submodule manages communication with the companion STM32 board, using PC0 to signal successful age verification and PC3 (with PC6, PC7) and PC2 (with PA5) to receive game state signals. EXTI3 interrupt handles incoming PC6 and PC7 signals, and EXTI2 interrupt handles the PA5 signal. 
 
 #### How to Use this Module
 Initialize communication and manage signals:
