@@ -445,7 +445,7 @@ This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM
 - **Gyroscope sensor** (I2C interface) for motion detection
 - **2x Servo motors** (Pan & Tilt) controlled via PWM (TIM2)
 - **PA0 Button** - Start new level/cycle
-- **PA2 LDR** - Fail condition LDR (interrupt-driven)
+- **PC2 LDR** - Fail condition LDR (interrupt-driven)
 - **PC0 Pin** - Start signal from companion board
 - **USART1** - Serial debugging output (115200 baud)
 - **Board-to-board communication** for game coordination
@@ -465,7 +465,7 @@ The drinks board has been 3D printed, and the wiring has been soldered to the LD
 | Module | Purpose | Key Features | Hardware Interface |
 |--------|---------|--------------|-------------------|
 | **gyro.c** | Motion sensing & servo control | Gyro reading, filtering, servo PWM output | I2C1, TIM2 CH1/CH2 |
-| **timer.c** | Level timing & fail button | 10-second cycles, interrupt handling | PA2 (EXTI2_TSC), system tick |
+| **timer.c** | Level timing | 10-second cycles, interrupt handling | system tick |
 | **ptu_control.c** | Movement enabling & button logic | Start button debouncing, movement states | PA0 (GPIO polling) |
 | **for_drinks.c** | Board communication & GPIO | Inter-board messaging, pin configuration | PC0, SPI1 |
 | **serial.c** | Debug output | Status messages and diagnostics | USART1 |
@@ -485,7 +485,7 @@ Center Servos         Movement Active?            Movement Active?
     ▲                     ▼                           ▼
     └─────────────── [Yes] Process Motion      [No] Center & Reset
 
-PA2 Interrupt ──> Fail Button Handler ──> Set Fail Flag ──> Main Loop Processes Flag ──> Level Restart
+LDR ADC Signal ──> Fail Condition Handler ──> Set Fail Flag ──> Main Loop Processes Flag ──> Level Restart
 ```
 
 ### Module Details
@@ -723,7 +723,7 @@ MAIN_SYSTEM_OPERATION:
    - Servos responding to board tilt
    - Automatic completion after 10 seconds
 
-4. **Fail Condition**: During an active level, press PA2 and verify:
+4. **Fail Condition**: During an active level, cover the LDR and verify:
    - Immediate level termination
    - "LEVEL FAILED" message
    - Servos return to center
@@ -746,7 +746,7 @@ MAIN_SYSTEM_OPERATION:
 - **Servo PWM**: 50Hz (20ms period) with 1000-2000μs pulse width range
 - **Level Duration**: Exactly 10.000 seconds using system tick timing
 - **Safety Delay**: 500ms post-level delay prevents button conflicts
-- **Button Debouncing**: 50ms minimum interval for both PA0 and PA2
+- **Button Debouncing**: 50ms minimum interval for PA0
 
 ### Communication Protocols
 
@@ -786,7 +786,6 @@ MAIN_SYSTEM_OPERATION:
 ```c
 #define TOTAL_LEVELS            3       // Number of levels to complete
 #define MAX_CYCLE_COUNT         3       // Same as TOTAL_LEVELS
-#define FAIL_BUTTON_TIMEOUT_MS  100     // PA2 interrupt timeout
 ```
 
 ### Constraints and Limitations
@@ -794,7 +793,7 @@ MAIN_SYSTEM_OPERATION:
 ### Hardware Constraints
 - **Fixed servo range**: 1000-2000μs pulse width limits physical movement
 - **I2C bus speed**: 400kHz maximum limits gyro sample rate to ~50Hz
-- **Single interrupt priority**: PA2 interrupt may be delayed by other ISRs
+- **Single interrupt priority**: TIM4 interrupt may be delayed by other ISRs
 - **GPIO voltage levels**: 3.3V logic only, no 5V tolerance on critical pins
 - **Fixed output messages**: Since transmitting to the other STM, there are only certain messages that can be outputted
 
@@ -824,10 +823,14 @@ MAIN_SYSTEM_OPERATION:
    HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);  // Tilt
    ```
 
-3. **PA2 interrupt not working**
+3. **LDR Output Signal Not Responding**
    ```c
-   // Check interrupt configuration
-   NVIC_EnableIRQ(EXTI2_TSC_IRQn);
+   // Recalibrate the LDR_result threshold in main.c to current ambient lighting conditions
+   if (adc_value < 500) {
+       LDR_result = 1;
+       } else {
+         LDR_result = 0;
+       }
    ```
 
 #### Debug Output Examples
