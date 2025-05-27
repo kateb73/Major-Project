@@ -896,7 +896,6 @@ This comprehensive drink tray stabilisation system demonstrates advanced embedde
 
 ---
 
-## Testing Plan
 
 
 
