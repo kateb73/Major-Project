@@ -97,6 +97,7 @@ The module sends a message (code 1) when the beam is broken and the age check is
 2. **LED Feedback**: If age check is not complete, verify the red LED (PA3) blinks 20 times (100ms on/off cycles).
 3. **No Break**: Ensure the LED remains off when the beam is not broken.
 4. **Serial Output**: Monitor USART1 at 115200 baud to confirm message transmission.
+5. **Green LED Feedback**: When age_check is 1 and beam is broken. The LED should display green (PA4) and remain green for ever.
 
 ### Submodule 2: Softpot Age Detection (softpot.c)
 This submodule reads the softpot sensor via ADC on PA1, maps the 12-bit ADC value to an age (0-100), and transmits the data via USART1 for debugging or external processing (e.g., Python GUI).
