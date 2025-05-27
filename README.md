@@ -13,7 +13,7 @@ This is an interactive mechatronic treasure hunt that simulates a night at a loc
 # Module 1: ID Check
 
 ## Purpose
-The ID Check module simulates the 'age verification' process at the entrance of a pub, ensuring only users meeting the age requirement (18 or older) can proceed to the next 'game' (pokies and drink carrying). It uses a breakbeam sensor to detect presence and sets off an 'alarm', if your ID is not checks, a softpot for age input for the ID check, and board-to-board communication to signal success or failure to the companion STM32 board (you may proceed). A red LED provides visual feedback for invalid entries, greed LED for a valid entry, and a signal is sent to enable the next module upon successful validation.
+The ID Check module simulates the 'age verification' process at the entrance of a pub, ensuring only users meeting the age requirement (18 or older) can proceed to the next 'game' (pokies and drink carrying). It uses a breakbeam sensor to detect presence and sets off an 'alarm', if your ID is not checks, a softpot for age input for the ID check, and board-to-board communication to signal success or failure to the companion STM32 board (you may proceed). A red LED provides visual feedback for invalid entries, green LED for a valid entry, and a signal is sent to enable the next module upon successful validation.
 
 ## Hardware Components
 - **STM32F3** microcontroller
@@ -32,7 +32,9 @@ The ID Check module simulates the 'age verification' process at the entrance of 
 - **PA3**: Red LED output (push-pull)
 - **PA4**: Green LED output (push-pull)
 - **PC0**: Output signal to companion board (push-pull)
-- **PC3, PC6, PC7**: Input pins for board communication (pull-down)
+- **PC3**: Interrupt pin for communication with other boards
+- **PA5**: Receives input signal from pokies module (pull down)
+- **PC6, PC7**: Receives input from drink tray module (pull-down)
 - **USART1 (PC4, PC5)**: Serial communication for debugging
 
 The softpot and breakbeam sensors are connected to the STM32 board, with wiring soldered as needed for robust connections.
@@ -42,12 +44,12 @@ The softpot and breakbeam sensors are connected to the STM32 board, with wiring 
 ### Core Modules
 | Module         | Purpose                              | Key Features                              | Hardware Interface         |
 |----------------|--------------------------------------|-------------------------------------------|----------------------------|
-| **breakbeam.c** | Detects presence via breakbeam       | Beam break detection, LED feedback        | PA2 (input), PA3 (output)  |
+| **breakbeam.c** | Detects presence via breakbeam       | Beam break detection, LED feedback        | PA2 (input), PA3, PA4 (outputs)  |
 | **softpot.c**   | Reads and processes age input        | ADC reading, age mapping, serial output   | PA1 (ADC), USART1         |
 | **serial.c**    | Serial communication for debugging   | Interrupt-driven TX/RX, buffer management | USART1 (PC4, PC5)         |
-| **serialise.c** | Packs data for transmission          | Message formatting, sentinel handling     | USART1                    |
+| **serialise.c** | Packs data for transmission          | Message formatting and sending     | USART1                    |
 | **initialise.c**| Initializes peripherals and GPIO     | Clock, ADC, interrupt setup               | PA1, PA2, PA3, PC0, PC3   |
-| **talktoboards.c** | Manages board-to-board communication | Signal sending/receiving, interrupt handling | PC0 (output), PC3, PC6, PC7 (inputs) |
+| **talktoboards.c** | Manages board-to-board communication | Signal sending/receiving, interrupt handling | PC0 (output), PC3 (interrupt), PA5, PC6, PC7 (inputs) |
 | **timer.c**     | Provides timing and delays           | Millisecond delays for LED blinking       | TIM2                      |
 
 ### System Integration Flow
