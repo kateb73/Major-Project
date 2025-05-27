@@ -328,12 +328,12 @@ PC3 interrupt: PC6=1, PC7=0, message 2 sent
   - Button input (with debouncing)
   - Micro servo to open jackpot chest
 - **Hardware Connections**
- - **PC1, PC2, PC3**: Used to drive LEDs through shift registers. Respectively serial, clock, and latch
- - **PC4**: Button input (interrupt based)
- - **PC5, PC6**: Win or fail signal, sent to GUI STM. Respectively signal value and interrupt trigger
- - **PC7, PC8**: Input from other modules to determine status of pokies. Respectively age_check and drinks_check
- - **PD3**: Servo motor. This must be configured in HAL, where TIM2_CH1 is configured as PWM output with prescaler 479 and ARR 1999
- - **GND**: Common with both other STMs
+  - **PC1, PC2, PC3**: Used to drive LEDs through shift registers. Respectively serial, clock, and latch
+  - **PC4**: Button input (interrupt based)
+  - **PC5, PC6**: Win or fail signal, sent to GUI STM. Respectively signal value and interrupt trigger
+  - **PC7, PC8**: Input from other modules to determine status of pokies. Respectively age_check and drinks_check
+  - **PD3**: Servo motor. This must be configured in HAL, where TIM2_CH1 is configured as PWM output with prescaler 479 and ARR 1999
+  - **GND**: Common with both other STMs
 
 ## Software Architecture
 
