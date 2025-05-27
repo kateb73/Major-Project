@@ -13,7 +13,7 @@ This is an interactive mechatronic treasure hunt that simulates a night at a loc
 # Module 1: ID Check
 
 ## Purpose
-The ID Check module simulates the 'age verification' process at the entrance of a pub, ensuring only users meeting the age requirement (18 or older) can proceed to the next 'game' (pokies and drink carrying). It uses a breakbeam sensor to detect presence and sets off an 'alarm', if your ID is not checks, a softpot for age input for the ID check, and board-to-board communication to signal success or failure to the companion STM32 board (you may proceed). A red LED provides visual feedback for invalid entries, greed LED for a valid entry, and a signal is sent to enable the next module upon successful validation.
+The ID Check module simulates the 'age verification' process at the entrance of a pub, ensuring only users meeting the age requirement (18 or older) can proceed to the next 'game' (pokies and drink carrying). It uses a breakbeam sensor to detect presence and sets off an 'alarm', if your ID is not checks, a softpot for age input for the ID check, and board-to-board communication to signal success or failure to the companion STM32 board (you may proceed). A red LED provides visual feedback for invalid entries, green LED for a valid entry, and a signal is sent to enable the next module upon successful validation.
 
 ## Hardware Components
 - **STM32F3** microcontroller
@@ -32,7 +32,9 @@ The ID Check module simulates the 'age verification' process at the entrance of 
 - **PA3**: Red LED output (push-pull)
 - **PA4**: Green LED output (push-pull)
 - **PC0**: Output signal to companion board (push-pull)
-- **PC3, PC6, PC7**: Input pins for board communication (pull-down)
+- **PC3**: Interrupt pin for communication with other boards
+- **PA5**: Receives input signal from pokies module (pull down)
+- **PC6, PC7**: Receives input from drink tray module (pull-down)
 - **USART1 (PC4, PC5)**: Serial communication for debugging
 
 The softpot and breakbeam sensors are connected to the STM32 board, with wiring soldered as needed for robust connections.
@@ -42,12 +44,12 @@ The softpot and breakbeam sensors are connected to the STM32 board, with wiring 
 ### Core Modules
 | Module         | Purpose                              | Key Features                              | Hardware Interface         |
 |----------------|--------------------------------------|-------------------------------------------|----------------------------|
-| **breakbeam.c** | Detects presence via breakbeam       | Beam break detection, LED feedback        | PA2 (input), PA3 (output)  |
+| **breakbeam.c** | Detects presence via breakbeam       | Beam break detection, LED feedback        | PA2 (input), PA3, PA4 (outputs)  |
 | **softpot.c**   | Reads and processes age input        | ADC reading, age mapping, serial output   | PA1 (ADC), USART1         |
 | **serial.c**    | Serial communication for debugging   | Interrupt-driven TX/RX, buffer management | USART1 (PC4, PC5)         |
-| **serialise.c** | Packs data for transmission          | Message formatting, sentinel handling     | USART1                    |
+| **serialise.c** | Packs data for transmission          | Message formatting and sending     | USART1                    |
 | **initialise.c**| Initializes peripherals and GPIO     | Clock, ADC, interrupt setup               | PA1, PA2, PA3, PC0, PC3   |
-| **talktoboards.c** | Manages board-to-board communication | Signal sending/receiving, interrupt handling | PC0 (output), PC3, PC6, PC7 (inputs) |
+| **talktoboards.c** | Manages board-to-board communication | Signal sending/receiving, interrupt handling | PC0 (output), PC3 (interrupt), PA5, PC6, PC7 (inputs) |
 | **timer.c**     | Provides timing and delays           | Millisecond delays for LED blinking       | TIM2                      |
 
 ### System Integration Flow
@@ -95,6 +97,7 @@ The module sends a message (code 1) when the beam is broken and the age check is
 2. **LED Feedback**: If age check is not complete, verify the red LED (PA3) blinks 20 times (100ms on/off cycles).
 3. **No Break**: Ensure the LED remains off when the beam is not broken.
 4. **Serial Output**: Monitor USART1 at 115200 baud to confirm message transmission.
+5. **Green LED Feedback**: When age_check is 1 and beam is broken. The LED should display green (PA4) and remain green for ever.
 
 ### Submodule 2: Softpot Age Detection (softpot.c)
 This submodule reads the softpot sensor via ADC on PA1, maps the 12-bit ADC value to an age (0-100), and transmits the data via USART1 for debugging or external processing (e.g., Python GUI).
@@ -445,7 +448,7 @@ This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM
 - **Gyroscope sensor** (I2C interface) for motion detection
 - **2x Servo motors** (Pan & Tilt) controlled via PWM (TIM2)
 - **PA0 Button** - Start new level/cycle
-- **PA2 LDR** - Fail condition LDR (interrupt-driven)
+- **PC2 LDR** - Fail condition LDR (interrupt-driven)
 - **PC0 Pin** - Start signal from companion board
 - **USART1** - Serial debugging output (115200 baud)
 - **Board-to-board communication** for game coordination
@@ -465,7 +468,7 @@ The drinks board has been 3D printed, and the wiring has been soldered to the LD
 | Module | Purpose | Key Features | Hardware Interface |
 |--------|---------|--------------|-------------------|
 | **gyro.c** | Motion sensing & servo control | Gyro reading, filtering, servo PWM output | I2C1, TIM2 CH1/CH2 |
-| **timer.c** | Level timing & fail button | 10-second cycles, interrupt handling | PA2 (EXTI2_TSC), system tick |
+| **timer.c** | Level timing | 10-second cycles, interrupt handling | system tick |
 | **ptu_control.c** | Movement enabling & button logic | Start button debouncing, movement states | PA0 (GPIO polling) |
 | **for_drinks.c** | Board communication & GPIO | Inter-board messaging, pin configuration | PC0, SPI1 |
 | **serial.c** | Debug output | Status messages and diagnostics | USART1 |
@@ -485,7 +488,7 @@ Center Servos         Movement Active?            Movement Active?
     ▲                     ▼                           ▼
     └─────────────── [Yes] Process Motion      [No] Center & Reset
 
-PA2 Interrupt ──> Fail Button Handler ──> Set Fail Flag ──> Main Loop Processes Flag ──> Level Restart
+LDR ADC Signal ──> Fail Condition Handler ──> Set Fail Flag ──> Main Loop Processes Flag ──> Level Restart
 ```
 
 ### Module Details
@@ -723,7 +726,7 @@ MAIN_SYSTEM_OPERATION:
    - Servos responding to board tilt
    - Automatic completion after 10 seconds
 
-4. **Fail Condition**: During an active level, press PA2 and verify:
+4. **Fail Condition**: During an active level, cover the LDR and verify:
    - Immediate level termination
    - "LEVEL FAILED" message
    - Servos return to center
@@ -746,7 +749,7 @@ MAIN_SYSTEM_OPERATION:
 - **Servo PWM**: 50Hz (20ms period) with 1000-2000μs pulse width range
 - **Level Duration**: Exactly 10.000 seconds using system tick timing
 - **Safety Delay**: 500ms post-level delay prevents button conflicts
-- **Button Debouncing**: 50ms minimum interval for both PA0 and PA2
+- **Button Debouncing**: 50ms minimum interval for PA0
 
 ### Communication Protocols
 
@@ -786,7 +789,6 @@ MAIN_SYSTEM_OPERATION:
 ```c
 #define TOTAL_LEVELS            3       // Number of levels to complete
 #define MAX_CYCLE_COUNT         3       // Same as TOTAL_LEVELS
-#define FAIL_BUTTON_TIMEOUT_MS  100     // PA2 interrupt timeout
 ```
 
 ### Constraints and Limitations
@@ -794,7 +796,7 @@ MAIN_SYSTEM_OPERATION:
 ### Hardware Constraints
 - **Fixed servo range**: 1000-2000μs pulse width limits physical movement
 - **I2C bus speed**: 400kHz maximum limits gyro sample rate to ~50Hz
-- **Single interrupt priority**: PA2 interrupt may be delayed by other ISRs
+- **Single interrupt priority**: TIM4 interrupt may be delayed by other ISRs
 - **GPIO voltage levels**: 3.3V logic only, no 5V tolerance on critical pins
 - **Fixed output messages**: Since transmitting to the other STM, there are only certain messages that can be outputted
 
@@ -824,10 +826,14 @@ MAIN_SYSTEM_OPERATION:
    HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);  // Tilt
    ```
 
-3. **PA2 interrupt not working**
+3. **LDR Output Signal Not Responding**
    ```c
-   // Check interrupt configuration
-   NVIC_EnableIRQ(EXTI2_TSC_IRQn);
+   // Recalibrate the LDR_result threshold in main.c to current ambient lighting conditions
+   if (adc_value < 500) {
+       LDR_result = 1;
+       } else {
+         LDR_result = 0;
+       }
    ```
 
 #### Debug Output Examples
