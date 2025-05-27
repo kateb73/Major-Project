@@ -318,7 +318,125 @@ PC3 interrupt: PC6=1, PC7=0, message 2 sent
 - **Non-blocking Delays**: Replace `delay_ms` with timer-based non-blocking delays
 - **Multiple Sensors**: Support additional inputs (e.g., RFID) for ID verification
 
-## Module 2: Drink Tray Balancing (Runs on Separate STM32)
+
+### Module 2: The Pokies
+
+- **Purpose**: Simulates a slot machine.
+- **Hardware**:
+  - 18 LEDs (3 rows of 6 colours)
+  - 3 595 Shift Registers to drive all LEDs
+  - Button input (with debouncing)
+  - Micro servo to open jackpot chest
+- **Hardware Connections**
+ - **PC1, PC2, PC3**: Used to drive LEDs through shift registers. Respectively serial, clock, and latch
+ - **PC4**: Button input (interrupt based)
+ - **PC5, PC6**: Win or fail signal, sent to GUI STM. Respectively signal value and interrupt trigger
+ - **PC7, PC8**: Input from other modules to determine status of pokies. Respectively age_check and drinks_check
+ - **PD3**: Servo motor. This must be configured in HAL, where TIM2_CH1 is configured as PWM output with prescaler 479 and ARR 1999
+ - **GND**: Common with both other STMs
+
+## Software Architecture
+
+### Core Modules
+| Module         | Purpose                              | Key Features                                              | Hardware Interface                   |
+|----------------|--------------------------------------|-----------------------------------------------------------|--------------------------------------|
+| **pokies.c**   | Core functions for running pokies    | Running the pokies, initialising                          | PC1, 2, 3, PD3 (output), PC4 (input) |
+| **gpio.c**     | Functions for interfacing with GPIO  | Allow input and output from GPIO, and to other STMs       | PC5, 6 (output), PC7, 8 (input)      |
+| **timer.c**    | Timer functions                      | Timer functions to allow for functioning of other modules | None                                 |
+
+### System Integration Flow
+```
+Initialise ──> Interrupt flag set?
+                |       |        ▲                
+                |       |        |                 
+               Yes      No       Reset Interrupt Flag
+                |       |        |
+                |       |------->|←------------| 
+                ▼                              |
+  ID Checked or not already running? -----No-->|
+                |                              |
+               Yes                             |
+                |                        Send Fail Signal
+                |                              ▲
+                ▼                              |
+            Run pokies                       Loss
+                |                              |
+                |                              |
+                ▼                              |
+          Drinks Completed?---------------No-->|
+                |                              |
+                ▼                              |
+               Yes                             |
+                |                              |
+        1/3 Chance to Win                      |
+                |                              |
+                |                              |
+               Win?-----------------------No-->|
+                |
+                |
+               Yes
+                |
+                ▼
+          Output winner
+```
+### Hardware Set Up
+Uses 3 cascading 595 shift registers to run 18 LEDs in 3 lines of 6. Colours are red, yellow, white, green, blue, purple. Also has position servo motor linked to PWM.
+
+For motor, ground is brown, 5V is red, PWM Pin (PD3) is yellow. Connect and it will work.
+
+For Shift Registers. Refer to datasheet for pinout
+* VCC is 5V, GND is ground. Qa is not connected.
+* For the first register, SER is connected to PC1, for the next two, SER is connected to the QH' of the previous register.
+* OE is connected to ground.
+* RCLK is connected to PC3, all 3 connected.
+* SRCLK is connected to PC2, all 3 connected.
+* SRCLR is connected to VCC.
+* For the first 2 registers, QH' is connected to the SER of the register after it, the third is not connected.
+* QB-QG is connected to the LEDs, in the order mentioned above.
+* QH is not connected.
+  
+<img width="165" alt="Screenshot 2025-05-26 at 7 02 31 pm" src="https://github.com/user-attachments/assets/09ffd077-863b-4baa-bbf9-2114c39d4a87" />
+
+* The LED red wire is connected to the Q output of the shift registers
+* The LED black wire is connected to ground via a resistor.
+* For red, white, green, blue, I use a 900-1000ohm resistor. For purple, I use a 90ohm resistor. For yellow, I use a 330ohm reistor.
+
+For the button interrupt, 5V is connected to one rail. The other rail is connected to ground through a resistor. PC0 is placed before the resistor, such that it is ground until the button is pressed and then it goes to 5V, interrupting on the rising edge.
+### Module Details
+#### Pokies.c
+This module is focused on the core functions for running the pokies.
+
+* runPokies - this is the function that actually runs the pokies. It takes the argument of drinks_check, to determine whether it can win or must lose. It outputs a lot to the three shift register pins, PC1, 2, 3, in order to drive the shift registers which drive the LEDs. It uses calculated delay times to simulate a 'slowing down'. If the argument is 0 it will always fail, if it is 1 then there is a 1/3 chance of winning.
+* runWinner - this runs once you have won. It opens the chest, outputs winner to the GUI STM, and then flashes the LEDs.
+* initialiseChestandLEDs - this initialises the chest to closed, and the LEDs to be all off
+* initialiseGPIO - this initialises all GPIOs to their values, as well as the EXTI4 interrupt on PC4. This was put in pokies.c instead of gpio.c because it handles the interrupt, and all the other interrupt stuff fits in pokies.c better than gpio.c
+* This module also contains helper functions for runPokies, and the interrupt handling for EXTI4 interrupt.
+
+**Testing and Debugging**
+To test these functions, a multimeter can be used to confirm pin settings. However, as many of these have rapidly changing pin values, it is recommended to test with the hardware already installed. Wiring issues are common with the LEDs, and also the shift registers, these should be your first port of call. To test the interrupt, set it to perform some visual cue whenever the interrupt flag is triggered, so you can see and confirm.
+
+#### Gpio.c
+This module includes GPIO functions for reading and writing pins, as well as sending and receiving data with other STMs
+
+* GPIOC_WritePin - this functions writes a value HIGH or LOW to any pin 1-15 on GPIOC. It is not generalisable to other GPIOs, as only GPIOC is manually cofnigured (GPIOD is configured and used by HAL)
+* GPIOC_ReadPin - this function returns the value 0 or 1 from any GPIOC pin 1-15. It only works for GPIOC for the same reason.
+* age_check - this returns the age_check variable sent from the ID module. It encapsulates the complexity
+* drinks_check - this returns the drinks_checlk variable sent from the Drinks Tray module. It encapsulates complexity
+* send_win_or_fail - this sends an interrupt-based win or fail signal to the GUI STM
+
+**Testing and Debugging**
+This module is a lot easier to debug. Test read and write functionality by powering an LED or reading from VCC/GND. age_check and drinks_check just encapsulate complexity, and can be done in the same method. send_win_or_fail uses an interrupt, and so a rapidly changing pulse, thus to test it use the precofnigured interrupt on PC4 and test if that recieves, then see if the data is done right
+
+#### Timer.c
+
+* Custom_Delay - this function inputs a delay in ms, before continueing
+* Custom_GetTick - this function gets the ticks in ms since the start of the program
+
+**Testing and Debugging**
+To test the delay function, turn an LED on or off for a given amount of time, and see if it works. To test the get tick function, compare it's value to HAL_GetTick and see if they are the same.
+
+
+## Module 3: Drink Tray Balancing (Runs on Separate STM32)
 This module uses the pan tilt unit and the inbuilt I3G4250D gyroscope in the STM32 board to simulate balancing a drink tray. The system challenges users to maintain balance through 3 progressive difficulty levels, each lasting 10 seconds. Players use gyroscopic feedback to control servo motors while avoiding sudden movements that could 'spill drinks'. Noise, jerk and shaking motions are introduced throughout each level to increase difficulty. A level is failed if the 'drink' (a ball) rolls off the board into the hopper, where it will cover an LDR which sets the end level condition.
 
 ### Hardware Components
@@ -706,122 +824,6 @@ The system provides comprehensive debug output at 115200 baud:
 This comprehensive drink tray stabilisation system demonstrates advanced embedded programming techniques while providing an engaging interactive experience that challenges users' balance and coordination skills.
 
 
-
-### Module 3: The Pokies
-
-- **Purpose**: Simulates a slot machine.
-- **Hardware**:
-  - 18 LEDs (3 rows of 6 colours)
-  - 3 595 Shift Registers to drive all LEDs
-  - Button input (with debouncing)
-  - Micro servo to open jackpot chest
-- **Hardware Connections**
- - **PC1, PC2, PC3**: Used to drive LEDs through shift registers. Respectively serial, clock, and latch
- - **PC4**: Button input (interrupt based)
- - **PC5, PC6**: Win or fail signal, sent to GUI STM. Respectively signal value and interrupt trigger
- - **PC7, PC8**: Input from other modules to determine status of pokies. Respectively age_check and drinks_check
- - **PD3**: Servo motor. This must be configured in HAL, where TIM2_CH1 is configured as PWM output with prescaler 479 and ARR 1999
- - **GND**: Common with both other STMs
-
-## Software Architecture
-
-### Core Modules
-| Module         | Purpose                              | Key Features                                              | Hardware Interface                   |
-|----------------|--------------------------------------|-----------------------------------------------------------|--------------------------------------|
-| **pokies.c**   | Core functions for running pokies    | Running the pokies, initialising                          | PC1, 2, 3, PD3 (output), PC4 (input) |
-| **gpio.c**     | Functions for interfacing with GPIO  | Allow input and output from GPIO, and to other STMs       | PC5, 6 (output), PC7, 8 (input)      |
-| **timer.c**    | Timer functions                      | Timer functions to allow for functioning of other modules | None                                 |
-
-### System Integration Flow
-```
-Initialise ──> Interrupt flag set?
-                |       |        ▲                
-                |       |        |                 
-               Yes      No       Reset Interrupt Flag
-                |       |        |
-                |       |------->|←------------| 
-                ▼                              |
-  ID Checked or not already running? -----No-->|
-                |                              |
-               Yes                             |
-                |                        Send Fail Signal
-                |                              ▲
-                ▼                              |
-            Run pokies                       Loss
-                |                              |
-                |                              |
-                ▼                              |
-          Drinks Completed?---------------No-->|
-                |                              |
-                ▼                              |
-               Yes                             |
-                |                              |
-        1/3 Chance to Win                      |
-                |                              |
-                |                              |
-               Win?-----------------------No-->|
-                |
-                |
-               Yes
-                |
-                ▼
-          Output winner
-```
-### Hardware Set Up
-Uses 3 cascading 595 shift registers to run 18 LEDs in 3 lines of 6. Colours are red, yellow, white, green, blue, purple. Also has position servo motor linked to PWM.
-
-For motor, ground is brown, 5V is red, PWM Pin (PD3) is yellow. Connect and it will work.
-
-For Shift Registers. Refer to datasheet for pinout
-* VCC is 5V, GND is ground. Qa is not connected.
-* For the first register, SER is connected to PC1, for the next two, SER is connected to the QH' of the previous register.
-* OE is connected to ground.
-* RCLK is connected to PC3, all 3 connected.
-* SRCLK is connected to PC2, all 3 connected.
-* SRCLR is connected to VCC.
-* For the first 2 registers, QH' is connected to the SER of the register after it, the third is not connected.
-* QB-QG is connected to the LEDs, in the order mentioned above.
-* QH is not connected.
-  
-<img width="165" alt="Screenshot 2025-05-26 at 7 02 31 pm" src="https://github.com/user-attachments/assets/09ffd077-863b-4baa-bbf9-2114c39d4a87" />
-
-* The LED red wire is connected to the Q output of the shift registers
-* The LED black wire is connected to ground via a resistor.
-* For red, white, green, blue, I use a 900-1000ohm resistor. For purple, I use a 90ohm resistor. For yellow, I use a 330ohm reistor.
-
-For the button interrupt, 5V is connected to one rail. The other rail is connected to ground through a resistor. PC0 is placed before the resistor, such that it is ground until the button is pressed and then it goes to 5V, interrupting on the rising edge.
-### Module Details
-#### Pokies.c
-This module is focused on the core functions for running the pokies.
-
-* runPokies - this is the function that actually runs the pokies. It takes the argument of drinks_check, to determine whether it can win or must lose. It outputs a lot to the three shift register pins, PC1, 2, 3, in order to drive the shift registers which drive the LEDs. It uses calculated delay times to simulate a 'slowing down'. If the argument is 0 it will always fail, if it is 1 then there is a 1/3 chance of winning.
-* runWinner - this runs once you have won. It opens the chest, outputs winner to the GUI STM, and then flashes the LEDs.
-* initialiseChestandLEDs - this initialises the chest to closed, and the LEDs to be all off
-* initialiseGPIO - this initialises all GPIOs to their values, as well as the EXTI4 interrupt on PC4. This was put in pokies.c instead of gpio.c because it handles the interrupt, and all the other interrupt stuff fits in pokies.c better than gpio.c
-* This module also contains helper functions for runPokies, and the interrupt handling for EXTI4 interrupt.
-
-**Testing and Debugging**
-To test these functions, a multimeter can be used to confirm pin settings. However, as many of these have rapidly changing pin values, it is recommended to test with the hardware already installed. Wiring issues are common with the LEDs, and also the shift registers, these should be your first port of call. To test the interrupt, set it to perform some visual cue whenever the interrupt flag is triggered, so you can see and confirm.
-
-#### Gpio.c
-This module includes GPIO functions for reading and writing pins, as well as sending and receiving data with other STMs
-
-* GPIOC_WritePin - this functions writes a value HIGH or LOW to any pin 1-15 on GPIOC. It is not generalisable to other GPIOs, as only GPIOC is manually cofnigured (GPIOD is configured and used by HAL)
-* GPIOC_ReadPin - this function returns the value 0 or 1 from any GPIOC pin 1-15. It only works for GPIOC for the same reason.
-* age_check - this returns the age_check variable sent from the ID module. It encapsulates the complexity
-* drinks_check - this returns the drinks_checlk variable sent from the Drinks Tray module. It encapsulates complexity
-* send_win_or_fail - this sends an interrupt-based win or fail signal to the GUI STM
-
-**Testing and Debugging**
-This module is a lot easier to debug. Test read and write functionality by powering an LED or reading from VCC/GND. age_check and drinks_check just encapsulate complexity, and can be done in the same method. send_win_or_fail uses an interrupt, and so a rapidly changing pulse, thus to test it use the precofnigured interrupt on PC4 and test if that recieves, then see if the data is done right
-
-#### Timer.c
-
-* Custom_Delay - this function inputs a delay in ms, before continueing
-* Custom_GetTick - this function gets the ticks in ms since the start of the program
-
-**Testing and Debugging**
-To test the delay function, turn an LED on or off for a given amount of time, and see if it works. To test the get tick function, compare it's value to HAL_GetTick and see if they are the same.
 
 
 ## Task Delegation
