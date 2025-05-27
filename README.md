@@ -319,7 +319,7 @@ PC3 interrupt: PC6=1, PC7=0, message 2 sent
 - **Multiple Sensors**: Support additional inputs (e.g., RFID) for ID verification
 
 
-### Module 2: The Pokies
+### Module 2: The Pokies (Run on separate STM)
 
 - **Purpose**: Simulates a slot machine.
 - **Hardware**:
