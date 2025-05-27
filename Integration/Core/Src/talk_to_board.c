@@ -59,8 +59,8 @@ void send_message(uint8_t message_type)
             break;
     }
 
-    /* Generate interrupt pulse on PC3 to signal other board */
-    /* Pulse high for 1ms then back low */
+    // Generate interrupt pulse on PC3 to signal other board
+    // Pulse high for 1ms then back low
     GPIOC->BSRR = GPIO_BSRR_BS_3;   // Set PC3 high
     Custom_Delay(1);                // Hold high for 1ms
     GPIOC->BSRR = GPIO_BSRR_BR_3;   // Set PC3 low
@@ -77,50 +77,48 @@ void pokies_flag(void)
   */
 void send_message_init(void)
 {
-    /* Enable GPIOC clock if not already enabled */
+    // Enable GPIOC clock if not already enabled
     RCC->AHBENR |= RCC_AHBENR_GPIOCEN;
 
-    /* Configure PC0 as input (for system enable) */
+    // Configure PC0 as input (for system enable)
     GPIOC->MODER &= ~(GPIO_MODER_MODER0);      // Clear mode bits (input mode)
     GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR0);      // No pull-up/pull-down
 
-    /* FIRST: Set all pins to low BEFORE configuring them as outputs */
+    // FIRST: Set all pins to low BEFORE configuring them as outputs
     GPIOC->BSRR = (GPIO_BSRR_BR_3 | GPIO_BSRR_BR_6 | GPIO_BSRR_BR_7 | GPIO_BSRR_BR_8);
 
-    /* Configure PC3, PC6, PC7 as output pins */
+    // —————— Configure PC3, PC6, PC7 as output pins ——————
 
-
-
-    /* PC3 - Interrupt signal (push-pull output) */
+    // PC3 - Interrupt signal (push-pull output)
     GPIOC->MODER &= ~(GPIO_MODER_MODER3);      // Clear mode bits
     GPIOC->MODER |= GPIO_MODER_MODER3_0;       // Set as output
     GPIOC->OTYPER &= ~GPIO_OTYPER_OT_3;        // Push-pull
     GPIOC->OSPEEDR |= GPIO_OSPEEDER_OSPEEDR3;  // High speed
     GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR3);      // No pull-up/pull-down
 
-    /* PC6 - Data bit 0 (push-pull output) */
+    // PC6 - Data bit 0 (push-pull output)
     GPIOC->MODER &= ~(GPIO_MODER_MODER6);      // Clear mode bits
     GPIOC->MODER |= GPIO_MODER_MODER6_0;       // Set as output
     GPIOC->OTYPER &= ~GPIO_OTYPER_OT_6;        // Push-pull
     GPIOC->OSPEEDR |= GPIO_OSPEEDER_OSPEEDR6;  // High speed
     GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR6);      // No pull-up/pull-down
 
-    /* PC7 - Data bit 1 (push-pull output) */
+    // PC7 - Data bit 1 (push-pull output)
     GPIOC->MODER &= ~(GPIO_MODER_MODER7);      // Clear mode bits
     GPIOC->MODER |= GPIO_MODER_MODER7_0;       // Set as output
     GPIOC->OTYPER &= ~GPIO_OTYPER_OT_7;        // Push-pull
     GPIOC->OSPEEDR |= GPIO_OSPEEDER_OSPEEDR7;  // High speed
     GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR7);      // No pull-up/pull-down
 
-    /* PC8 - Pokies flag (push-pull output) */
-    GPIOC->MODER &= ~(GPIO_MODER_MODER8); // Clear mode bits
-    GPIOC->MODER |= GPIO_MODER_MODER8_0; // Set as output
-    GPIOC->OTYPER &= ~GPIO_OTYPER_OT_8; // Push-pull
-    GPIOC->OSPEEDR |= GPIO_OSPEEDER_OSPEEDR8; // High speed
-    GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR8); // No pull-up/pull-down
+    // PC8 - Pokies flag (push-pull output)
+    GPIOC->MODER &= ~(GPIO_MODER_MODER8);      // Clear mode bits
+    GPIOC->MODER |= GPIO_MODER_MODER8_0;       // Set as output
+    GPIOC->OTYPER &= ~GPIO_OTYPER_OT_8;        // Push-pull
+    GPIOC->OSPEEDR |= GPIO_OSPEEDER_OSPEEDR8;  // High speed
+    GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPDR8);      // No pull-up/pull-down
 
 
 
-    /* Add a small delay to let the pins settle */
+    // Add a small delay to let the pins settle
     Custom_Delay(10);
 }

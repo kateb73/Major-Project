@@ -31,75 +31,17 @@ SerialPort USART1_PORT = {USART1,
 		0x00 // default function pointer is NULL
 		};
 
-// Buffer to store incoming characters
-#define BUFFER 256
-//RX completion callback function
-void (*rx_complete_callback)(unsigned char *incoming_buff, int incoming_counter);
-//TX completion callback function
-//void (*completion_function)(uint32_t);
+#define BUFFER 256		// Buffer to store incoming characters
+signed char ter_char;	// User terminated character variable
 
+void (*rx_complete_callback)(unsigned char *incoming_buff, int incoming_counter);	// RX completion callback function
 
-// Two buffers to store incoming characters
-unsigned char buffer1[BUFFER];
-unsigned char buffer2[BUFFER];
-
-// Variable for keeping track of content sizes
-int buffer1Size = 0;
-int buffer2Size = 0;
-
-// User terminated character variable
-signed char ter_char;
-int activeBufferNum = 1; // 1 for buffer1, 2 for buffer2
-
-// Pointer to initialise the active buffer and its size
-unsigned char* activeBuffer = buffer1;
-int* activeBufferSize = &buffer1Size;
 
 void USART1_EXTI25_IRQHandler() {
 	// Check for overrun or frame errors
 	if ((USART1->ISR & USART_ISR_FE_Msk) && (USART1->ISR & USART_ISR_ORE_Msk)) {
 		return;
 	}
-
-	/*// Store the read data in active buffer if there's space
-	if (*activeBufferSize < BUFFER) {
-		activeBuffer[*activeBufferSize] = data;
-		(*activeBufferSize)++;
-	}
-
-	// Toggle LEDs to indicate char received
-	// Note: probably not needed
-	if (data == ter_char) {
-		uint8_t* lights = ((uint8_t*)&(GPIOE->ODR)) + 1;
-		*lights = !(*lights);
-	}
-
-	// Switch to the other buffer and process the now-inactive buffer
-	if (activeBufferNum == 1) {
-
-		// Parse active buffer contents and size
-		rx_complete_callback(buffer1, buffer1Size);
-
-		// Switch active buffer to buffer2
-		activeBuffer = buffer2;
-		activeBufferSize = &buffer2Size;
-		activeBufferNum = 2;
-	} else {
-		// Process the buffer we're switching from
-		rx_complete_callback(buffer2, buffer2Size);
-
-		// Switch active buffer to buffer1
-		activeBuffer = buffer1;
-		activeBufferSize = &buffer1Size;
-		activeBufferNum = 1;
-	}
-
-	// Reset the size for the new active buffer
-	// Note: need to be able to reset the buffer too
-	*activeBufferSize = 0;
-	memset(activeBuffer, 0, BUFFER);
-*/
-
 }
 
 // InitialiseSerial - Initialise the serial port
@@ -133,34 +75,20 @@ void SerialInitialise(uint32_t baudRate, SerialPort *serial_port, char terminato
 	// Get a pointer to the 16 bits of the BRR register that we want to change
 	uint16_t *baud_rate_config = (uint16_t*)&serial_port->UART->BRR; // only 16 bits used!
 
-	// Baud rate calculation from datasheet
+	// Baud rate calculation from datasheet, all of them secretly just set 115200
 	switch(baudRate){
-	case BAUD_9600:
-		// NEED TO FIX THIS !
-		*baud_rate_config = 0x1A1;  // 115200 at 8MHz
-		break;
-	case BAUD_19200:
-		// NEED TO FIX THIS !
-		*baud_rate_config = 0x1A1;  // 115200 at 8MHz
-		break;
-	case BAUD_38400:
-		// NEED TO FIX THIS !
-		*baud_rate_config = 0x1A1;  // 115200 at 8MHz
-		break;
-	case BAUD_57600:
-		// NEED TO FIX THIS !
-		*baud_rate_config = 0x1A1;  // 115200 at 8MHz
+	case BAUD_115200_8MHz:
+		*baud_rate_config = 0x46;   // 115200 at 8MHz
 		break;
 	case BAUD_115200:
-//		*baud_rate_config = 0x46;  // 115200 at 8MHz
-		*baud_rate_config = 0x1A1;  // 115200 at 8MHz
+		*baud_rate_config = 0x1A1;  // 115200 at 48MHz
 		break;
 	}
 
 	// enable serial port for tx and rx
 	serial_port->UART->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
 
-	//Defining the user defined terminating character on initialisation
+	// Defining the user defined terminating character on initialisation
 	ter_char = terminator;
 }
 
@@ -177,7 +105,6 @@ void SerialOutputString(uint8_t *pt, SerialPort *serial_port) {
 		counter++;
 		pt++;
 	}
-	//serial_port->completion_function(counter);
 }
 
 void USART1RX_enableInterrupts() {

@@ -3,8 +3,8 @@
 #include "Serial.h"
 
 volatile uint16_t adc_value = 0;	// shared storage for the latest sample
-volatile uint8_t scale = 0;
-uint8_t *led_register = ((uint8_t*)&(GPIOE->ODR)) + 1;		// get a pointer to the location of the LEDs
+volatile uint8_t scale      = 0;
+uint8_t *led_register       = ((uint8_t*)&(GPIOE->ODR)) + 1;		// get a pointer to the location of the LEDs
 
 // —————— ADC setup for single-shot + EOS interrupt ——————
 void ADC_enable_single(void) {
@@ -57,7 +57,7 @@ void TIM4_init(void) {
 	asm("NOP");
 	asm("NOP");
 	TIM4->PSC = 48000 - 1;  // 48 MHz/48000 = 1000 Hz
-    TIM4->CR1  |= TIM_CR1_CEN;  // start timer
+    TIM4->CR1 |= TIM_CR1_CEN;  // start timer
 }
 
 // —————— Enable Timer2 interrupts ——————
@@ -78,19 +78,15 @@ void enableInterrupts()
 // —————— Timer2 IRQ: start one ADC conversion ——————
 void TIM4_IRQHandler(void) {
     if (TIM4->SR & TIM_SR_UIF) {
-
-        TIM4->SR &= ~TIM_SR_UIF;         // clear interrupt flag, TIM_SR_UIF: SR = TIM stat register, UIF = Update Interrupt Flag bit
-        ADC1->CR |= ADC_CR_ADSTART;      // trigger a single ADC conversion to occur
-
+		TIM4->SR &= ~TIM_SR_UIF;         // clear interrupt flag, TIM_SR_UIF: SR = TIM stat register, UIF = Update Interrupt Flag bit
+		ADC1->CR |= ADC_CR_ADSTART;      // trigger a single ADC conversion to occur
     }
 }
 
 // —————— ADC IRQ: read result, clear EOS ——————
 void ADC1_2_IRQHandler(void) {
     if (ADC1->ISR & ADC_ISR_EOS) {
-
         adc_value = ADC1->DR;            // read DR clears EOC
-        ADC1->ISR |= ADC_ISR_EOS;        // clear EOS
-        // now adc_value holds your 12-bit sample
+        ADC1->ISR |= ADC_ISR_EOS;        // clear EOS, now adc_value holds 12-bit sample
     }
 }

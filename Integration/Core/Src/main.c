@@ -145,14 +145,14 @@ int main(void)
   SerialInitialise(BAUD_115200, &USART1_PORT, '\n', NULL);
   SystemClock_Config();
 
-  /* Initialize all peripherals */
+  // Initialise all peripherals
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_SPI1_Init();
   MX_USB_PCD_Init();
   MX_TIM2_Init();
 
-  /* Initialize PTU and enable movement */
+  // Initialise PTU and enable movement
   PTU_Init();
   PTU_EnableMovement();
 
@@ -160,77 +160,66 @@ int main(void)
   ADC_enable_single();
   TIM4_init();
   enableInterrupts();
-
   send_message_init();
 
-  /* Initialize gyroscope */
+  // Initialise gyroscope
   uint8_t gyro_status = Gyro_Init();
 
-  /* Set filter strength - higher value = smoother but more lag */
+  // Set filter strength - higher value = smoother but more lag
   Gyro_SetFilterStrength(0.85f);
 
-  /* Calibrate gyroscope */
+  // Calibrate gyroscope
   Gyro_Calibrate(200);
 
-  /* Let the user know calibration is complete */
+  // Let the user know calibration is complete
   SerialOutputString((uint8_t*)"Gyroscope calibration complete\r\n", &USART1_PORT);
 
-  /* Time management */
+  // Time management
   uint32_t lastTime = Custom_GetTick();
   float deltaTime;
 
-  /* Fail condition variables */
+  // Fail condition variables
   uint8_t lastPA2State = 0;
   uint32_t lastPA2CheckTime = 0;
 
-  /* Start the PWM channels for servos */
+  // Start the PWM channels for servos
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // Pan
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // Tilt
 
-
-
-  /* Center the servos initially */
+  // Center the servos initially
   __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
   __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
 
-  /* Infinite loop */
+  // Infinite loop
   while (1)
   {
-      /* Calculate time elapsed since last loop */
+      // Calculate time elapsed since last loop
       deltaTime = Custom_ElapsedTime_s(lastTime);
       lastTime = Custom_GetTick();
       uint32_t currentTime = Custom_GetTick();
 
+      // Set LDR state (1 = covered, 0 = uncovered)
       if (adc_value < 500) {
      		  LDR_result = 1;
      	  } else {
      		  LDR_result = 0;
      	  }
 
-	  // update LEDs
-	  // *led_register = 1 << led_scale ;
-
       // convert to ASCII and send
 	  int len = snprintf(buf, sizeof(buf), "%u\r\n", LDR_result);
 	  SerialOutputString((uint8_t*)buf, &USART1_PORT);
 
-      /* CHECK SYSTEM ENABLE - If this returns 0, nothing works */
+      // Check system enable, if this returns 0, nothing works
       if (!IsSystemEnabled()) {
-          /* System disabled - do absolutely nothing, just wait */
-          Custom_Delay(20);
-          continue;  /* Skip everything else and restart loop */
+          Custom_Delay(20);		  // System disabled - do absolutely nothing, just wait
+          continue;               // Skip everything else and restart loop
       }
 
-      /* System enabled - normal operation */
-
-
-
-
-      /* Check PA2 for fail condition every 10ms */
+      // Check PA2 for fail condition every 10ms
       if (Custom_ElapsedTicks(lastPA2CheckTime) > 10) {
           uint8_t currentPA2State = (GPIOA->IDR & GPIO_IDR_2) ? 1 : 0;
 
-          /* Detect PA2 going HIGH (fail condition triggered) */
+          // Detect PA2 going HIGH (fail condition triggered)
           /*
           if (LDR_result) {
               // Trigger fail condition
@@ -243,30 +232,26 @@ int main(void)
           lastPA2CheckTime = currentTime;
       }
 
-
-
-
-      /* Check button and update movement status */
+      // Check button and update movement status
       PTU_CheckButton();
 
-      /* Process movement if active and not in fail state */
+      // Process movement if active and not in fail state
       if (PTU_IsMovementActive() && !Timer_IsInFailState()) {
 
-          /* Get current cycle and dynamic gain */
+          // Get current cycle and dynamic gain
           uint8_t current_cycle = Timer_GetCycleCount();
           float current_gain = Timer_GetCurrentGain();
           float gain_multiplier = 1.0f + current_gain;
 
-          /* Process complete movement including gyro, shake, and jerk effects */
+          // Process complete movement including gyro, shake, and jerk effects
           uint32_t pan_pulse, tilt_pulse;
-          Gyro_ProcessCompleteMovement(deltaTime, currentTime, current_cycle,
-                                       gain_multiplier, &pan_pulse, &tilt_pulse);
+          Gyro_ProcessCompleteMovement(deltaTime, currentTime, current_cycle, gain_multiplier, &pan_pulse, &tilt_pulse);
 
-          /* Update PWM values */
+          // Update PWM values
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, pan_pulse);
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, tilt_pulse);
 
-          /* Output data via serial for debugging */
+          // Output data via serial for debugging
           uint8_t string_to_send[64];
           int16_t gain_pct = (int16_t)(current_gain * 100);
           char jerk_status = Gyro_IsJerkActive() ? 'J' : '-';
@@ -274,19 +259,19 @@ int main(void)
           sprintf((char*)string_to_send, "Cyc:%d G:%d%% %c P:%lu T:%lu\r\n",
                   current_cycle + 1, gain_pct, jerk_status, pan_pulse, tilt_pulse);
 
-          //SerialOutputString(string_to_send, &USART1_PORT);
+          // SerialOutputString(string_to_send, &USART1_PORT); // Serial output of gyro status for debugging
       }
       else {
-          /* When movement is not active or in fail state, keep servos centered */
+          // When movement is not active or in fail state, keep servos centered
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 1500);
           __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 1500);
 
-          /* Reset gyro angles and movement effects when inactive */
-          Gyro_ResetAngles();
+          Gyro_ResetAngles();	          // Reset gyro angles and movement effects when inactive
 
-          /* Check for completion and output status message */
+
+          // Check for completion and output status message
           if (drink_tray_complete) {
-              /* Periodic status message (once per second) */
+              // Periodic status message (once per second)
               if ((Custom_GetTick() % 1000) == 0) {
                   uint8_t string_to_send[64];
                   sprintf((char*)string_to_send, "DRINK TRAY COMPLETE! All %d cycles finished.\r\n",
@@ -295,7 +280,7 @@ int main(void)
               }
           }
           else if (Timer_IsInFailState()) {
-              /* Status message during fail state */
+              // Status message during fail state
               if ((Custom_GetTick() % 1000) == 0) {
                   uint8_t string_to_send[64];
                   uint8_t current_cycle = Timer_GetCycleCount();
@@ -305,7 +290,7 @@ int main(void)
               }
           }
           else if ((Custom_GetTick() % 1000) == 0) {
-              /* Status message during inactive periods */
+              // Status message during inactive periods
               uint8_t string_to_send[64];
               uint8_t next_cycle = Timer_GetCycleCount();
               sprintf((char*)string_to_send, "Ready for cycle %d. Press button to start.\r\n",
@@ -314,7 +299,7 @@ int main(void)
           }
       }
 
-      /* Small delay for loop timing */
+      // Small delay for loop timing
       Custom_Delay(20);
   }
 }
@@ -346,8 +331,7 @@ void SystemClock_Config(void)
     Error_Handler();
   }
 
-  /** Initializes the CPU, AHB and APB buses clocks
-  */
+  // Initializes the CPU, AHB and APB buses clocks
   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
